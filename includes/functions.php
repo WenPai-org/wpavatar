@@ -207,6 +207,57 @@ function wpavatar_get_cdn_domain() {
 	return wpavatar_sanitize_cravatar_route( wpavatar_get_option( 'wpavatar_cravatar_route', 'cravatar.com' ) );
 }
 
+/**
+ * Cravatar 出图可用的学校邮箱父域。仅 .edu.cn / .edu / .ac.cn，避免把普通邮箱域名送进公开 URL。
+ *
+ * @param string $email Email address.
+ * @return string Host or empty.
+ */
+function wpavatar_education_host( $email ) {
+	$email = strtolower( trim( (string) $email ) );
+	$at    = strrpos( $email, '@' );
+	if ( false === $at ) {
+		return '';
+	}
+	$host = trim( substr( $email, $at + 1 ), '.' );
+	if ( '' === $host || false !== strpbrk( $host, '/:?#@' ) ) {
+		return '';
+	}
+	if ( ! preg_match( '/\.(edu\.cn|ac\.cn|edu)$/', $host ) && ! preg_match( '/\.edu\.[a-z]{2}$/', $host ) ) {
+		return '';
+	}
+
+	return $host;
+}
+
+/**
+ * 学校邮箱在 Cravatar 请求上带 hd=，让源站按目录出校徽。非 Cravatar CDN 不带。
+ *
+ * @param string $url         Avatar URL.
+ * @param mixed  $id_or_email User id, email, or comment/user object.
+ * @return string
+ */
+function wpavatar_avatar_url_with_school_host( $url, $id_or_email ) {
+	if ( ! is_string( $url ) || '' === $url ) {
+		return $url;
+	}
+	$cdn = strtolower( (string) wpavatar_get_cdn_domain() );
+	$cravatar_sfx = '.cravatar.com';
+	$is_cravatar  = $cdn === 'cravatar.com'
+		|| $cdn === 'cn.cravatar.com'
+		|| $cdn === 'en.cravatar.com'
+		|| ( strlen( $cdn ) > strlen( $cravatar_sfx ) && substr( $cdn, -strlen( $cravatar_sfx ) ) === $cravatar_sfx );
+	if ( ! $is_cravatar ) {
+		return $url;
+	}
+	$host = wpavatar_education_host( \WPAvatar\Cravatar::get_email_from_id_or_email( $id_or_email ) );
+	if ( '' === $host ) {
+		return $url;
+	}
+
+	return add_query_arg( 'hd', $host, $url );
+}
+
 function wpavatar_is_allowed_avatar_url( $url ) {
 	$parts = wp_parse_url( $url );
 	if ( ! is_array( $parts ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || isset( $parts['port'] ) ) {

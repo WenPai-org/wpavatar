@@ -117,7 +117,7 @@ class Cravatar {
 		$parsed_url = wp_parse_url( $url );
 
 		if ( is_array( $parsed_url ) && isset( $parsed_url['host'] ) && strtolower( rtrim( $parsed_url['host'], '.' ) ) === strtolower( $cdn_domain ) ) {
-			return $url;
+			return wpavatar_avatar_url_with_school_host( $url, $id_or_email );
 		}
 
 		$hash = '';
@@ -128,7 +128,7 @@ class Cravatar {
 		}
 
 		if ( empty( $hash ) ) {
-			return self::replace_avatar_url( $url );
+			return wpavatar_avatar_url_with_school_host( self::replace_avatar_url( $url ), $id_or_email );
 		}
 
 		$new_url = 'https://' . $cdn_domain . '/avatar/' . $hash;
@@ -136,7 +136,7 @@ class Cravatar {
 			$new_url .= '?' . $parsed_url['query'];
 		}
 
-		return $new_url;
+		return wpavatar_avatar_url_with_school_host( $new_url, $id_or_email );
 	}
 
 	public static function get_email_from_id_or_email( $id_or_email ) {

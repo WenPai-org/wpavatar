@@ -24,6 +24,13 @@ final class SecurityTest extends TestCase {
   $hash=str_repeat('a',64);
   self::assertSame('https://cravatar.com/avatar/'.$hash.'?s=80&d=mp',\WPAvatar\Cravatar::get_avatar_url('https://secure.gravatar.com/avatar/'.$hash.'?s=80&d=mp','user@example.com'));
  }
+ public function testSchoolHostHint(): void {
+  $hash=str_repeat('b',32);
+  self::assertSame('ahau.edu.cn',wpavatar_education_host('Name@Ahau.Edu.Cn'));
+  self::assertSame('',wpavatar_education_host('user@example.com'));
+  $got=\WPAvatar\Cravatar::get_avatar_url('https://www.gravatar.com/avatar/'.$hash.'?s=80&d=mp','name@ahau.edu.cn');
+  self::assertSame('https://cravatar.com/avatar/'.$hash.'?s=80&d=mp&hd=ahau.edu.cn',$got);
+ }
  public function testCachePathConfinement(): void {
   self::assertSame(trailingslashit(WPAVATAR_CACHE_DIR),wpavatar_sanitize_cache_path('/etc/wpavatar'));
   self::assertSame(trailingslashit(WPAVATAR_CACHE_DIR),wpavatar_sanitize_cache_path('../escape'));
