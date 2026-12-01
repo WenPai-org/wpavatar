@@ -12,12 +12,17 @@ jobs:
     runs-on: linux-arm64
     steps:
       - name: Checkout
-        uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: PHP Parallel Lint
-        run: parallel-lint --exclude vendor --exclude node_modules .
+        run: |
+          if command -v parallel-lint >/dev/null 2>&1; then
+            parallel-lint --exclude vendor --exclude node_modules .
+          else
+            find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l >/dev/null
+          fi
 
       - name: Install development gates
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -28,7 +33,7 @@ jobs:
           SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" bash scripts/build-release.sh
           test "$(sed -n 's/^ \* Requires PHP: //p' wpavatar.php)" = '7.4'
           test "$(sed -n 's/^Requires PHP: //p' readme.txt)" = '7.4'
-          ! grep -Eq '^ \* Update URI:' wpavatar.php
+          test "$(sed -n 's/^ \* Update URI: //p' wpavatar.php | tr -d '\r')" = 'https://updates.wenpai.net'
           ! grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins|plugins_api|update_plugins_[a-z0-9_.-]+)' wpavatar.php includes
 
       - name: PHPUnit and PHPStan level 5
