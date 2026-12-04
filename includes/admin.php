@@ -189,7 +189,7 @@ class Settings {
 					__( '无法创建缓存目录，请检查权限', 'wpavatar' ),
 					'error'
 				);
-				return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+				return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 			}
 		} elseif ( ! is_dir( $value ) ) {
 			add_settings_error(
@@ -198,7 +198,7 @@ class Settings {
 				__( '指定的路径不是有效目录', 'wpavatar' ),
 				'error'
 			);
-			return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+			return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 		} elseif ( ! wpavatar_is_writable_directory( $value ) ) {
 			add_settings_error(
 				'wpavatar_cache',
@@ -206,7 +206,7 @@ class Settings {
 				__( '缓存目录不可写，请检查权限', 'wpavatar' ),
 				'error'
 			);
-			return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+			return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 		}
 
 		// If multisite, ensure the site-specific cache directory exists
@@ -222,7 +222,7 @@ class Settings {
 						__( '无法创建站点缓存目录，请检查权限', 'wpavatar' ),
 						'error'
 					);
-					return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+					return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 				}
 			}
 
@@ -647,7 +647,7 @@ class Settings {
 								</div>
 								<p class="description">
 									<?php
-									$wpcy_installed = class_exists( 'WP_China_Yes' ); // 检查是否安装了文派叶子插件
+									$wpcy_installed = Compatibility::is_wp_china_yes_active(); // 检查是否安装了文派叶子插件
 									$wpcy_link      = $wpcy_installed
 										? admin_url( 'admin.php?page=wp-china-yes' )
 										: 'https://wpcy.com';

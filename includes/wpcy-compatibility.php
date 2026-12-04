@@ -23,11 +23,8 @@ class Compatibility {
 	 * 处理与 WP-China-Yes 插件的兼容性
 	 */
 	public static function handle_wp_china_yes_compatibility() {
-		// 检查 WP-China-Yes 插件是否激活
+		// 检查 WP-China-Yes 插件是否激活（WPCY 4.x 已原生让权，不再手动摘除旧版过滤器）
 		if ( self::is_wp_china_yes_active() ) {
-			// 移除 WP-China-Yes 的头像替换过滤器
-			self::remove_wp_china_yes_filters();
-
 			// 重新初始化 WPAvatar 的 Cravatar 功能，使用更高的优先级
 			self::reinitialize_wpavatar_filters();
 
@@ -62,43 +59,16 @@ class Compatibility {
 
 	/**
 	 * 检查 WP-China-Yes 插件是否激活
+	 *
+	 * @return bool
 	 */
-	private static function is_wp_china_yes_active() {
-		return class_exists( 'WenPai\\ChinaYes\\Service\\Super' ) ||
-				defined( 'CHINA_YES_VERSION' ) ||
-				function_exists( 'WenPai\\ChinaYes\\get_settings' );
-	}
-
-	/**
-	 * 移除 WP-China-Yes 的头像替换过滤器
-	 */
-	private static function remove_wp_china_yes_filters() {
-		// 找到可能的 Super 类实例
-		global $wp_filter;
-
-		$filters_to_check = array(
-			'get_avatar_url',
-			'um_user_avatar_url_filter',
-			'bp_gravatar_url',
-			'user_profile_picture_description',
-			'avatar_defaults',
-		);
-
-		foreach ( $filters_to_check as $filter_name ) {
-			if ( isset( $wp_filter[ $filter_name ] ) ) {
-				foreach ( $wp_filter[ $filter_name ]->callbacks as $priority => $callbacks ) {
-					foreach ( $callbacks as $callback_key => $callback_data ) {
-						if ( is_array( $callback_data['function'] ) &&
-							is_object( $callback_data['function'][0] ) &&
-							get_class( $callback_data['function'][0] ) === 'WenPai\\ChinaYes\\Service\\Super' ) {
-
-							$method_name = $callback_data['function'][1];
-							remove_filter( $filter_name, array( $callback_data['function'][0], $method_name ), $priority );
-						}
-					}
-				}
-			}
+	public static function is_wp_china_yes_active() {
+		if ( function_exists( 'wpcy_is_available' ) && wpcy_is_available() ) {
+			return true;
 		}
+
+		return defined( 'CHINA_YES_VERSION' ) ||
+			function_exists( 'WenPai\\ChinaYes\\get_settings' );
 	}
 
 	/**
