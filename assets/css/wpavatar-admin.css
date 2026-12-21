@@ -1,0 +1,575 @@
+/**
+ * WPAvatar Tier-A Admin Stylesheet (built on wenpai-admin-ui v0.15.0).
+ * Scoped strictly to .wenpai-app[data-wenpai-product="wpavatar"], 100% --wenpai-* tokens,
+ * zero raw colors, zero hand-written on-scale spacing px, zero bold weights, 4 product families.
+ */
+
+/* Numeric addon width & responsive wide-table stack */
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-field--number .field-addon {
+  inline-size: fit-content;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-field--number .field-addon input[type="number"] {
+  flex: 0 0 auto;
+  inline-size: 6.5rem;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl th,
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl td.num,
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl td:last-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .wenpai-app[data-wenpai-product="wpavatar"] .card-foot.start {
+    flex-wrap: wrap;
+  }
+
+  .wenpai-app[data-wenpai-product="wpavatar"] .card-foot.start > .meta {
+    flex: 1 1 100%;
+  }
+
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl,
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl tbody {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl thead {
+    display: none;
+  }
+
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wenpai-space-2);
+    padding: var(--wenpai-space-3) 0;
+    border-block-end: 1px solid var(--wenpai-line-soft);
+  }
+
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl tr:last-child {
+    border-block-end: 0;
+  }
+
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl td,
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl td.num,
+  .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-table-wrap .tbl td:last-child {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 1. Overview left column: live resolver stage (.wpavatar-stage) */
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wenpai-space-3-5);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wenpai-space-2);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__input {
+  flex: 1 1 14rem;
+  min-inline-size: 11rem;
+  block-size: var(--wenpai-size-control);
+  padding: 0 var(--wenpai-space-3);
+  border: 1px solid var(--wenpai-control-line);
+  border-radius: var(--wenpai-radius-sm);
+  background: var(--wenpai-card);
+  color: var(--wenpai-ink);
+  font-size: var(--wenpai-text-body);
+  font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__input:hover {
+  border-color: var(--wenpai-control-line-hover);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__input:focus-visible {
+  outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color);
+  outline-offset: var(--wenpai-focus-offset);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__toggle.is-active {
+  border-color: var(--wenpai-warn);
+  background: var(--wenpai-warn-soft);
+  color: var(--wenpai-warn-ink);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__showcase {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wenpai-space-3);
+  padding: var(--wenpai-space-3-5) var(--wenpai-space-4);
+  border: 1px solid var(--wenpai-line-soft);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--wenpai-surface-soft);
+}
+
+@media (max-width: 600px) {
+  .wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__showcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wenpai-space-1-5);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  overflow: hidden;
+  border: 1px solid var(--wenpai-line);
+  background: var(--wenpai-card);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__frame.is-square {
+  border-radius: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__frame.is-rounded {
+  border-radius: var(--wenpai-radius-md);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__frame.is-circle {
+  border-radius: 50%;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__frame.is-menu {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__frame img,
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__frame svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__cap {
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  font-weight: var(--wenpai-weight-regular);
+  white-space: nowrap;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 var(--wenpai-space-3-5);
+  border: 1px solid var(--wenpai-line-card);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--wenpai-card);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__fact {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wenpai-space-3);
+  padding: var(--wenpai-space-2-5) 0;
+  border-block-end: 1px solid var(--wenpai-line-soft);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__fact:last-child {
+  border-block-end: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__fact dt {
+  color: var(--wenpai-ink-3);
+  font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__fact dd {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--wenpai-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-stage__mono {
+  display: block;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-family: var(--wenpai-font-mono);
+  font-size: var(--wenpai-text-caption);
+  color: var(--wenpai-ink-2);
+}
+
+/* 2. Settings: 5-up bundled PNG fallback avatar picker (.wpavatar-picker) */
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--wenpai-space-2-5);
+}
+
+@media (max-width: 782px) {
+  .wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wenpai-space-2);
+  padding: var(--wenpai-space-3) var(--wenpai-space-2);
+  border: 1px solid var(--wenpai-line-card);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--wenpai-card);
+  cursor: pointer;
+  transition: border-color var(--wenpai-motion-fast) var(--wenpai-motion-ease),
+    background var(--wenpai-motion-fast) var(--wenpai-motion-ease);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__item:hover {
+  border-color: var(--wenpai-line-hover);
+  background: var(--wenpai-surface-soft);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__item.is-selected {
+  border-color: var(--wenpai-accent);
+  background: var(--wenpai-accent-soft);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__item:has(input:focus-visible) {
+  outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color);
+  outline-offset: var(--wenpai-focus-offset);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__item.is-disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__item input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--wenpai-space-12);
+  block-size: var(--wenpai-space-12);
+  overflow: hidden;
+  border-radius: var(--wenpai-radius-md);
+  border: 1px solid var(--wenpai-line-soft);
+  background: var(--wenpai-card);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-picker__name {
+  color: var(--wenpai-ink);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  font-weight: var(--wenpai-weight-regular);
+  white-space: nowrap;
+}
+
+/* 3. Embeds: live shortcode builder & community avatar wall previews (.wpavatar-embed) */
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: var(--wenpai-space-4);
+  margin-block-start: var(--wenpai-space-3);
+  padding-block-start: var(--wenpai-space-4);
+  border-block-start: 1px solid var(--wenpai-line-soft);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wenpai-space-4);
+  padding: var(--wenpai-space-3-5) var(--wenpai-space-4);
+  border: 1px solid var(--wenpai-line-soft);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--wenpai-surface-soft);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--wenpai-line);
+  background: var(--wenpai-card);
+  transition: border-radius var(--wenpai-motion-fast) var(--wenpai-motion-ease);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__avatar.is-size-sm {
+  inline-size: var(--wenpai-space-9);
+  block-size: var(--wenpai-space-9);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__avatar.is-size-lg {
+  inline-size: 72px;
+  block-size: 72px;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__avatar.is-square {
+  border-radius: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__avatar.is-rounded {
+  border-radius: var(--wenpai-radius-md);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__avatar.is-circle {
+  border-radius: 50%;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__avatar img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wenpai-space-1-5);
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__hint {
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__code .wenpai-code-row {
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__code .wenpai-code {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__walls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wenpai-space-4);
+}
+
+@media (max-width: 782px) {
+  .wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__walls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--wenpai-space-3);
+  padding: var(--wenpai-space-3-5) var(--wenpai-space-4);
+  border: 1px solid var(--wenpai-line-soft);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--wenpai-surface-soft);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wenpai-space-2);
+  color: var(--wenpai-ink-2);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__overlap {
+  display: flex;
+  align-items: center;
+  padding-inline-start: var(--wenpai-space-2-5);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  margin-inline-start: calc(var(--wenpai-space-2-5) * -1);
+  border-radius: 50%;
+  border: 2px solid var(--wenpai-card);
+  overflow: hidden;
+  background: var(--wenpai-card);
+  flex: none;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__chip[hidden],
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__member[hidden],
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__more[hidden] {
+  display: none;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__overlap.is-size-sm .wpavatar-embed__chip,
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__members.is-size-sm .wpavatar-embed__member-img {
+  inline-size: var(--wenpai-space-8);
+  block-size: var(--wenpai-space-8);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__overlap.is-size-lg .wpavatar-embed__chip,
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__members.is-size-lg .wpavatar-embed__member-img {
+  inline-size: var(--wenpai-space-12);
+  block-size: var(--wenpai-space-12);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__chip img,
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__member-img img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--wenpai-space-8);
+  block-size: var(--wenpai-space-8);
+  margin-inline-start: var(--wenpai-space-2);
+  padding: 0 var(--wenpai-space-2);
+  border-radius: var(--wenpai-radius-xl);
+  background: var(--wenpai-accent-soft);
+  color: var(--wenpai-accent);
+  font-size: var(--wenpai-text-caption);
+  font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__members {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wenpai-space-3);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wenpai-space-1);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__member-img {
+  display: inline-flex;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--wenpai-line);
+  background: var(--wenpai-card);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-embed__member-name {
+  color: var(--wenpai-ink-2);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  white-space: nowrap;
+}
+
+/* 4. Inline confirmation bar (zero window.confirm modals) (.wpavatar-confirm) */
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wenpai-space-3);
+  margin-block-start: var(--wenpai-space-3);
+  padding: var(--wenpai-space-3) var(--wenpai-space-3-5);
+  border: 1px solid var(--wenpai-warn);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--wenpai-warn-soft);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-confirm[hidden] {
+  display: none;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-confirm__msg {
+  flex: 1 1 14rem;
+  color: var(--wenpai-warn-ink);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wpavatar-confirm__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wenpai-space-2);
+}

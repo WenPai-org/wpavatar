@@ -87,19 +87,22 @@ function wpavatar_sanitize_option_value( $name, $value ) {
 	return isset( $callbacks[ $name ] ) ? call_user_func( $callbacks[ $name ], $value ) : null;
 }
 function wpavatar_sanitize_cdn_type( $value ) {
-	$value = sanitize_key( $value );
-	return in_array( $value, array( 'cravatar_route', 'third_party', 'custom' ), true ) ? $value : 'cravatar_route';
+	$value = sanitize_key( (string) $value );
+	if ( 'custom' === $value ) {
+		return 'custom';
+	}
+	return 'cravatar_route';
 }
 
 function wpavatar_sanitize_cravatar_route( $value ) {
-	$value   = strtolower( trim( sanitize_text_field( $value ) ) );
-	$allowed = array( 'cravatar.com', 'cravatar.cn', 'cn.cravatar.com', 'hk.cravatar.com', 'en.cravatar.com' );
+	$value   = strtolower( trim( sanitize_text_field( (string) $value ) ) );
+	$allowed = array( 'cravatar.com', 'cn.cravatar.com', 'hk.cravatar.com', 'en.cravatar.com' );
 	return in_array( $value, $allowed, true ) ? $value : 'cravatar.com';
 }
 
 function wpavatar_sanitize_third_party_mirror( $value ) {
-	$value = strtolower( trim( sanitize_text_field( $value ) ) );
-	return in_array( $value, array( 'weavatar.com', 'libravatar.org' ), true ) ? $value : 'weavatar.com';
+	unset( $value );
+	return '';
 }
 
 function wpavatar_sanitize_custom_cdn( $value ) {
@@ -197,14 +200,73 @@ function wpavatar_get_cache_base_dir() {
 
 function wpavatar_get_cdn_domain() {
 	$type = wpavatar_sanitize_cdn_type( wpavatar_get_option( 'wpavatar_cdn_type', 'cravatar_route' ) );
-	if ( 'third_party' === $type ) {
-		return wpavatar_sanitize_third_party_mirror( wpavatar_get_option( 'wpavatar_third_party_mirror', 'weavatar.com' ) );
-	}
 	if ( 'custom' === $type ) {
 		$custom = wpavatar_sanitize_custom_cdn( wpavatar_get_option( 'wpavatar_custom_cdn', '' ) );
 		return $custom ? $custom : 'cravatar.com';
 	}
 	return wpavatar_sanitize_cravatar_route( wpavatar_get_option( 'wpavatar_cravatar_route', 'cravatar.com' ) );
+}
+
+/**
+ * Format a cache path relative to wp-content so UI notices never leak server filesystem roots.
+ *
+ * @param string $path Absolute or relative cache path.
+ * @return string
+ */
+function wpavatar_get_relative_cache_dir( $path = '' ) {
+	if ( '' === trim( (string) $path ) ) {
+		$path = wpavatar_get_cache_base_dir();
+	}
+	$norm_path    = wp_normalize_path( untrailingslashit( (string) $path ) );
+	$norm_content = wp_normalize_path( untrailingslashit( WP_CONTENT_DIR ) );
+
+	if ( $norm_path === $norm_content ) {
+		return 'wp-content';
+	}
+	if ( 0 === strpos( $norm_path . '/', $norm_content . '/' ) ) {
+		$rel = ltrim( substr( $norm_path, strlen( $norm_content ) ), '/' );
+		return 'wp-content/' . $rel;
+	}
+	return 'wp-content/uploads/cravatar';
+}
+
+/**
+ * Split byte count into numeric value and unit for compact metric tiles.
+ *
+ * @param int $bytes Byte count.
+ * @return array{value: string, unit: string, formatted: string}
+ */
+function wpavatar_format_size_parts( $bytes ) {
+	$bytes = max( 0, (int) $bytes );
+	if ( $bytes < 1024 ) {
+		return array(
+			'value'     => (string) $bytes,
+			'unit'      => 'B',
+			'formatted' => $bytes . ' B',
+		);
+	}
+	if ( $bytes < 1048576 ) {
+		$val = number_format( $bytes / 1024, 1, '.', '' );
+		return array(
+			'value'     => $val,
+			'unit'      => 'KB',
+			'formatted' => $val . ' KB',
+		);
+	}
+	if ( $bytes < 1073741824 ) {
+		$val = number_format( $bytes / 1048576, 1, '.', '' );
+		return array(
+			'value'     => $val,
+			'unit'      => 'MB',
+			'formatted' => $val . ' MB',
+		);
+	}
+	$val = number_format( $bytes / 1073741824, 2, '.', '' );
+	return array(
+		'value'     => $val,
+		'unit'      => 'GB',
+		'formatted' => $val . ' GB',
+	);
 }
 
 function wpavatar_is_allowed_avatar_url( $url ) {
