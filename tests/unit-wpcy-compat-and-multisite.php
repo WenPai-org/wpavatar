@@ -81,8 +81,25 @@ wpavatar_test_assert(
 	'Plugin Name, Update URI, and Text Domain invariants preserved'
 );
 
-// 3. Offline runtime test for Compatibility::is_wp_china_yes_active().
+// 3. Offline runtime test for Compatibility::is_wp_china_yes_active() and callback callability.
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', $root . '/' );
+}
+require_once $root . '/includes/core.php';
 require_once $root . '/includes/wpcy-compatibility.php';
+
+$registered_filters = array();
+function wpavatar_get_option( $key, $default = false ) {
+	return 'wpavatar_enable_cravatar' === $key ? 1 : $default;
+}
+function remove_filter( $hook, $callback, $priority = 10 ) {
+	return true;
+}
+function add_filter( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
+	global $registered_filters;
+	$registered_filters[] = array( $hook, $callback, $priority, $accepted_args );
+	return true;
+}
 
 wpavatar_test_assert(
 	\WPAvatar\Compatibility::is_wp_china_yes_active() === false,
@@ -98,6 +115,20 @@ wpavatar_test_assert(
 	\WPAvatar\Compatibility::is_wp_china_yes_active() === true,
 	'Compatibility::is_wp_china_yes_active() returns true when wpcy_is_available() is true'
 );
+
+\WPAvatar\Compatibility::handle_wp_china_yes_compatibility();
+wpavatar_test_assert(
+	count( $registered_filters ) === 5,
+	'Compatibility::handle_wp_china_yes_compatibility() registers 5 priority-9999 filters'
+);
+foreach ( $registered_filters as $entry ) {
+	list( $hook_name, $cb ) = $entry;
+	$cb_label               = is_array( $cb ) ? implode( '::', $cb ) : (string) $cb;
+	wpavatar_test_assert(
+		is_callable( $cb ),
+		"Compatibility filter callback on {$hook_name} ({$cb_label}) is callable"
+	);
+}
 
 $GLOBALS['wpcy_mock_available'] = false;
 wpavatar_test_assert(

@@ -79,18 +79,20 @@ class Compatibility {
 	 * Reinitialize WPAvatar avatar filters at priority 9999.
 	 */
 	private static function reinitialize_wpavatar_filters() {
-		if ( wpavatar_get_option( 'wpavatar_enable_cravatar', 1 ) ) {
-			remove_filter( 'pre_get_avatar_data', array( '\WPAvatar\Cravatar', 'pre_get_avatar_data' ), 999 );
-			remove_filter( 'get_avatar_url', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 999 );
-			remove_filter( 'get_avatar', array( '\WPAvatar\Cravatar', 'replace_avatar_html' ), 999 );
-			remove_filter( 'um_user_avatar_url_filter', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 999 );
-			remove_filter( 'bp_gravatar_url', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 999 );
-
-			add_filter( 'pre_get_avatar_data', array( '\WPAvatar\Cravatar', 'pre_get_avatar_data' ), 9999, 2 );
-			add_filter( 'get_avatar_url', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 9999 );
-			add_filter( 'get_avatar', array( '\WPAvatar\Cravatar', 'replace_avatar_html' ), 9999 );
-			add_filter( 'um_user_avatar_url_filter', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 9999 );
-			add_filter( 'bp_gravatar_url', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 9999 );
+		if ( ! wpavatar_get_option( 'wpavatar_enable_cravatar', 1 ) ) {
+			return;
 		}
+
+		remove_filter( 'pre_get_avatar_data', array( '\WPAvatar\Cravatar', 'pre_get_avatar_data' ), 1 );
+		remove_filter( 'get_avatar_url', array( '\WPAvatar\Cravatar', 'get_avatar_url' ), 999 );
+		remove_filter( 'um_user_avatar_url_filter', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 1 );
+		remove_filter( 'bp_gravatar_url', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 1 );
+		remove_filter( 'get_avatar', array( '\WPAvatar\Cravatar', 'add_seo_alt' ), 10 );
+
+		add_filter( 'pre_get_avatar_data', array( '\WPAvatar\Cravatar', 'pre_get_avatar_data' ), 9999, 2 );
+		add_filter( 'get_avatar_url', array( '\WPAvatar\Cravatar', 'get_avatar_url' ), 9999, 2 );
+		add_filter( 'um_user_avatar_url_filter', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 9999 );
+		add_filter( 'bp_gravatar_url', array( '\WPAvatar\Cravatar', 'replace_avatar_url' ), 9999 );
+		add_filter( 'get_avatar', array( '\WPAvatar\Cravatar', 'add_seo_alt' ), 9999, 5 );
 	}
 }
