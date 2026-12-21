@@ -99,11 +99,6 @@ class Cravatar {
 		$args['hash_method']         = 'sha256';
 		$args['wpavatar_email_hash'] = hash( 'sha256', strtolower( trim( $email ) ) );
 
-		// 添加超时属性
-		$timeout             = wpavatar_get_option( 'wpavatar_timeout', 5 );
-		$args['extra_attr']  = isset( $args['extra_attr'] ) ? $args['extra_attr'] : '';
-		$args['extra_attr'] .= ' data-timeout="' . esc_attr( $timeout ) . '"';
-
 		return $args;
 	}
 
