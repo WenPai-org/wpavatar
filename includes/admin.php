@@ -191,7 +191,7 @@ class Settings {
 					__( '无法创建缓存目录，请检查权限', 'wpavatar' ),
 					'error'
 				);
-				return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+				return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 			}
 		} elseif ( ! is_dir( $value ) ) {
 			\add_settings_error(
@@ -200,7 +200,7 @@ class Settings {
 				__( '指定的路径不是有效目录', 'wpavatar' ),
 				'error'
 			);
-			return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+			return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 		} elseif ( ! wpavatar_is_writable_directory( $value ) ) {
 			\add_settings_error(
 				'wpavatar_cache',
@@ -208,7 +208,7 @@ class Settings {
 				__( '缓存目录不可写，请检查权限', 'wpavatar' ),
 				'error'
 			);
-			return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+			return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 		}
 
 		if ( is_multisite() ) {
@@ -223,7 +223,7 @@ class Settings {
 						__( '无法创建站点缓存目录，请检查权限', 'wpavatar' ),
 						'error'
 					);
-					return get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+					return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 				}
 			}
 
