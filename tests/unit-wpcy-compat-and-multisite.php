@@ -75,7 +75,7 @@ wpavatar_test_assert(
 	'wpavatar.php and readme.txt declare identical Requires PHP: 7.4'
 );
 wpavatar_test_assert(
-	strpos( $main_src, 'Plugin Name: WPAvatar' ) !== false
+	strpos( $main_src, 'Plugin Name: 文派头像' ) !== false
 		&& strpos( $main_src, 'Update URI: https://updates.wenpai.net' ) !== false
 		&& strpos( $main_src, 'Text Domain: wpavatar' ) !== false,
 	'Plugin Name, Update URI, and Text Domain invariants preserved'

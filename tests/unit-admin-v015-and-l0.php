@@ -316,11 +316,11 @@ $action_links = apply_filters( 'plugin_action_links_wpavatar/wpavatar.php', arra
 $assert( ! empty( $action_links ) && false !== strpos( $action_links[0], 'wpavatar-settings' ), 'register_plugin_links prepends settings action link' );
 $row_meta = apply_filters( 'plugin_row_meta', array(), 'wpavatar/wpavatar.php' );
 $row_meta_str = implode( ' ', $row_meta );
-$assert( false !== strpos( $row_meta_str, 'https://wpcy.com/docs/wpavatar' ), 'plugin_row_meta includes official wpcy.com docs link' );
+$assert( false !== strpos( $row_meta_str, 'https://wpcy.com/document' ) && false !== strpos( $row_meta_str, '>文档<' ) && false === strpos( $row_meta_str, '问题反馈' ), 'plugin_row_meta includes official wpcy.com/document docs link and omits 问题反馈 (D-56)' );
 
 // 2. L0 Contract #2: wenpai_plugin_display white-label resolution & official link hiding.
 $default_disp = \WPAvatar\SuiteIntegration::display();
-$assert( '文派头像' === $default_disp['brand'] && 'https://wpcy.com/docs/wpavatar' === $default_disp['docs_url'] && ! $default_disp['whitelabel'], 'default display resolves WenPai brand and docs URL' );
+$assert( '文派头像' === $default_disp['brand'] && 'https://wpcy.com/document' === $default_disp['docs_url'] && ! $default_disp['whitelabel'], 'default display resolves WenPai brand and docs URL' );
 
 $wl_cb = static function ( $d ) {
 	$d['brand']      = '企业头像中心';
@@ -446,7 +446,7 @@ $assert( false !== strpos( $views['delivery'], 'value="cravatar.com"' ) && false
 $assert( false !== strpos( $views['embeds'], '[wpavatar_latest_commenters]' ) && false !== strpos( $views['embeds'], '{wpavatar_username}' ), 'embeds lists community wall shortcodes and menu tags' );
 $assert( false !== strpos( $views['network'], 'wpavatar_check_all_cache' ) && false !== strpos( $views['network'], 'wpavatar_purge_all_cache' ), 'network wires network cache check/purge actions' );
 $assert( false !== strpos( $views['network'], 'wpavatar_import_site_settings' ) && false !== strpos( $views['network'], 'wpavatar_apply_to_all_sites' ), 'network wires import and bulk apply forms' );
-$assert( false !== strpos( $views['help'], 'https://wpcy.com/docs/wpavatar' ), 'help links to official https://wpcy.com/docs/wpavatar' );
+$assert( false !== strpos( $views['help'], 'https://wpcy.com/document' ), 'help links to official https://wpcy.com/document' );
 $assert( false !== strpos( $views['help'], 'wpcy-synergy' ) && false !== strpos( $views['help'], '文派叶子' ) && false !== strpos( $views['help'], '自动接管基础头像加速并汇总诊断' ) && false === strpos( $views['help'], 'wpmind' ) && false === strpos( $views['help'], 'wpsss' ) && false === strpos( $views['help'], '生态伙伴' ), 'help affiliated_plugins strictly allows wp-china-yes only with no drawer/partners' );
 
 // White-label help view hides official links and WPCY synergy.

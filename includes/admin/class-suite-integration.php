@@ -132,7 +132,7 @@ final class SuiteIntegration {
 			'menu_label'   => __( '头像', 'wpavatar' ),
 			'subtitle'     => __( 'Cravatar 头像加速、本地磁盘缓存与失效兜底', 'wpavatar' ),
 			'homepage_url' => 'https://wpcy.com/wpavatar',
-			'docs_url'     => 'https://wpcy.com/docs/wpavatar',
+			'docs_url'     => 'https://wpcy.com/document',
 			'cravatar_url' => 'https://cravatar.com',
 			'feedback_url' => 'https://meta.cyberforums.com/c/wenpai/2',
 			'whitelabel'   => false,
