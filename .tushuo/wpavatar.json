@@ -1,27 +1,21 @@
 {
   "name": "wpavatar",
+  "title": "文派头像（WPAvatar）快速上手与配置教程",
   "plugin": "wpavatar",
-  "pageUrl": "http://127.0.0.1:8881/wp-admin/options-general.php?page=wpavatar-settings&tab=overview",
-  "networkPageUrl": "http://127.0.0.1:8881/wp-admin/network/settings.php?page=wpavatar-network&tab=network",
-  "demoSeedCommand": "wp wpavatar demo seed --state=demo",
-  "demoResetCommand": "wp wpavatar demo reset",
-  "cdp": "http://127.0.0.1:9222",
-  "viewport": {
-    "width": 1440,
-    "height": 900
-  },
-  "outputDir": "./out/wpavatar",
-  "readyWait": 1000,
+  "preset": "tutorial",
+  "wpAdminPath": "options-general.php?page=wpavatar-settings&tab=overview",
+  "readyWait": 800,
   "setup": [
     {
-      "waitFor": "[data-wenpai-product=\"wpavatar\"]",
+      "waitFor": ".wenpai-app",
       "timeout": 10000
     }
   ],
   "shots": [
     {
       "name": "overview",
-      "description": "Overview and main status with demo metrics and live resolver stage",
+      "title": "查看头像服务总览与缓存状态",
+      "caption": "进入文派头像总览页，可一览本地缓存命中情况、实时解析预览以及一键刷新操作。",
       "do": [
         {
           "waitFor": "#wpavatar-stat-cache",
@@ -31,21 +25,25 @@
       "marks": [
         {
           "n": 1,
-          "sel": "#wpavatar-stat-cache"
+          "sel": "#wpavatar-stat-cache",
+          "label": "查看本地头像缓存数量与磁盘占用"
         },
         {
           "n": 2,
-          "sel": "#wpavatar-test-email"
+          "sel": "#wpavatar-test-email",
+          "label": "输入测试邮箱实时验证头像解析链路"
         },
         {
           "n": 3,
-          "sel": "#wpavatar-cache-refresh"
+          "sel": "#wpavatar-cache-refresh",
+          "label": "点击刷新缓存统计或清理过期头像"
         }
       ]
     },
     {
       "name": "source-and-cdn",
-      "description": "Cravatar official routes and primary avatar delivery controls",
+      "title": "配置 Cravatar 加速线路与超时策略",
+      "caption": "切换至加速与缓存页签，开启初认（Cravatar）国内节点并按站点网络环境选择最优线路。",
       "do": [
         {
           "click": "a[href*=\"tab=delivery\"]"
@@ -61,21 +59,25 @@
       "marks": [
         {
           "n": 1,
-          "sel": "#wpavatar_enable_cravatar"
+          "sel": "#wpavatar_enable_cravatar",
+          "label": "启用 Cravatar 官方头像源替换默认 Gravatar"
         },
         {
           "n": 2,
-          "sel": "#wpavatar_cravatar_route"
+          "sel": "#wpavatar_cravatar_route",
+          "label": "选择加速线路（默认推荐初认官方线路）"
         },
         {
           "n": 3,
-          "sel": "#wpavatar_timeout"
+          "sel": "#wpavatar_timeout",
+          "label": "设置回源超时上限，避免慢源拖慢页面"
         }
       ]
     },
     {
       "name": "local-cache",
-      "description": "Local disk cache switches, retention period, and directory probe controls",
+      "title": "开启本地磁盘缓存与过期周期",
+      "caption": "启用本地头像缓存可将热门头像持久存储在站点目录，显著降低外部请求频次。",
       "do": [
         {
           "waitFor": "#wpavatar_enable_cache",
@@ -85,21 +87,25 @@
       "marks": [
         {
           "n": 1,
-          "sel": "#wpavatar_enable_cache"
+          "sel": "#wpavatar_enable_cache",
+          "label": "开启本地头像磁盘缓存"
         },
         {
           "n": 2,
-          "sel": "#wpavatar_cache_expire"
+          "sel": "#wpavatar_cache_expire",
+          "label": "设定本地缓存有效天数（默认 7 天）"
         },
         {
           "n": 3,
-          "sel": "#wpavatar-delivery-check"
+          "sel": "#wpavatar-delivery-check",
+          "label": "点击执行线路与缓存目录连通自检"
         }
       ]
     },
     {
       "name": "help-and-privacy",
-      "description": "D-54 Help tab showing privacy-first telemetry opt-in toggle and wpcy.com docs link",
+      "title": "隐私优先的匿名统计开关与官方文档入口",
+      "caption": "在帮助与支持页签中，匿名使用统计默认关闭，由站长按需自愿开启；所有文档链接统一指向文派文档中心。",
       "do": [
         {
           "click": "a[href*=\"tab=help\"]"
@@ -115,15 +121,13 @@
       "marks": [
         {
           "n": 1,
-          "sel": "[data-wenpai-telemetry-card=\"1\"]"
+          "sel": "[data-wenpai-telemetry-card=\"1\"]",
+          "label": "按需开启或保持关闭匿名统计（默认关闭、零个人数据）"
         },
         {
           "n": 2,
-          "sel": "a[href*=\"wpcy.com/document\"]"
-        },
-        {
-          "n": 3,
-          "sel": "#wpcy-synergy"
+          "sel": "a[href*=\"wpcy.com/document\"]",
+          "label": "打开文派官方文档与常见问题"
         }
       ]
     }
