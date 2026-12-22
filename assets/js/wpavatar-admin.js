@@ -173,7 +173,7 @@
     if (stats.sites.length === 0) {
       tableWrap.textContent = "";
       var empty = document.createElement("p");
-      empty.className = "wenpai-empty-note";
+      empty.className = "meta";
       empty.textContent = "暂无已生成的子站缓存目录，访客访问子站头像后会自动按站点编号建立。";
       tableWrap.appendChild(empty);
       return;

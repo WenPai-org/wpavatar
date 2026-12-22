@@ -29,8 +29,6 @@ if ( ! is_array( $controlled_raw ) ) {
 }
 
 $lock_choices = \WPAvatar\AdminViews::lock_catalog();
-$total_opts   = count( $lock_choices );
-$checked_cnt  = count( array_intersect( array_keys( $lock_choices ), $controlled_raw ) );
 $all_cache    = ! empty( $ctx['all_cache_stats'] ) ? $ctx['all_cache_stats'] : \WPAvatar\Cache::get_all_cache_stats();
 
 \Wenpai_Admin_Shell::page_head(
@@ -106,53 +104,29 @@ if ( method_exists( 'Wenpai_Admin_UI', 'network_hide_subsite_menu_row' ) ) {
 	);
 }
 
-ob_start();
-echo '<div class="wenpai-catalog" data-wenpai-catalog="1" id="wpavatar-lock-catalog">';
-echo '<div class="wenpai-catalog__bar">';
-echo '<input type="search" class="wenpai-catalog__search" id="wpavatar-lock-filter" placeholder="' . esc_attr__( '筛选配置项名称或分组', 'wpavatar' ) . '" aria-label="' . esc_attr__( '筛选锁定配置项', 'wpavatar' ) . '">';
-echo '<span class="wenpai-catalog__count" id="wpavatar-lock-count">' . esc_html( sprintf( '%d / %d', $checked_cnt, $total_opts ) ) . '</span>';
-echo '<span class="wenpai-catalog__tools">';
-$wenpai_view_html = \Wenpai_Admin_UI::button_html(
+$catalog_html = \Wenpai_Admin_UI::multisite_lock_picker_html(
 	array(
-		'label'   => __( '仅锁头像源', 'wpavatar' ),
-		'variant' => 'secondary',
-		'size'    => 'sm',
-		'attrs'   => array( 'id' => 'wpavatar-preset-routes' ),
+		'id'                 => 'wpavatar-lock-catalog',
+		'name'               => 'wpavatar_network_controlled_options[]',
+		'items'              => $lock_choices,
+		'selected'           => $controlled_raw,
+		'search_placeholder' => __( '筛选配置项名称或分组', 'wpavatar' ),
+		'columns'            => 2,
+		'presets'            => array(
+			array(
+				'id'    => 'wpavatar-preset-routes',
+				'label' => __( '仅锁头像源', 'wpavatar' ),
+				'keys'  => array(
+					'wpavatar_enable_cravatar',
+					'wpavatar_cdn_type',
+					'wpavatar_cravatar_route',
+					'wpavatar_custom_cdn',
+					'wpavatar_timeout',
+				),
+			),
+		),
 	)
 );
-echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
-$wenpai_view_html = \Wenpai_Admin_UI::button_html(
-	array(
-		'label'   => __( '全选', 'wpavatar' ),
-		'variant' => 'secondary',
-		'size'    => 'sm',
-		'attrs'   => array( 'id' => 'wpavatar-preset-all' ),
-	)
-);
-echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
-$wenpai_view_html = \Wenpai_Admin_UI::button_html(
-	array(
-		'label'   => __( '清空', 'wpavatar' ),
-		'variant' => 'secondary',
-		'size'    => 'sm',
-		'attrs'   => array( 'id' => 'wpavatar-preset-none' ),
-	)
-);
-echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
-echo '</span></div>';
-
-echo '<div class="wenpai-checkgroup">';
-foreach ( $lock_choices as $opt_key => $meta ) {
-	$is_checked = in_array( $opt_key, $controlled_raw, true );
-	$search_txt = strtolower( $meta['label'] . ' ' . $meta['meta'] . ' ' . $opt_key );
-	echo '<label class="wenpai-checkgroup__item" data-wpavatar-lock-search="' . esc_attr( $search_txt ) . '">';
-	echo '<input type="checkbox" name="wpavatar_network_controlled_options[]" value="' . esc_attr( $opt_key ) . '"' . checked( $is_checked, true, false ) . '>';
-	echo '<span class="wenpai-checkgroup__label">' . esc_html( $meta['label'] ) . '</span>';
-	echo '<span class="wenpai-checkgroup__meta">' . esc_html( $meta['meta'] ) . '</span>';
-	echo '</label>';
-}
-echo '</div></div>';
-$catalog_html = (string) ob_get_clean();
 
 \WPAvatar\AdminViews::field_row(
 	array(
@@ -175,6 +149,7 @@ $catalog_html = (string) ob_get_clean();
 	array(
 		'message'      => __( '有未保存的多站点网络策略更改', 'wpavatar' ),
 		'submit_label' => __( '保存网络设置', 'wpavatar' ),
+		'sticky_dirty' => true,
 	)
 );
 
@@ -223,7 +198,13 @@ if ( ! empty( $site_rows ) ) {
 		)
 	);
 } else {
-	echo '<p class="wenpai-empty-note">' . esc_html__( '暂无已生成的子站缓存目录，访客访问子站头像后会自动按站点编号建立。', 'wpavatar' ) . '</p>';
+	\Wenpai_Admin_UI::empty_state(
+		array(
+			'icon'  => 'server',
+			'title' => __( '暂无子站缓存目录', 'wpavatar' ),
+			'desc'  => __( '访客访问子站头像后会自动按站点编号建立独立缓存目录。', 'wpavatar' ),
+		)
+	);
 }
 echo '</div>';
 
