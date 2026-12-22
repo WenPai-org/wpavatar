@@ -4,7 +4,7 @@ Tags: wpavatar, avatar, wp avatar, gravatar, cravatar
 Requires at least: 5.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.6
+Stable tag: 1.9.7
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,13 @@ Starting with WPAvatar consists of just two steps: installing and setting up the
 3. WPAvatar Shortcodes
 
 == Changelog ==
+
+### 1.9.7 ###
+
+* Added standard WenPai update channel header (`Update URI: https://updates.wenpai.net`)
+* Generated complete gettext translation template `languages/wpavatar.pot`
+* Extended `uninstall.php` to clean `wpavatar_*` transients across single-site and multisite installations
+* Fixed duplicate fallback admin menu registration when `Wenpai_Admin_Menu` is active
 
 ### 1.9.6 ###
 

@@ -98,11 +98,11 @@ run_case() {
 
   runtime_assert="global \$wp_version; if ( \"$EXPECTED_WP_VERSION\" !== \$wp_version || 0 !== strpos( PHP_VERSION, \"$EXPECTED_PHP_PREFIX.\" ) ) { fwrite( STDERR, \"unexpected WP/PHP: \" . \$wp_version . \"/\" . PHP_VERSION ); exit( 1 ); } echo \"WP=\$wp_version PHP=\" . PHP_VERSION . \"\\n\";"
   record "${mode}.runtime_version" "${wp[@]}" eval "$runtime_assert" || rc=1
-  record "${mode}.candidate_version" "${wp[@]}" eval 'if ( "1.9.6" !== WPAVATAR_VERSION ) { fwrite( STDERR, "unexpected candidate version=" . WPAVATAR_VERSION ); exit( 1 ); } echo "WPAVATAR_VERSION=" . WPAVATAR_VERSION . "\n";' || rc=1
+  record "${mode}.candidate_version" "${wp[@]}" eval 'if ( "1.9.7" !== WPAVATAR_VERSION ) { fwrite( STDERR, "unexpected candidate version=" . WPAVATAR_VERSION ); exit( 1 ); } echo "WPAVATAR_VERSION=" . WPAVATAR_VERSION . "\n";' || rc=1
   record "${mode}.candidate_metadata" "${wp[@]}" plugin get wpavatar --field=version || rc=1
   record "${mode}.requires_php_metadata" "${wp[@]}" eval 'require_once ABSPATH . "wp-admin/includes/plugin.php"; $data=get_plugin_data(WP_PLUGIN_DIR . "/wpavatar/wpavatar.php"); if ( "7.4" !== $data["RequiresPHP"] ) { fwrite(STDERR,wp_json_encode($data)); exit(1); } echo "REQUIRES_PHP=" . $data["RequiresPHP"] . "\n";' || rc=1
   candidate_metadata=$("${wp[@]}" plugin get wpavatar --field=version 2>>"$SUMMARY")
-  if [[ "$candidate_metadata" != 1.9.6 ]]; then echo "${mode}.candidate_metadata_assert=FAIL($candidate_metadata)" | tee -a "$SUMMARY"; rc=1; else echo "${mode}.candidate_metadata_assert=PASS(1.9.6)" | tee -a "$SUMMARY"; fi
+  if [[ "$candidate_metadata" != 1.9.7 ]]; then echo "${mode}.candidate_metadata_assert=FAIL($candidate_metadata)" | tee -a "$SUMMARY"; rc=1; else echo "${mode}.candidate_metadata_assert=PASS(1.9.7)" | tee -a "$SUMMARY"; fi
   if [[ $mode == single ]]; then
     record "single.active_assert" "${wp[@]}" plugin is-active wpavatar || rc=1
     record "single.route_cache_assert" "${wp[@]}" eval '

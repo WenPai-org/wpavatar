@@ -90,7 +90,7 @@ assert_single() {
 import json,sys
 v=json.loads(sys.argv[1])
 assert v == {
-  'candidate_version':'1.9.6',
+  'candidate_version':'1.9.7',
   'option':'legacy.example.test',
   'cache_path':'/var/www/html/wp-content/uploads/cravatar/',
   'cache_exists':True,
@@ -109,7 +109,7 @@ assert_network() {
 import json,sys
 v=json.loads(sys.argv[1])
 assert v == {
-  'candidate_version':'1.9.6',
+  'candidate_version':'1.9.7',
   'network':'network.example.test',
   'controlled':['wpavatar_custom_cdn','wpavatar_enable_cache'],
   'site':'site-two.example.test',

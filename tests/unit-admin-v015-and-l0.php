@@ -31,7 +31,7 @@ if ( ! is_dir( $cache ) ) {
 define( 'ABSPATH', $tmp_base . '/' );
 define( 'WP_CONTENT_DIR', $content );
 define( 'WP_PLUGIN_DIR', dirname( $root ) );
-define( 'WPAVATAR_VERSION', '1.9.6' );
+define( 'WPAVATAR_VERSION', '1.9.7' );
 define( 'WPAVATAR_PLUGIN_FILE', $root . '/wpavatar.php' );
 define( 'WPAVATAR_PLUGIN_DIR', $root . '/' );
 define( 'WPAVATAR_PLUGIN_URL', 'https://site.invalid/wp-content/plugins/wpavatar/' );
@@ -299,16 +299,22 @@ $assert = static function ( bool $cond, string $msg ) use ( &$passed, &$failed )
 };
 
 // 1. L0 Contract #1: Wenpai_Admin_Menu::register (standalone & WPCY-grouped) + register_plugin_links.
+$GLOBALS['wpavatar_ut']['options_pages'] = array();
+$GLOBALS['wpavatar_ut']['submenus']      = array();
 \Wenpai_Admin_Menu::reset_for_tests();
-$hook_standalone = \WPAvatar\Settings::add_admin_menu();
+\WPAvatar\Settings::add_admin_menu();
+$hook_standalone = $GLOBALS['wpavatar_ut']['options_pages']['wpavatar-settings']['hook'] ?? '';
 $assert( 'settings_page_wpavatar-settings' === $hook_standalone, 'standalone menu registers under Settings as settings_page_wpavatar-settings' );
 $assert( isset( $GLOBALS['wpavatar_ut']['options_pages']['wpavatar-settings'] ), 'standalone menu uses add_options_page via Wenpai_Admin_Menu::register' );
 
+$GLOBALS['wpavatar_ut']['options_pages'] = array();
+$GLOBALS['wpavatar_ut']['submenus']      = array();
 \Wenpai_Admin_Menu::reset_for_tests();
 $suite_parent_cb = static function () { return 'wpcy'; };
 add_filter( 'wenpai_admin_ui_suite_parent_slug', $suite_parent_cb );
-$hook_grouped = \WPAvatar\Settings::add_admin_menu();
-$assert( 'wpcy_page_wpavatar-settings' === $hook_grouped, 'WPCY-grouped menu registers under wpcy parent' );
+\WPAvatar\Settings::add_admin_menu();
+$hook_grouped = $GLOBALS['wpavatar_ut']['submenus']['wpavatar-settings']['hook'] ?? '';
+$assert( 'wpcy_page_wpavatar-settings' === $hook_grouped && empty( $GLOBALS['wpavatar_ut']['options_pages'] ), 'WPCY-grouped menu registers under wpcy parent without duplicate Settings page' );
 remove_filter( 'wenpai_admin_ui_suite_parent_slug', $suite_parent_cb );
 
 \WPAvatar\SuiteIntegration::register_plugin_links();
@@ -337,7 +343,7 @@ remove_filter( 'wenpai_plugin_display', $wl_cb );
 // 3. L0 Contract #3: wenpai_site_diagnostics + wenpai_admin_ui_site_diagnostics (secret-free & path-safe).
 $diag       = apply_filters( 'wenpai_site_diagnostics', array() );
 $diag_alias = apply_filters( 'wenpai_admin_ui_site_diagnostics', array() );
-$assert( isset( $diag['wpavatar'] ) && '1.9.6' === $diag['wpavatar']['version'], 'wenpai_site_diagnostics registers wpavatar entry with version' );
+$assert( isset( $diag['wpavatar'] ) && '1.9.7' === $diag['wpavatar']['version'], 'wenpai_site_diagnostics registers wpavatar entry with version' );
 $assert( isset( $diag_alias['wpavatar'] ) && $diag_alias['wpavatar']['summary'] === $diag['wpavatar']['summary'], 'wenpai_admin_ui_site_diagnostics alias matches wenpai_site_diagnostics' );
 $diag_json = (string) json_encode( $diag['wpavatar'] );
 $assert( false === strpos( $diag_json, $tmp_base ) && false === strpos( $diag_json, WP_CONTENT_DIR ), 'diagnostics never exposes raw server filesystem path' );

@@ -1,13 +1,14 @@
 <?php
 /**
  * Plugin Name: 文派头像
- * Version: 1.9.6
+ * Version: 1.9.7
  * Plugin URI: https://wpcy.com/avatar
  * Description: 文派头像（WPAvatar）：以初认头像（Cravatar）替代 Gravatar，为 WordPress 站点提供稳定高速的头像分发、本地缓存与简码工具。
  * Author: 文派开源
  * Author URI: https://wpcy.com
  * Text Domain: wpavatar
  * Domain Path: /languages
+ * Update URI: https://updates.wenpai.net
  * Network: true
  * Requires at least: 5.4
  * Tested up to: 7.2
@@ -18,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPAVATAR_VERSION', '1.9.6' );
+define( 'WPAVATAR_VERSION', '1.9.7' );
 define( 'WPAVATAR_PLUGIN_FILE', __FILE__ );
 define( 'WPAVATAR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPAVATAR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
