@@ -26,8 +26,8 @@ msgid "Cravatar Logo"
 msgstr "頭像"
 
 #: includes/cravatar.php:59
-msgid "You can update your profile picture at Cravatar.cn"
-msgstr "您可以在 Cravatar.cn 更新您的個人資料圖片"
+msgid "You can update your profile picture at Cravatar.com"
+msgstr "您可以在 Cravatar.com 更新您的個人資料圖片"
 
 #: includes/cravatar.php:72
 msgid "Avatar Settings"
