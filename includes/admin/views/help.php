@@ -14,6 +14,7 @@ $display = $ctx['display'];
 $snap    = \WPAvatar\SuiteIntegration::runtime_snapshot();
 
 \Wenpai_Admin_Shell::page_head( __( '帮助', 'wpavatar' ) );
+\WPAvatar\AdminViews::render_feedback_notices( $ctx );
 
 echo '<div class="wenpai-stack">';
 
@@ -83,9 +84,12 @@ $copy_lines = array(
 
 \Wenpai_Admin_UI::help_page(
 	array(
-		'slug'        => 'wpavatar',
-		'whitelabel'  => ! empty( $display['whitelabel'] ),
-		'quick_links' => $quick_links,
+		'slug'             => 'wpavatar',
+		'whitelabel'       => ! empty( $display['whitelabel'] ),
+		'quick_links'      => $quick_links,
+		'telemetry_opt_in' => class_exists( '\WPAvatar\Telemetry', false )
+			? \WPAvatar\Telemetry::help_page_config( $display, ! empty( $ctx['is_network'] ) )
+			: array(),
 		'groups'      => array(
 			array(
 				'icon'  => 'cloud',

@@ -1,0 +1,131 @@
+{
+  "name": "wpavatar",
+  "plugin": "wpavatar",
+  "pageUrl": "http://127.0.0.1:8881/wp-admin/options-general.php?page=wpavatar-settings&tab=overview",
+  "networkPageUrl": "http://127.0.0.1:8881/wp-admin/network/settings.php?page=wpavatar-network&tab=network",
+  "demoSeedCommand": "wp wpavatar demo seed --state=demo",
+  "demoResetCommand": "wp wpavatar demo reset",
+  "cdp": "http://127.0.0.1:9222",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "outputDir": "./out/wpavatar",
+  "readyWait": 1000,
+  "setup": [
+    {
+      "waitFor": "[data-wenpai-product=\"wpavatar\"]",
+      "timeout": 10000
+    }
+  ],
+  "shots": [
+    {
+      "name": "overview",
+      "description": "Overview and main status with demo metrics and live resolver stage",
+      "do": [
+        {
+          "waitFor": "#wpavatar-stat-cache",
+          "timeout": 10000
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpavatar-stat-cache"
+        },
+        {
+          "n": 2,
+          "sel": "#wpavatar-test-email"
+        },
+        {
+          "n": 3,
+          "sel": "#wpavatar-cache-refresh"
+        }
+      ]
+    },
+    {
+      "name": "source-and-cdn",
+      "description": "Cravatar official routes and primary avatar delivery controls",
+      "do": [
+        {
+          "click": "a[href*=\"tab=delivery\"]"
+        },
+        {
+          "waitFor": "#wpavatar-delivery-form",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpavatar_enable_cravatar"
+        },
+        {
+          "n": 2,
+          "sel": "#wpavatar_cravatar_route"
+        },
+        {
+          "n": 3,
+          "sel": "#wpavatar_timeout"
+        }
+      ]
+    },
+    {
+      "name": "local-cache",
+      "description": "Local disk cache switches, retention period, and directory probe controls",
+      "do": [
+        {
+          "waitFor": "#wpavatar_enable_cache",
+          "timeout": 10000
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpavatar_enable_cache"
+        },
+        {
+          "n": 2,
+          "sel": "#wpavatar_cache_expire"
+        },
+        {
+          "n": 3,
+          "sel": "#wpavatar-delivery-check"
+        }
+      ]
+    },
+    {
+      "name": "help-and-privacy",
+      "description": "D-54 Help tab showing privacy-first telemetry opt-in toggle and wpcy.com docs link",
+      "do": [
+        {
+          "click": "a[href*=\"tab=help\"]"
+        },
+        {
+          "waitFor": "[data-wenpai-telemetry-card=\"1\"]",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wenpai-telemetry-card=\"1\"]"
+        },
+        {
+          "n": 2,
+          "sel": "a[href*=\"wpcy.com/document\"]"
+        },
+        {
+          "n": 3,
+          "sel": "#wpcy-synergy"
+        }
+      ]
+    }
+  ]
+}

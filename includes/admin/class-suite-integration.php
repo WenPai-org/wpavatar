@@ -15,6 +15,16 @@ namespace WPAvatar;
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) && is_readable( dirname( __DIR__ ) . '/class-multisite-store.php' ) ) {
+	require_once dirname( __DIR__ ) . '/class-multisite-store.php';
+}
+if ( ! class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) && is_readable( __DIR__ . '/class-multisite-ui.php' ) ) {
+	require_once __DIR__ . '/class-multisite-ui.php';
+}
+if ( ! class_exists( __NAMESPACE__ . '\\Telemetry', false ) && is_readable( __DIR__ . '/class-telemetry.php' ) ) {
+	require_once __DIR__ . '/class-telemetry.php';
+}
+
 /**
  * Coordinates WPAvatar integration with wenpai-admin-ui and WP-China-Yes.
  */
@@ -62,8 +72,16 @@ final class SuiteIntegration {
 			return;
 		}
 
-		add_filter( 'wenpai_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ) );
-		add_filter( 'wenpai_admin_ui_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ) );
+		if ( class_exists( __NAMESPACE__ . '\\Telemetry', false ) ) {
+			Telemetry::init();
+		}
+
+		$registered = class_exists( __NAMESPACE__ . '\\Telemetry', false ) && Telemetry::register_suite();
+		if ( ! $registered ) {
+			add_filter( 'wenpai_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ) );
+			add_filter( 'wenpai_admin_ui_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ) );
+		}
+
 		add_filter( 'wpcy_service_status', array( __CLASS__, 'filter_service_status' ), 10, 2 );
 
 		if ( function_exists( 'add_action' ) ) {
@@ -81,6 +99,12 @@ final class SuiteIntegration {
 	 */
 	public static function reset_for_tests() {
 		self::$initialized = false;
+		if ( class_exists( '\WenPai\PluginCore\Ecosystem\SuiteRegistrar' ) ) {
+			\WenPai\PluginCore\Ecosystem\SuiteRegistrar::reset_for_tests();
+		}
+		if ( class_exists( __NAMESPACE__ . '\\Telemetry', false ) ) {
+			Telemetry::reset_for_tests();
+		}
 	}
 
 	/**
@@ -373,9 +397,7 @@ final class SuiteIntegration {
 	}
 
 	/**
-	 * Filter `wenpai_site_diagnostics` and `wenpai_admin_ui_site_diagnostics` (D-54).
-	 *
-	 * Never exposes raw filesystem paths, credentials, or user email addresses.
+	 * Filter `wenpai_site_diagnostics` and `wenpai_admin_ui_site_diagnostics` (D-54 fallback).
 	 *
 	 * @param mixed $entries Existing diagnostic entries.
 	 * @return array<string|int, mixed>
@@ -384,46 +406,16 @@ final class SuiteIntegration {
 		if ( ! is_array( $entries ) ) {
 			$entries = array();
 		}
-
-		$display = self::display();
-		$snap    = self::runtime_snapshot();
-
-		if ( ! $snap['cravatar_enabled'] ) {
-			$source_part = __( '头像替换未启用', 'wpavatar' );
-		} else {
-			$source_part = $snap['active_host'];
-		}
-
-		if ( ! $snap['cache_enabled'] ) {
-			$cache_part = __( '本地缓存已关闭', 'wpavatar' );
-		} elseif ( ! $snap['cache_writable'] ) {
-			$cache_part = __( '本地缓存目录不可写（已回退直连）', 'wpavatar' );
-		} else {
-			$cache_part = sprintf(
-				/* translators: 1: cached file count, 2: formatted cache size */
-				__( '本地缓存 %1$d 张（%2$s）', 'wpavatar' ),
-				$snap['cache_files'],
-				$snap['cache_size']
-			);
-		}
-
-		$fallback_part = $snap['fallback_enabled']
-			? sprintf(
-				/* translators: %s: fallback avatar label */
-				__( '兜底：%s', 'wpavatar' ),
-				$snap['fallback_label']
-			)
-			: __( '兜底已关闭', 'wpavatar' );
-
+		$display             = self::display();
+		$payload             = class_exists( __NAMESPACE__ . '\\Telemetry', false ) ? Telemetry::diagnostics_payload() : array();
 		$entries['wpavatar'] = array(
 			'slug'        => 'wpavatar',
 			'label'       => $display['brand'],
 			'plugin_name' => $display['plugin_name'],
-			'version'     => defined( 'WPAVATAR_VERSION' ) ? (string) WPAVATAR_VERSION : '',
-			'summary'     => $source_part . ' · ' . $cache_part . ' · ' . $fallback_part,
-			'details'     => array_diff_key( $snap, array( 'cache_expire' => true, 'fallback_label' => true ) ),
+			'version'     => isset( $payload['version'] ) ? (string) $payload['version'] : '',
+			'summary'     => isset( $payload['summary'] ) ? (string) $payload['summary'] : '',
+			'details'     => isset( $payload['details'] ) && is_array( $payload['details'] ) ? $payload['details'] : array(),
 		);
-
 		return $entries;
 	}
 
@@ -440,9 +432,7 @@ final class SuiteIntegration {
 			$status = array();
 		}
 
-		$snap       = self::runtime_snapshot();
-		$manage_url = self::settings_url( array( 'tab' => 'overview' ) );
-
+		$snap = self::runtime_snapshot();
 		if ( ! $snap['cravatar_enabled'] ) {
 			$entry = array(
 				'summary'      => __( '头像加速替换已关闭，当前沿用站点默认头像服务', 'wpavatar' ),
@@ -453,11 +443,8 @@ final class SuiteIntegration {
 			);
 		} elseif ( $snap['cache_enabled'] && ! $snap['cache_writable'] ) {
 			$entry = array(
-				'summary'      => sprintf(
-					/* translators: %s: active avatar CDN host */
-					__( '当前源站 %s · 本地缓存目录不可写，已自动回退源站直连', 'wpavatar' ),
-					$snap['active_host']
-				),
+				/* translators: %s: active avatar CDN host */
+				'summary'      => sprintf( __( '当前源站 %s · 本地缓存目录不可写，已自动回退源站直连', 'wpavatar' ), $snap['active_host'] ),
 				'pill'         => __( '缓存降级', 'wpavatar' ),
 				'state'        => 'warn',
 				'action_label' => __( '排查缓存', 'wpavatar' ),
@@ -465,25 +452,16 @@ final class SuiteIntegration {
 			);
 		} else {
 			$cache_desc = $snap['cache_enabled']
-				? sprintf(
-					/* translators: 1: cached file count, 2: formatted cache size */
-					__( '本地缓存 %1$d 张（%2$s）', 'wpavatar' ),
-					$snap['cache_files'],
-					$snap['cache_size']
-				)
+				/* translators: 1: cached file count, 2: formatted cache size */
+				? sprintf( __( '本地缓存 %1$d 张（%2$s）', 'wpavatar' ), $snap['cache_files'], $snap['cache_size'] )
 				: __( '源站直连模式', 'wpavatar' );
-
-			$entry = array(
-				'summary'      => sprintf(
-					/* translators: 1: active avatar host, 2: cache status summary */
-					__( '当前源站 %1$s · %2$s', 'wpavatar' ),
-					$snap['active_host'],
-					$cache_desc
-				),
+			$entry      = array(
+				/* translators: 1: active avatar host, 2: cache status summary */
+				'summary'      => sprintf( __( '当前源站 %1$s · %2$s', 'wpavatar' ), $snap['active_host'], $cache_desc ),
 				'pill'         => __( '已接管', 'wpavatar' ),
 				'state'        => 'ok',
 				'action_label' => __( '进入设置', 'wpavatar' ),
-				'action_url'   => $manage_url,
+				'action_url'   => self::settings_url( array( 'tab' => 'overview' ) ),
 			);
 		}
 

@@ -32,6 +32,10 @@ class Settings {
 	 * @return void
 	 */
 	public static function add_admin_menu() {
+		if ( is_multisite() && class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) && MultisiteStore::should_hide_subsite_menu() ) {
+			return;
+		}
+
 		$display = SuiteIntegration::display();
 
 		if ( class_exists( 'Wenpai_Admin_Menu', false ) ) {
@@ -160,6 +164,9 @@ class Settings {
 	 * @return mixed
 	 */
 	public static function preserve_locked_option( $value, $old_value, $option ) {
+		if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
+			return MultisiteStore::enforce_subsite_save( $value, $old_value, (string) $option );
+		}
 		if ( ! is_multisite() || is_network_admin() || ! get_site_option( 'wpavatar_network_enabled', 1 ) ) {
 			return $value;
 		}

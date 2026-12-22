@@ -48,17 +48,8 @@ $locked_in_tab = array_values( array_intersect( $embed_keys, $ctx['locked_option
 
 \WPAvatar\AdminViews::render_feedback_notices( $ctx );
 
-if ( ! $is_network && ! empty( $locked_in_tab ) ) {
-	\Wenpai_Admin_UI::notice(
-		array(
-			'level' => 'info',
-			'text'  => sprintf(
-				/* translators: %d: number of locked embed settings */
-				__( '当前子站有 %d 项组件默认参数由网络管理员统一锁定。', 'wpavatar' ),
-				count( $locked_in_tab )
-			),
-		)
-	);
+if ( class_exists( '\WPAvatar\MultisiteUI', false ) ) {
+	\WPAvatar\MultisiteUI::render_scope_banner( $is_network, $embed_keys, 'embeds' );
 }
 
 echo '<form method="post" action="' . esc_attr( $ctx['form_action'] ) . '" id="wpavatar-embeds-form" class="wenpai-stack" data-wenpai-dirty-guard="1">';
@@ -114,6 +105,7 @@ $shape_html .= '</div>';
 
 \WPAvatar\AdminViews::field_row(
 	array(
+		'option_key'   => 'wpavatar_shortcode_shape',
 		'type'         => 'radio',
 		'label'        => __( '默认头像形状', 'wpavatar' ),
 		'tip'          => __( '调用 [wpavatar] 未单独指定形状参数时默认采用的圆角裁切样式。', 'wpavatar' ),

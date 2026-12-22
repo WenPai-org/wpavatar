@@ -1,5 +1,6 @@
 .git
 .forgejo
+.tushuo
 .wp-env.json
 docs
 tests

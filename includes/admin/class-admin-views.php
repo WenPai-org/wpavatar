@@ -22,26 +22,7 @@ final class AdminViews {
 	 * @return array<string, array{label: string, meta: string}>
 	 */
 	public static function lock_catalog() {
-		return array(
-			'wpavatar_enable_cravatar'  => array( 'label' => __( '替换默认头像源', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
-			'wpavatar_cdn_type'         => array( 'label' => __( '自定义加速开关', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
-			'wpavatar_cravatar_route'   => array( 'label' => __( '官方节点', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
-			'wpavatar_custom_cdn'       => array( 'label' => __( '自定义源站域名', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
-			'wpavatar_timeout'          => array( 'label' => __( '回源超时阈值', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
-			'wpavatar_enable_cache'     => array( 'label' => __( '本地磁盘缓存', 'wpavatar' ), 'meta' => __( '本地缓存', 'wpavatar' ) ),
-			'wpavatar_cache_expire'     => array( 'label' => __( '缓存更新周期', 'wpavatar' ), 'meta' => __( '本地缓存', 'wpavatar' ) ),
-			'wpavatar_cache_path'       => array( 'label' => __( '缓存存储目录', 'wpavatar' ), 'meta' => __( '本地缓存', 'wpavatar' ) ),
-			'wpavatar_fallback_mode'    => array( 'label' => __( '超时自动兜底', 'wpavatar' ), 'meta' => __( '兜底与属性', 'wpavatar' ) ),
-			'wpavatar_fallback_avatar'  => array( 'label' => __( '内置兜底头像', 'wpavatar' ), 'meta' => __( '兜底与属性', 'wpavatar' ) ),
-			'wpavatar_seo_alt'          => array( 'label' => __( '图片替代文本', 'wpavatar' ), 'meta' => __( '兜底与属性', 'wpavatar' ) ),
-			'wpavatar_shortcode_size'   => array( 'label' => __( '默认头像尺寸', 'wpavatar' ), 'meta' => __( '前台组件', 'wpavatar' ) ),
-			'wpavatar_shortcode_shape'  => array( 'label' => __( '默认头像形状', 'wpavatar' ), 'meta' => __( '前台组件', 'wpavatar' ) ),
-			'wpavatar_shortcode_class'  => array( 'label' => __( '附加样式类名', 'wpavatar' ), 'meta' => __( '前台组件', 'wpavatar' ) ),
-			'wpavatar_commenters_count' => array( 'label' => __( '最近评论者人数', 'wpavatar' ), 'meta' => __( '前台组件', 'wpavatar' ) ),
-			'wpavatar_commenters_size'  => array( 'label' => __( '评论者头像尺寸', 'wpavatar' ), 'meta' => __( '前台组件', 'wpavatar' ) ),
-			'wpavatar_users_count'      => array( 'label' => __( '注册成员人数', 'wpavatar' ), 'meta' => __( '前台组件', 'wpavatar' ) ),
-			'wpavatar_users_size'       => array( 'label' => __( '注册成员头像尺寸', 'wpavatar' ), 'meta' => __( '前台组件', 'wpavatar' ) ),
-		);
+		return class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) ? MultisiteUI::lock_catalog() : array();
 	}
 
 	/**
@@ -119,11 +100,15 @@ final class AdminViews {
 		$locked_options  = array();
 
 		if ( is_multisite() && ! $is_network && $network_enabled ) {
-			$raw_locked = get_site_option( 'wpavatar_network_controlled_options', array() );
-			if ( ! is_array( $raw_locked ) ) {
-				$raw_locked = array_filter( array_map( 'trim', explode( ',', (string) $raw_locked ) ) );
+			if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
+				$locked_options = MultisiteStore::get_locked_keys();
+			} else {
+				$raw_locked = get_site_option( 'wpavatar_network_controlled_options', array() );
+				if ( ! is_array( $raw_locked ) ) {
+					$raw_locked = array_filter( array_map( 'trim', explode( ',', (string) $raw_locked ) ) );
+				}
+				$locked_options = $network_enforce ? array_keys( self::lock_catalog() ) : $raw_locked;
 			}
-			$locked_options = $network_enforce ? array_keys( self::lock_catalog() ) : $raw_locked;
 		}
 
 		$get_opt = static function ( $key, $default = false ) use ( $is_network ) {
@@ -307,14 +292,17 @@ final class AdminViews {
 			);
 		}
 
-		$lock_pill = $locked
-			? ' ' . \Wenpai_Admin_UI::pill_html(
-				array(
-					'text'  => __( '由网络统一管理', 'wpavatar' ),
-					'state' => 'mute',
-				)
-			)
-			: '';
+		$opt_key  = isset( $args['option_key'] ) && '' !== (string) $args['option_key']
+			? (string) $args['option_key']
+			: ( 0 === strpos( $id, 'wpavatar_' ) ? $id : '' );
+		$ms_meta  = '';
+		if ( ! empty( $args['network_lock_toggle'] ) && '' !== $opt_key && class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) ) {
+			$ms_meta = ' ' . MultisiteUI::network_lock_toggle_html( $opt_key, ! empty( $args['lock_disabled'] ) );
+		} elseif ( '' !== $opt_key && class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) && is_multisite() && ! is_network_admin() ) {
+			$ms_meta = ' ' . MultisiteUI::provenance_badge_html( $opt_key );
+		} elseif ( $locked ) {
+			$ms_meta = ' ' . \Wenpai_Admin_UI::pill_html( array( 'text' => __( '由网络统一管理', 'wpavatar' ), 'state' => 'mute' ) );
+		}
 
 		$cls = 'wenpai-field wenpai-field--' . $type . ' field wenpai-field--row';
 		if ( '' === $desc && '' === $desc_html ) {
@@ -340,7 +328,7 @@ final class AdminViews {
 			: '<span class="wenpai-field__label">' . esc_html( $label ) . '</span>';
 
 		echo '<div class="' . esc_attr( $cls ) . '"' . $attr_str . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attribute names/values escaped above.
-		echo '<div class="field-label">' . $label_html . $tip_html . $lock_pill . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sub-parts escaped above.
+		echo '<div class="field-label">' . $label_html . $tip_html . $ms_meta . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sub-parts escaped above.
 		echo '<div class="field-ctl">' . $control; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- control HTML built by caller.
 		if ( '' !== $desc_html ) {
 			echo '<p class="wenpai-field__desc">' . $desc_html . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- caller-escaped HTML.

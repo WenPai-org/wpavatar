@@ -156,7 +156,7 @@ function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', str
 function sanitize_html_class( $value ) { return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $value ); }
 function absint( $value ) { return abs( (int) $value ); }
 function rest_sanitize_boolean( $value ) { return filter_var( $value, FILTER_VALIDATE_BOOLEAN ); }
-function wp_parse_url( $url ) { return parse_url( (string) $url ); }
+function wp_parse_url( $url, $component = -1 ) { return parse_url( (string) $url, $component ); }
 function wp_normalize_path( $path ) { return str_replace( '\\', '/', (string) $path ); }
 function trailingslashit( $path ) { return rtrim( (string) $path, '/\\' ) . '/'; }
 function untrailingslashit( $path ) { return rtrim( (string) $path, '/\\' ); }
