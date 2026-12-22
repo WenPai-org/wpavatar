@@ -38,6 +38,7 @@ require_once WPAVATAR_PLUGIN_DIR . 'includes/admin.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/multisite.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/marketing.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/wpcy-compatibility.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/class-wpavatar-abilities.php';
 
 // Register AJAX actions.
 add_action( 'wp_ajax_wpavatar_purge_cache', 'wpavatar_purge_cache_ajax' );
@@ -232,6 +233,7 @@ add_action(
 
 		// Boot L0 WenPai suite integration (diagnostics, WPCY service status, plugin links).
 		\WPAvatar\SuiteIntegration::init();
+		\WPAvatar\Abilities::register_hooks();
 
 		if ( is_multisite() ) {
 			\WPAvatar\Network::init();

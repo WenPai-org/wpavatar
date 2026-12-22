@@ -37,7 +37,7 @@ function get_current_user_id() { return 0; }
 function wp_get_current_user() { return (object) array( 'ID' => 0, 'display_name' => '' ); }
 function is_email( $value ) { return false !== filter_var( $value, FILTER_VALIDATE_EMAIL ); }
 function get_user_by( $field, $value ) { return $GLOBALS['wpavatar_test_user'] ?? false; }
-function get_option( $name, $default = false ) { return $default; }
+function get_option( $name, $default = false ) { return array_key_exists( $name, $GLOBALS['wpavatar_test_options'] ) ? $GLOBALS['wpavatar_test_options'][ $name ] : $default; }
 function get_comments( $args = array() ) {
  return isset( $GLOBALS['wpavatar_get_comments'] ) ? ( $GLOBALS['wpavatar_get_comments'] )( $args ) : array();
 }

@@ -19,7 +19,8 @@ class Cravatar {
 	);
 
 	public static function init() {
-		if ( wpavatar_get_option( 'wpavatar_enable_cravatar', true ) ) {
+		$eco_enabled = ! class_exists( __NAMESPACE__ . '\\Abilities', false ) || Abilities::is_eco_service_enabled( 'cravatar_media' );
+		if ( wpavatar_get_option( 'wpavatar_enable_cravatar', true ) && $eco_enabled ) {
 			// 使用高优先级过滤器来预处理头像数据
 			add_filter( 'pre_get_avatar_data', array( __CLASS__, 'pre_get_avatar_data' ), 1, 2 );
 
