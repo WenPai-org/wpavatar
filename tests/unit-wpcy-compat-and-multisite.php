@@ -50,17 +50,28 @@ wpavatar_test_assert(
 	'includes/admin.php has zero legacy class_exists( WP_China_Yes ) calls'
 );
 wpavatar_test_assert(
-	strpos( $ci_src, '1.9.6' ) === false,
-	'.forgejo/workflows/wp-plugin-ci.yml has zero hardcoded 1.9.6 references'
+	strpos( $ci_src, '1.9.6' ) === false && strpos( $ci_src, '1.9.7' ) === false,
+	'.forgejo/workflows/wp-plugin-ci.yml has zero hardcoded version references'
 );
 
 // 2. Header alignment and invariants.
+preg_match( '/^\s*\*\s*Version:\s*([^\r\n]+)/m', $main_src, $m_ver );
+preg_match( '/^define\(\s*\'WPAVATAR_VERSION\',\s*\'([^\']+)\'\s*\);/m', $main_src, $m_const_ver );
+preg_match( '/^Stable tag:\s*([^\r\n]+)/m', $readme_src, $r_stable );
 preg_match( '/^\s*\*\s*Tested up to:\s*([^\r\n]+)/m', $main_src, $m_tested );
 preg_match( '/^Tested up to:\s*([^\r\n]+)/m', $readme_src, $r_tested );
 preg_match( '/^\s*\*\s*Requires at least:\s*([^\r\n]+)/m', $main_src, $m_req_wp );
 preg_match( '/^Requires at least:\s*([^\r\n]+)/m', $readme_src, $r_req_wp );
 preg_match( '/^\s*\*\s*Requires PHP:\s*([^\r\n]+)/m', $main_src, $m_req_php );
 preg_match( '/^Requires PHP:\s*([^\r\n]+)/m', $readme_src, $r_req_php );
+
+wpavatar_test_assert(
+	isset( $m_ver[1], $m_const_ver[1], $r_stable[1] )
+		&& trim( $m_ver[1] ) === '1.9.7'
+		&& trim( $m_const_ver[1] ) === '1.9.7'
+		&& trim( $r_stable[1] ) === '1.9.7',
+	'wpavatar.php Version, WPAVATAR_VERSION, and readme.txt Stable tag align at 1.9.7'
+);
 
 wpavatar_test_assert(
 	isset( $m_tested[1], $r_tested[1] ) && trim( $m_tested[1] ) === '7.2' && trim( $r_tested[1] ) === '7.2',
@@ -77,8 +88,28 @@ wpavatar_test_assert(
 wpavatar_test_assert(
 	strpos( $main_src, 'Plugin Name: 文派头像' ) !== false
 		&& strpos( $main_src, 'Update URI: https://updates.wenpai.net' ) !== false
-		&& strpos( $main_src, 'Text Domain: wpavatar' ) !== false,
-	'Plugin Name, Update URI, and Text Domain invariants preserved'
+		&& strpos( $main_src, 'Text Domain: wpavatar' ) !== false
+		&& strpos( $main_src, 'Domain Path: /languages' ) !== false,
+	'Plugin Name, Update URI, Text Domain, and Domain Path invariants preserved'
+);
+
+$pot_file      = $root . '/languages/wpavatar.pot';
+$pot_src       = is_file( $pot_file ) ? (string) file_get_contents( $pot_file ) : '';
+$uninstall_src = (string) file_get_contents( $root . '/uninstall.php' );
+
+wpavatar_test_assert(
+	'' !== $pot_src
+		&& strpos( $pot_src, 'Project-Id-Version: 文派头像 1.9.7' ) !== false
+		&& (int) preg_match_all( '/^msgid\s+"[^"\r\n]+"/m', $pot_src ) >= 350,
+	'languages/wpavatar.pot exists and contains >=350 gettext entries for 1.9.7'
+);
+wpavatar_test_assert(
+	strpos( $uninstall_src, 'wpavatar_delete_blog_transients' ) !== false
+		&& strpos( $uninstall_src, 'wpavatar_delete_network_transients' ) !== false
+		&& strpos( $uninstall_src, '_transient_wpavatar_' ) !== false
+		&& strpos( $uninstall_src, '_site_transient_wpavatar_' ) !== false
+		&& strpos( $uninstall_src, "wp_clear_scheduled_hook( 'wpavatar_purge_cache' )" ) !== false,
+	'uninstall.php cleans wpavatar_* transients and wpavatar_purge_cache across single-site and multisite'
 );
 
 // 3. Offline runtime test for Compatibility::is_wp_china_yes_active() and callback callability.

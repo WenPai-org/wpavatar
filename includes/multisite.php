@@ -147,6 +147,7 @@ class Network {
 					'render'     => array( __CLASS__, 'render_network_page' ),
 				)
 			);
+			return;
 		}
 
 		add_submenu_page(

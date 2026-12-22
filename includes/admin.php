@@ -44,6 +44,7 @@ class Settings {
 					'render'     => array( __CLASS__, 'render_settings_page' ),
 				)
 			);
+			return;
 		}
 
 		add_options_page(
