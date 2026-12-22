@@ -193,14 +193,15 @@ $stage_img    = WPAVATAR_PLUGIN_URL . 'assets/images/cravatar-logo.png';
 echo '<div class="wpavatar-stage" data-wpavatar-stage-mode="' . esc_attr( $stage_mode ) . '" data-wpavatar-host="' . esc_attr( $active_host ) . '" data-wpavatar-fallback-url="' . esc_url( $fallback_url ) . '" data-wpavatar-fallback-label="' . esc_attr( $fallback_label ) . '" data-wpavatar-timeout="' . esc_attr( (string) $timeout ) . '" data-wpavatar-seo-alt="' . esc_attr( $seo_alt ) . '">';
 echo '<div class="wpavatar-stage__controls">';
 echo '<input type="email" id="wpavatar-test-email" class="wpavatar-stage__input" value="' . esc_attr( $sample_email ) . '" placeholder="' . esc_attr__( '输入邮箱核验头像解析', 'wpavatar' ) . '" aria-label="' . esc_attr__( '测试邮箱地址', 'wpavatar' ) . '" autocomplete="off">';
-echo \Wenpai_Admin_UI::button_html(
+$wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
 		'label'   => __( '换个示例', 'wpavatar' ),
 		'variant' => 'secondary',
 		'attrs'   => array( 'id' => 'wpavatar-demo-email' ),
 	)
 );
-echo \Wenpai_Admin_UI::button_html(
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
 		'label'   => __( '模拟超时兜底', 'wpavatar' ),
 		'variant' => 'secondary',
@@ -211,13 +212,15 @@ echo \Wenpai_Admin_UI::button_html(
 		),
 	)
 );
-echo \Wenpai_Admin_UI::button_html(
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
 		'label'   => __( '复制地址', 'wpavatar' ),
 		'variant' => 'ghost',
 		'attrs'   => array( 'id' => 'wpavatar-copy-url' ),
 	)
 );
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 echo '</div>';
 
 $shapes = array(
@@ -330,7 +333,7 @@ $purge_act = $is_network ? 'wpavatar_purge_all_cache' : 'wpavatar_purge_cache';
 	)
 );
 
-echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \WPAvatar\AdminViews::confirm_bar_html(
 	array(
 		'id'            => 'wpavatar-overview-purge-confirm',
 		'message'       => __( '确定清空本地已缓存的全部头像图片吗？清空后访客下次访问时会自动重新拉取。', 'wpavatar' ),
@@ -338,6 +341,7 @@ echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.
 		'action'        => $purge_act,
 	)
 );
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 
 \Wenpai_Admin_UI::card_close();
 

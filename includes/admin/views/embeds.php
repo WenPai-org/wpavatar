@@ -146,16 +146,15 @@ echo '<div class="wpavatar-embed__bar" aria-label="' . esc_attr__( '实时简码
 echo '<span class="wpavatar-embed__avatar is-' . esc_attr( $sc_shape ) . ' is-size-md" id="wpavatar-sc-avatar"><img src="' . esc_url( $preview_img ) . '" alt=""></span>';
 echo '<div class="wpavatar-embed__code">';
 echo '<span class="wpavatar-embed__hint">' . esc_html__( '当前参数生成简码（支持额外传入 user_id、email 或 title 参数）', 'wpavatar' ) . '</span>';
-echo '<span class="wenpai-code-row"><code class="wenpai-code" id="wpavatar-sc-output">' . esc_html( $initial_sc ) . '</code>'
-	. \Wenpai_Admin_UI::copy_button_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes attributes.
+$wenpai_copy_btn = \Wenpai_Admin_UI::copy_button_html(
 		array(
 			'text'    => $initial_sc,
 			'label'   => __( '复制简码', 'wpavatar' ),
 			'variant' => 'secondary',
 			'attrs'   => array( 'id' => 'wpavatar-sc-copy' ),
 		)
-	)
-	. '</span>';
+	);
+echo '<span class="wenpai-code-row"><code class="wenpai-code" id="wpavatar-sc-output">' . esc_html( $initial_sc ) . '</code>' . $wenpai_copy_btn . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 echo '</div></div>';
 
 echo '<div class="wenpai-table-wrap">';

@@ -12,6 +12,8 @@ parameters:
         - includes/marketing.php
     scanFiles:
         - includes/wpcy-compatibility.php
+        - includes/admin/class-suite-integration.php
+        - includes/admin/class-admin-views.php
     bootstrapFiles:
         - tests/phpstan/bootstrap.php
     tmpDir: /tmp/wpavatar-phpstan
