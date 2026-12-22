@@ -100,6 +100,12 @@
           "sel": "#wpavatar-delivery-check",
           "label": "点击执行线路与缓存目录连通自检"
         }
+      ],
+      "masks": [
+        {
+          "sel": "#wpavatar_cache_path",
+          "style": "blur"
+        }
       ]
     },
     {
@@ -126,7 +132,7 @@
         },
         {
           "n": 2,
-          "sel": "a[href*=\"wpcy.com/document\"]",
+          "sel": ".wenpai-footer a[href*=\"wpcy.com\"], footer a[href*=\"wpcy.com\"]",
           "label": "打开文派官方文档与常见问题"
         }
       ]
