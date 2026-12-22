@@ -7,6 +7,7 @@ parameters:
         - wpavatar.php
         - includes/functions.php
         - includes/core.php
+        - includes/core
         - includes/admin.php
         - includes/multisite.php
         - includes/marketing.php

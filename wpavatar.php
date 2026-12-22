@@ -2,7 +2,7 @@
 /**
  * Plugin Name: 文派头像
  * Version: 1.9.6
- * Plugin URI: https://wpcy.com/wpavatar
+ * Plugin URI: https://wpcy.com/avatar
  * Description: 文派头像（WPAvatar）：以初认头像（Cravatar）替代 Gravatar，为 WordPress 站点提供稳定高速的头像分发、本地缓存与简码工具。
  * Author: 文派开源
  * Author URI: https://wpcy.com
