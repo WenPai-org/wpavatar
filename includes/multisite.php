@@ -131,13 +131,13 @@ class Network {
 	/**
 	 * Register Network Admin settings submenu via Wenpai_Admin_Menu::register().
 	 *
-	 * @return string|false
+	 * @return void
 	 */
 	public static function add_network_menu() {
 		$display = SuiteIntegration::display();
 
 		if ( class_exists( 'Wenpai_Admin_Menu', false ) ) {
-			return \Wenpai_Admin_Menu::register(
+			\Wenpai_Admin_Menu::register(
 				array(
 					'slug'       => SuiteIntegration::NETWORK_SETTINGS_SLUG,
 					'label'      => $display['menu_label'],
@@ -149,7 +149,7 @@ class Network {
 			);
 		}
 
-		return add_submenu_page(
+		add_submenu_page(
 			'settings.php',
 			$display['brand'],
 			$display['menu_label'],

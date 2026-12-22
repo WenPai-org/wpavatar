@@ -344,7 +344,7 @@ $purge_act = $is_network ? 'wpavatar_purge_all_cache' : 'wpavatar_purge_cache';
 	)
 );
 
-echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \WPAvatar\AdminViews::confirm_bar_html(
 	array(
 		'id'            => 'wpavatar-delivery-purge-confirm',
 		'message'       => __( '确定清空本地已缓存的全部头像图片吗？清空后新访客加载时将按需重新缓存。', 'wpavatar' ),
@@ -352,6 +352,7 @@ echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.
 		'action'        => $purge_act,
 	)
 );
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 
 \Wenpai_Admin_UI::card_close();
 
@@ -412,6 +413,7 @@ $seo_example = str_replace( '%s', __( '文派支持', 'wpavatar' ), '' !== trim(
 		'id'           => 'wpavatar_seo_alt',
 		'type'         => 'text',
 		'label'        => __( '图片替代文本', 'wpavatar' ),
+		/* translators: placeholder values formatted by sprintf. */
 		'tip'          => __( '使用 %s 自动替换为评论者昵称或用户显示名称，有助于无障碍阅读与图片语义识别。', 'wpavatar' ),
 		'desc_html'    => '<span id="wpavatar-seo-preview">' . sprintf(
 			/* translators: %s: rendered alt attribute value */

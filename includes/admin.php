@@ -29,13 +29,13 @@ class Settings {
 	 * Register settings menu via Wenpai_Admin_Menu::register() (standalone under Settings -> 头像,
 	 * or grouped under WPCY top-level hub when active).
 	 *
-	 * @return string|false
+	 * @return void
 	 */
 	public static function add_admin_menu() {
 		$display = SuiteIntegration::display();
 
 		if ( class_exists( 'Wenpai_Admin_Menu', false ) ) {
-			return \Wenpai_Admin_Menu::register(
+			\Wenpai_Admin_Menu::register(
 				array(
 					'slug'       => SuiteIntegration::SETTINGS_SLUG,
 					'label'      => $display['menu_label'],
@@ -46,7 +46,7 @@ class Settings {
 			);
 		}
 
-		return add_options_page(
+		add_options_page(
 			$display['brand'],
 			$display['menu_label'],
 			'manage_options',

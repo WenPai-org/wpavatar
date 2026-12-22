@@ -100,7 +100,7 @@ echo '<div class="wenpai-catalog__bar">';
 echo '<input type="search" class="wenpai-catalog__search" id="wpavatar-lock-filter" placeholder="' . esc_attr__( '筛选配置项名称或分组', 'wpavatar' ) . '" aria-label="' . esc_attr__( '筛选锁定配置项', 'wpavatar' ) . '">';
 echo '<span class="wenpai-catalog__count" id="wpavatar-lock-count">' . esc_html( sprintf( '%d / %d', $checked_cnt, $total_opts ) ) . '</span>';
 echo '<span class="wenpai-catalog__tools">';
-echo \Wenpai_Admin_UI::button_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+$wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
 		'label'   => __( '仅锁头像源', 'wpavatar' ),
 		'variant' => 'secondary',
@@ -108,7 +108,8 @@ echo \Wenpai_Admin_UI::button_html( // phpcs:ignore WordPress.Security.EscapeOut
 		'attrs'   => array( 'id' => 'wpavatar-preset-routes' ),
 	)
 );
-echo \Wenpai_Admin_UI::button_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
 		'label'   => __( '全选', 'wpavatar' ),
 		'variant' => 'secondary',
@@ -116,7 +117,8 @@ echo \Wenpai_Admin_UI::button_html( // phpcs:ignore WordPress.Security.EscapeOut
 		'attrs'   => array( 'id' => 'wpavatar-preset-all' ),
 	)
 );
-echo \Wenpai_Admin_UI::button_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
 		'label'   => __( '清空', 'wpavatar' ),
 		'variant' => 'secondary',
@@ -124,6 +126,7 @@ echo \Wenpai_Admin_UI::button_html( // phpcs:ignore WordPress.Security.EscapeOut
 		'attrs'   => array( 'id' => 'wpavatar-preset-none' ),
 	)
 );
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 echo '</span></div>';
 
 echo '<div class="wenpai-checkgroup">';
@@ -245,7 +248,7 @@ $net_meta = sprintf(
 	)
 );
 
-echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \WPAvatar\AdminViews::confirm_bar_html(
 	array(
 		'id'            => 'wpavatar-net-purge-confirm',
 		'message'       => __( '确定清空全部子站的本地头像缓存吗？各子站将在下次访客访问时自动重新拉取。', 'wpavatar' ),
@@ -253,6 +256,7 @@ echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.
 		'action'        => 'wpavatar_purge_all_cache',
 	)
 );
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 
 \Wenpai_Admin_UI::card_close();
 
@@ -267,6 +271,7 @@ foreach ( $all_sites as $site ) {
 		$bname = (string) get_bloginfo( 'name' );
 		restore_current_blog();
 	}
+	/* translators: placeholder values formatted by sprintf. */
 	$label              = ( '' !== $bname ? $bname : sprintf( __( '站点 #%d', 'wpavatar' ), $bid ) ) . ' (' . $site->domain . $site->path . ')';
 	$site_options_html .= '<option value="' . esc_attr( (string) $bid ) . '">' . esc_html( $label ) . '</option>';
 }
@@ -281,7 +286,7 @@ echo '<div class="field wenpai-field--row wenpai-field--center">';
 echo '<div class="field-label"><label class="wenpai-field__label" for="wpavatar-import-blog-id">' . esc_html__( '来源子站', 'wpavatar' ) . '</label></div>';
 echo '<div class="field-ctl"><select id="wpavatar-import-blog-id" name="import_blog_id">' . $site_options_html . '</select></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- option tags escaped above.
 echo '</div>';
-echo \Wenpai_Admin_UI::card_foot_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+$wenpai_view_html = \Wenpai_Admin_UI::card_foot_html(
 	array(
 		'start'   => true,
 		'meta'    => __( '仅更新网络默认配置模板，不会覆盖其他子站现有独立配置', 'wpavatar' ),
@@ -297,7 +302,8 @@ echo \Wenpai_Admin_UI::card_foot_html( // phpcs:ignore WordPress.Security.Escape
 		),
 	)
 );
-echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \WPAvatar\AdminViews::confirm_bar_html(
 	array(
 		'id'            => 'wpavatar-net-import-confirm',
 		'message'       => __( '确定从所选子站导入配置并覆盖当前网络默认模板吗？', 'wpavatar' ),
@@ -305,20 +311,22 @@ echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.
 		'submit_form'   => 'wpavatar-net-import-form',
 	)
 );
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 echo '</form>';
 $import_body = (string) ob_get_clean();
 
 ob_start();
 echo '<form method="post" action="edit.php?action=wpavatar_apply_to_all_sites" id="wpavatar-net-apply-form" class="wenpai-stack">';
 wp_nonce_field( 'wpavatar_apply_to_all_sites' );
-echo \Wenpai_Admin_UI::gate_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+$wenpai_view_html = \Wenpai_Admin_UI::gate_html(
 	array(
 		'name'    => 'wpavatar_confirm_apply_all',
 		'label'   => __( '我已知晓该操作会将当前网络默认配置覆盖写入全部子站，且无法自动撤销。', 'wpavatar' ),
 		'text_id' => 'wpavatar-apply-all-gate',
 	)
 );
-echo \Wenpai_Admin_UI::card_foot_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \Wenpai_Admin_UI::card_foot_html(
 	array(
 		'actions' => array(
 			array(
@@ -334,7 +342,8 @@ echo \Wenpai_Admin_UI::card_foot_html( // phpcs:ignore WordPress.Security.Escape
 		),
 	)
 );
-echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$wenpai_view_html = \WPAvatar\AdminViews::confirm_bar_html(
 	array(
 		'id'            => 'wpavatar-net-apply-confirm',
 		'message'       => __( '请再次确认：立即将当前网络默认配置覆盖下发至全网所有子站？', 'wpavatar' ),
@@ -342,6 +351,7 @@ echo \WPAvatar\AdminViews::confirm_bar_html( // phpcs:ignore WordPress.Security.
 		'submit_form'   => 'wpavatar-net-apply-form',
 	)
 );
+echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 echo '</form>';
 $apply_body = (string) ob_get_clean();
 
