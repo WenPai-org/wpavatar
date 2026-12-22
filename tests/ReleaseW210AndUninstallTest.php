@@ -60,8 +60,11 @@ final class ReleaseW210AndUninstallTest extends TestCase {
 		$data = $result['payload'];
 		self::assertContains( 'wpavatar_enable_cravatar', $data['deleted_options'] );
 		self::assertContains( 'wpavatar_users_size', $data['deleted_options'] );
-		self::assertCount( 19, $data['deleted_options'] );
-		self::assertSame( array( 'wpavatar_purge_cache' ), $data['cleared_crons'][1] ?? array() );
+		self::assertContains( 'wpavatar_ms_store', $data['deleted_options'] );
+		self::assertContains( 'wpavatar_telemetry_opt_in', $data['deleted_options'] );
+		self::assertContains( '_wpavatar_demo_backup', $data['deleted_options'] );
+		self::assertCount( 24, $data['deleted_options'] );
+		self::assertSame( array( 'wpavatar_purge_cache', 'wenpai_core_usage_beacon_wpavatar' ), $data['cleared_crons'][1] ?? array() );
 
 		self::assertContains( 'wpavatar_route_probe', $data['deleted_transients'][1] ?? array() );
 		self::assertContains( 'wpavatar_cache_health', $data['deleted_transients'][1] ?? array() );
@@ -84,9 +87,10 @@ final class ReleaseW210AndUninstallTest extends TestCase {
 		self::assertSame( 0, $result['exit_code'], $result['stderr'] );
 
 		$data = $result['payload'];
-		self::assertCount( 22, $data['deleted_site_options'] );
+		self::assertCount( 28, $data['deleted_site_options'] );
 		self::assertContains( 'wpavatar_network_enabled', $data['deleted_site_options'] );
 		self::assertContains( 'wpavatar_network_controlled_options', $data['deleted_site_options'] );
+		self::assertContains( 'wenpai_core_hide_subsite_menu_wpavatar', $data['deleted_site_options'] );
 		self::assertContains( 'wpavatar_net_status', $data['deleted_site_transients'] );
 
 		self::assertNotContains( '_site_transient_wpavatar_net_status', $data['remaining_sitemeta'] );

@@ -85,6 +85,16 @@ $wpcy_active = class_exists( '\WPAvatar\Compatibility', false ) && \WPAvatar\Com
 	)
 );
 
+if ( class_exists( '\WPAvatar\MultisiteUI', false ) ) {
+	\WPAvatar\MultisiteUI::render_scope_banner( $is_network, array(), 'overview' );
+}
+if ( class_exists( '\WPAvatar\Demo\DemoFixtures', false ) ) {
+	$demo_notice = \WPAvatar\Demo\DemoFixtures::active_notice();
+	if ( null !== $demo_notice ) {
+		\Wenpai_Admin_UI::notice( $demo_notice );
+	}
+}
+
 if ( $cache_error ) {
 	\Wenpai_Admin_UI::notice(
 		array(

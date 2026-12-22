@@ -161,12 +161,18 @@ $wpavatar_site_options = array(
 	'wpavatar_commenters_size',
 	'wpavatar_users_count',
 	'wpavatar_users_size',
+	'wpavatar_ms_store',
+	'wpavatar_telemetry_opt_in',
+	'_wpavatar_demo_backup',
+	'_wpavatar_demo_state',
+	'_wpavatar_demo_stats',
 );
 
 $wpavatar_network_only_options = array(
 	'wpavatar_network_enabled',
 	'wpavatar_network_enforce',
 	'wpavatar_network_controlled_options',
+	'wenpai_core_hide_subsite_menu_wpavatar',
 );
 
 foreach ( $wpavatar_site_options as $wpavatar_opt ) {
@@ -176,6 +182,7 @@ foreach ( $wpavatar_site_options as $wpavatar_opt ) {
 wpavatar_delete_blog_transients();
 
 wp_clear_scheduled_hook( 'wpavatar_purge_cache' );
+wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
 
 if ( is_multisite() ) {
 	foreach ( array_merge( $wpavatar_site_options, $wpavatar_network_only_options ) as $wpavatar_net_opt ) {
@@ -198,6 +205,7 @@ if ( is_multisite() ) {
 			}
 			wpavatar_delete_blog_transients();
 			wp_clear_scheduled_hook( 'wpavatar_purge_cache' );
+wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
 			restore_current_blog();
 		}
 	}

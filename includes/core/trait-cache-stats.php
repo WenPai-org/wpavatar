@@ -42,8 +42,8 @@ trait CacheStatsTrait {
 			}
 		}
 
-		$parts = wpavatar_format_size_parts( $size_bytes );
-		return array(
+		$parts  = wpavatar_format_size_parts( $size_bytes );
+		$result = array(
 			'path'           => $target_dir,
 			'relative_dir'   => wpavatar_get_relative_cache_dir( $target_dir ),
 			'exists'         => $exists,
@@ -54,6 +54,10 @@ trait CacheStatsTrait {
 			'size_unit'      => $parts['unit'],
 			'size_formatted' => $parts['formatted'],
 		);
+
+		return class_exists( '\WPAvatar\Demo\DemoFixtures', false )
+			? \WPAvatar\Demo\DemoFixtures::overlay_cache_stats( $result )
+			: $result;
 	}
 
 	/**
@@ -170,7 +174,9 @@ trait CacheStatsTrait {
 		$global['total_size_formatted'] = $total_parts['formatted'];
 		$global['sites']                = $site_stats;
 
-		return $global;
+		return class_exists( '\WPAvatar\Demo\DemoFixtures', false )
+			? \WPAvatar\Demo\DemoFixtures::overlay_all_cache_stats( $global )
+			: $global;
 	}
 
 	public static function check_cache_status() {

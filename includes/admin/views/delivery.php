@@ -62,23 +62,21 @@ $route_locked  = $is_locked( 'wpavatar_enable_cravatar' ) || $is_locked( 'wpavat
 
 \WPAvatar\AdminViews::render_feedback_notices( $ctx );
 
-if ( ! $is_network && ! empty( $locked_in_tab ) ) {
-	\Wenpai_Admin_UI::notice(
-		array(
-			'level' => 'info',
-			'text'  => sprintf(
-				/* translators: %d: number of locked settings on this tab */
-				__( '当前子站有 %d 项设置由多站点网络管理员统一锁定，已置为只读状态；其余未锁定项仍可独立调整。', 'wpavatar' ),
-				count( $locked_in_tab )
-			),
-		)
-	);
+if ( class_exists( '\WPAvatar\MultisiteUI', false ) ) {
+	\WPAvatar\MultisiteUI::render_scope_banner( $is_network, $delivery_keys, 'delivery' );
+}
+if ( class_exists( '\WPAvatar\Demo\DemoFixtures', false ) ) {
+	$demo_notice = \WPAvatar\Demo\DemoFixtures::active_notice();
+	if ( null !== $demo_notice ) {
+		\Wenpai_Admin_UI::notice( $demo_notice );
+	}
 }
 
 echo '<form method="post" action="' . esc_attr( $ctx['form_action'] ) . '" id="wpavatar-delivery-form" class="wenpai-stack" data-wenpai-dirty-guard="1">';
 if ( $is_network ) {
 	wp_nonce_field( 'wpavatar_network_settings' );
 	echo '<input type="hidden" name="tab" value="delivery">';
+	echo '<input type="hidden" name="_wenpai_lock_scope" value="delivery">';
 } else {
 	settings_fields( 'wpavatar_delivery' );
 }
@@ -100,12 +98,14 @@ if ( $route_locked ) {
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_enable_cravatar',
-		'type'         => 'toggle',
-		'label'        => __( '替换默认头像源', 'wpavatar' ),
-		'tip'          => __( '接管全站评论、个人资料、BuddyPress 与 Ultimate Member 的默认头像请求，统一升级为 SHA-256 邮箱摘要。', 'wpavatar' ),
-		'locked'       => $is_locked( 'wpavatar_enable_cravatar' ),
-		'control_html' => \WPAvatar\AdminViews::switch_html(
+		'id'                  => 'wpavatar_enable_cravatar',
+		'type'                => 'toggle',
+		'label'               => __( '替换默认头像源', 'wpavatar' ),
+		'tip'                 => __( '接管全站评论、个人资料、BuddyPress 与 Ultimate Member 的默认头像请求，统一升级为 SHA-256 邮箱摘要。', 'wpavatar' ),
+		'locked'              => $is_locked( 'wpavatar_enable_cravatar' ),
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => \WPAvatar\AdminViews::switch_html(
 			array(
 				'id'       => 'wpavatar_enable_cravatar',
 				'name'     => 'wpavatar_enable_cravatar',
@@ -128,13 +128,15 @@ $route_sel_html .= '</select>';
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_cravatar_route',
-		'type'         => 'select',
-		'label'        => __( 'Cravatar 官方线路', 'wpavatar' ),
-		'tip'          => __( '默认 cravatar.com 具备五级兜底保障与境内外智能调度；仅在机房网络需要固定出口区域时再手动指定区域节点。', 'wpavatar' ),
-		'locked'       => $lock_route,
-		'control_html' => $route_sel_html,
-		'attrs'        => array(
+		'id'                  => 'wpavatar_cravatar_route',
+		'type'                => 'select',
+		'label'               => __( 'Cravatar 官方线路', 'wpavatar' ),
+		'tip'                 => __( '默认 cravatar.com 具备五级兜底保障与境内外智能调度；仅在机房网络需要固定出口区域时再手动指定区域节点。', 'wpavatar' ),
+		'locked'              => $lock_route,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $route_sel_html,
+		'attrs'               => array(
 			'data-wenpai-depends-on'    => 'wpavatar_cdn_type',
 			'data-wenpai-depends-value' => 'cravatar_route',
 		),
@@ -182,11 +184,14 @@ $seg_html .= '</div>';
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'type'         => 'radio',
-		'label'        => __( '分发方式', 'wpavatar' ),
-		'tip'          => __( '绝大多数站点直接保持 Cravatar 官方线路即可；仅自有反代 CDN 用户需切换为自定义域名。', 'wpavatar' ),
-		'locked'       => $lock_type,
-		'control_html' => $seg_html,
+		'option_key'          => 'wpavatar_cdn_type',
+		'type'                => 'radio',
+		'label'               => __( '分发方式', 'wpavatar' ),
+		'tip'                 => __( '绝大多数站点直接保持 Cravatar 官方线路即可；仅自有反代 CDN 用户需切换为自定义域名。', 'wpavatar' ),
+		'locked'              => $lock_type,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $seg_html,
 	)
 );
 
@@ -198,13 +203,15 @@ $custom_input = '<input type="text" id="wpavatar_custom_cdn" class="regular-text
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_custom_cdn',
-		'type'         => 'text',
-		'label'        => __( '自定义源站域名', 'wpavatar' ),
-		'tip'          => __( '仅填写支持 HTTPS 的纯公网域名，无需协议头、端口号或路径，系统自动拦截本机与内网地址。', 'wpavatar' ),
-		'locked'       => $lock_custom,
-		'control_html' => $custom_input,
-		'attrs'        => array(
+		'id'                  => 'wpavatar_custom_cdn',
+		'type'                => 'text',
+		'label'               => __( '自定义源站域名', 'wpavatar' ),
+		'tip'                 => __( '仅填写支持 HTTPS 的纯公网域名，无需协议头、端口号或路径，系统自动拦截本机与内网地址。', 'wpavatar' ),
+		'locked'              => $lock_custom,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $custom_input,
+		'attrs'               => array(
 			'data-wenpai-depends-on'    => 'wpavatar_cdn_type',
 			'data-wenpai-depends-value' => 'custom',
 		),
@@ -248,12 +255,14 @@ $custom_fold_body = (string) ob_get_clean();
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_enable_cache',
-		'type'         => 'toggle',
-		'label'        => __( '本地磁盘缓存', 'wpavatar' ),
-		'tip'          => __( '开启后在访客提交评论或用户更新资料时自动拉取普通屏与高清屏双倍尺寸头像存入本地。', 'wpavatar' ),
-		'locked'       => $is_locked( 'wpavatar_enable_cache' ),
-		'control_html' => \WPAvatar\AdminViews::switch_html(
+		'id'                  => 'wpavatar_enable_cache',
+		'type'                => 'toggle',
+		'label'               => __( '本地磁盘缓存', 'wpavatar' ),
+		'tip'                 => __( '开启后在访客提交评论或用户更新资料时自动拉取普通屏与高清屏双倍尺寸头像存入本地。', 'wpavatar' ),
+		'locked'              => $is_locked( 'wpavatar_enable_cache' ),
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => \WPAvatar\AdminViews::switch_html(
 			array(
 				'id'       => 'wpavatar_enable_cache',
 				'name'     => 'wpavatar_enable_cache',
@@ -272,13 +281,15 @@ $expire_html = '<span class="field-addon"><input type="number" id="wpavatar_cach
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_cache_expire',
-		'type'         => 'number',
-		'label'        => __( '缓存更新周期', 'wpavatar' ),
-		'tip'          => __( '超过该天数的本地缓存图片会由每日后台定时任务自动清理，有效范围 1 至 30 天（默认 7 天）。', 'wpavatar' ),
-		'locked'       => $lock_expire,
-		'control_html' => $expire_html,
-		'attrs'        => array(
+		'id'                  => 'wpavatar_cache_expire',
+		'type'                => 'number',
+		'label'               => __( '缓存更新周期', 'wpavatar' ),
+		'tip'                 => __( '超过该天数的本地缓存图片会由每日后台定时任务自动清理，有效范围 1 至 30 天（默认 7 天）。', 'wpavatar' ),
+		'locked'              => $lock_expire,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $expire_html,
+		'attrs'               => array(
 			'data-wenpai-depends-on'    => 'wpavatar_enable_cache',
 			'data-wenpai-depends-value' => '1',
 			'data-wenpai-depends-mode'  => 'disable',
@@ -384,6 +395,7 @@ echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNo
 
 \WPAvatar\AdminViews::field_row(
 	array(
+		'option_key'   => 'wpavatar_fallback_avatar',
 		'type'         => 'choice',
 		'label'        => __( '内置兜底头像', 'wpavatar' ),
 		'tip'          => __( '全部图片均内置于插件本地目录，无需发起任何外部网络请求即可瞬时兜底显示。', 'wpavatar' ),

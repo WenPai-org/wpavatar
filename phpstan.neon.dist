@@ -19,6 +19,12 @@ parameters:
         - includes/wpcy-compatibility.php
         - includes/admin/class-suite-integration.php
         - includes/admin/class-admin-views.php
+        - includes/class-multisite-store.php
+        - includes/admin/class-multisite-ui.php
+        - includes/admin/class-telemetry.php
+        - includes/Demo/DemoFixtures.php
+        - includes/Demo/DemoCatalog.php
+        - includes/Demo/DemoCliCommand.php
     bootstrapFiles:
         - tests/phpstan/bootstrap.php
     tmpDir: /tmp/wpavatar-phpstan

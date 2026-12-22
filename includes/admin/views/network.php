@@ -48,6 +48,10 @@ $all_cache    = ! empty( $ctx['all_cache_stats'] ) ? $ctx['all_cache_stats'] : \
 
 \WPAvatar\AdminViews::render_feedback_notices( $ctx );
 
+if ( class_exists( '\WPAvatar\MultisiteUI', false ) ) {
+	\WPAvatar\MultisiteUI::render_scope_banner( true, array(), 'network' );
+}
+
 echo '<div class="wenpai-stack">';
 
 // Card 1: Multisite Policy & Lock Checklist.
@@ -93,6 +97,14 @@ echo '<input type="hidden" name="tab" value="network">';
 		),
 	)
 );
+
+if ( method_exists( 'Wenpai_Admin_UI', 'network_hide_subsite_menu_row' ) ) {
+	\Wenpai_Admin_UI::network_hide_subsite_menu_row(
+		array(
+			'checked' => class_exists( '\WPAvatar\MultisiteStore', false ) && \WPAvatar\MultisiteStore::is_subsite_menu_hidden(),
+		)
+	);
+}
 
 ob_start();
 echo '<div class="wenpai-catalog" data-wenpai-catalog="1" id="wpavatar-lock-catalog">';

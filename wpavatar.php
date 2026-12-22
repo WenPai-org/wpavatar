@@ -31,7 +31,10 @@ if ( is_readable( WPAVATAR_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php' ) ) {
 
 // Installed plugin files are immutable at runtime; missing package files fail closed.
 require_once WPAVATAR_PLUGIN_DIR . 'includes/functions.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/class-multisite-store.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/core.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/admin/class-multisite-ui.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/admin/class-telemetry.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/admin/class-suite-integration.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/admin/class-admin-views.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/admin.php';
@@ -39,6 +42,9 @@ require_once WPAVATAR_PLUGIN_DIR . 'includes/multisite.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/marketing.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/wpcy-compatibility.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/class-wpavatar-abilities.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/Demo/DemoCatalog.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/Demo/DemoFixtures.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/Demo/DemoCliCommand.php';
 
 // Register AJAX actions.
 add_action( 'wp_ajax_wpavatar_purge_cache', 'wpavatar_purge_cache_ajax' );
@@ -231,12 +237,18 @@ add_action(
 	function () {
 		load_plugin_textdomain( 'wpavatar', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 
-		// Boot L0 WenPai suite integration (diagnostics, WPCY service status, plugin links).
+		// Boot L0 WenPai suite integration (SuiteRegistrar, diagnostics, telemetry, WPCY service status).
 		\WPAvatar\SuiteIntegration::init();
+		\WPAvatar\Telemetry::init();
 		\WPAvatar\Abilities::register_hooks();
 
 		if ( is_multisite() ) {
+			\WPAvatar\MultisiteStore::register_cleanup_hook();
 			\WPAvatar\Network::init();
+		}
+
+		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
+			\WP_CLI::add_command( 'wpavatar demo', '\WPAvatar\Demo\DemoCliCommand' );
 		}
 
 		\WPAvatar\Compatibility::init();
@@ -328,16 +340,8 @@ function wpavatar_replace_gravatar_text_plural( $translated_text, $single, $plur
  * @return mixed
  */
 function wpavatar_get_option( $option_name, $default = false ) {
-	if ( is_multisite() ) {
-		if ( get_site_option( 'wpavatar_network_enabled', 1 ) ) {
-			$network_controlled_options = get_site_option( 'wpavatar_network_controlled_options', array() );
-			if ( ! is_array( $network_controlled_options ) ) {
-				$network_controlled_options = explode( ',', $network_controlled_options );
-			}
-			if ( in_array( $option_name, $network_controlled_options, true ) || get_site_option( 'wpavatar_network_enforce', 0 ) ) {
-				return get_site_option( $option_name, $default );
-			}
-		}
+	if ( class_exists( '\WPAvatar\MultisiteStore', false ) ) {
+		return \WPAvatar\MultisiteStore::read_effective_option( (string) $option_name, $default );
 	}
 
 	return get_option( $option_name, $default );
@@ -445,5 +449,6 @@ register_deactivation_hook(
 	__FILE__,
 	function () {
 		wp_clear_scheduled_hook( 'wpavatar_purge_cache' );
+		wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
 	}
 );
