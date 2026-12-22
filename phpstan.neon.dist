@@ -10,6 +10,10 @@ parameters:
         - includes/admin.php
         - includes/multisite.php
         - includes/marketing.php
+        - includes/class-wpavatar-abilities.php
+    scanDirectories:
+        - lib/wenpai-admin-ui/php
+        - lib/wenpai-admin-ui/core
     scanFiles:
         - includes/wpcy-compatibility.php
         - includes/admin/class-suite-integration.php
