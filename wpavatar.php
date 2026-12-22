@@ -8,7 +8,6 @@
  * Author URI: https://wpcy.com
  * Text Domain: wpavatar
  * Domain Path: /languages
- * Update URI: https://updates.wenpai.net
  * Network: true
  * Requires at least: 5.4
  * Tested up to: 7.2

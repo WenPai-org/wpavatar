@@ -19,7 +19,7 @@ final class ReleaseW210AndUninstallTest extends TestCase {
 		self::assertSame( '1.9.7', WPAVATAR_VERSION );
 		self::assertMatchesRegularExpression( '/^ \* Plugin Name:\s*文派头像\s*$/m', $main );
 		self::assertMatchesRegularExpression( '/^ \* Version:\s*1\.9\.7\s*$/m', $main );
-		self::assertMatchesRegularExpression( '/^ \* Update URI:\s*https:\/\/updates\.wenpai\.net\s*$/m', $main );
+		self::assertDoesNotMatchRegularExpression( '/^ \* Update URI:/m', $main );
 		self::assertMatchesRegularExpression( '/^ \* Requires at least:\s*5\.4\s*$/m', $main );
 		self::assertMatchesRegularExpression( '/^ \* Requires PHP:\s*7\.4\s*$/m', $main );
 		self::assertMatchesRegularExpression( '/^ \* Text Domain:\s*wpavatar\s*$/m', $main );

@@ -11,3 +11,8 @@ composer.json
 composer.lock
 phpstan.neon.dist
 phpcs-release.xml.dist
+AGENTS.md
+README.md
+CHANGELOG.md
+SECURITY.md
+wenpai-plugin.json
