@@ -150,9 +150,9 @@ final class AbilitiesAndEcoGuardTest extends TestCase {
 		self::assertStringNotContainsString( 'token', strtolower( $json ) );
 	}
 
-	public function testWenPaiUpdateChannelHeaderPolicyIsPreserved(): void {
+	public function testWordPressOrgUpdateChannelPolicyIsPreserved(): void {
 		$main = (string) file_get_contents( dirname( __DIR__ ) . '/wpavatar.php' );
-		self::assertMatchesRegularExpression( '/^ \* Update URI:\s*https:\/\/updates\.wenpai\.net\s*$/m', $main );
+		self::assertDoesNotMatchRegularExpression( '/^ \* Update URI:/m', $main );
 		self::assertStringNotContainsString( 'UpdaterClient', $main );
 	}
 }

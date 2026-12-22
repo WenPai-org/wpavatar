@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "slug": "wpavatar",
+  "name_zh": "文派头像",
+  "name_en": "WPAvatar",
+  "tagline_zh": "以初认头像（Cravatar）替代 Gravatar，为 WordPress 站点提供高速头像分发、本地缓存、失效兜底与简码工具。",
+  "tier": "A",
+  "brand_style": "wenpai",
+  "channel": "wporg",
+  "multisite_profile": "M1",
+  "lifecycle": "active",
+  "version": "1.9.7",
+  "requires_wp": "5.4",
+  "tested_wp": "7.2",
+  "requires_php": "7.4",
+  "urls": {
+    "home": "https://wpcy.com/avatar",
+    "docs": "https://wpcy.com/document",
+    "support": "https://meta.cyberforums.com/c/wenpai-org/2"
+  },
+  "affiliated_plugins": [
+    "wp-china-yes"
+  ],
+  "include_paths": [
+    "wpavatar.php",
+    "uninstall.php",
+    "readme.txt",
+    "license.txt",
+    "assets",
+    "includes",
+    "languages",
+    "lib"
+  ]
+}

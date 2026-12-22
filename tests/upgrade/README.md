@@ -5,7 +5,7 @@
 ## 更新通道与候选来源
 
 - 1.9.7 的最低运行环境为 WordPress 5.4、PHP 7.4。
-- 主插件声明标准文派更新源 `Update URI: https://updates.wenpai.net`。
+- 普通公开更新只通过 WordPress.org 的 `wpavatar` 插件通道；主插件不声明 `Update URI`。
 - 只有在旧 1.9.5 parse fatal 使正常后台升级不可用时，才按本入口人工取得已审批的 FeiCode 资产并核对 SHA-256。
 - 发版包与 FeiCode release 资产必须来自同一审批提交并逐文件核对；本文不创建 tag、release 或外部 SVN 发布。
 

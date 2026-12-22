@@ -69,7 +69,7 @@ Starting with WPAvatar consists of just two steps: installing and setting up the
 
 ### 1.9.7 ###
 
-* Added standard WenPai update channel header (`Update URI: https://updates.wenpai.net`)
+* Verified WordPress.org update channel metadata consistency (no custom Update URI header)
 * Generated complete gettext translation template `languages/wpavatar.pot`
 * Extended `uninstall.php` to clean `wpavatar_*` transients across single-site and multisite installations
 * Fixed duplicate fallback admin menu registration when `Wenpai_Admin_Menu` is active

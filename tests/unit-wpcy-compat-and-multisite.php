@@ -87,10 +87,10 @@ wpavatar_test_assert(
 );
 wpavatar_test_assert(
 	strpos( $main_src, 'Plugin Name: 文派头像' ) !== false
-		&& strpos( $main_src, 'Update URI: https://updates.wenpai.net' ) !== false
+		&& preg_match( '/^\s*\*\s*Update URI:/m', $main_src ) === 0
 		&& strpos( $main_src, 'Text Domain: wpavatar' ) !== false
 		&& strpos( $main_src, 'Domain Path: /languages' ) !== false,
-	'Plugin Name, Update URI, Text Domain, and Domain Path invariants preserved'
+	'Plugin Name, WordPress.org no-Update-URI policy, Text Domain, and Domain Path invariants preserved'
 );
 
 $pot_file      = $root . '/languages/wpavatar.pot';
