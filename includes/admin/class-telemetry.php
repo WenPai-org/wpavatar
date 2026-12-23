@@ -106,7 +106,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Telemetry', false ) ) {
 			\WenPai\PluginCore\Ecosystem\SuiteRegistrar::register(
 				array(
 					'slug'              => 'wpavatar',
-					'name'              => __( '文派头像', 'wpavatar' ),
+					'name'              => ( function_exists( 'did_action' ) && did_action( 'init' ) ) ? __( '文派头像', 'wpavatar' ) : '文派头像',
 					'plugin_name'       => 'WPAvatar',
 					'version'           => defined( 'WPAVATAR_VERSION' ) ? (string) WPAVATAR_VERSION : '',
 					'homepage_url'      => 'https://wpcy.com/avatar',
