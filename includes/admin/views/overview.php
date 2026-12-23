@@ -110,36 +110,30 @@ if ( $cache_error ) {
 
 echo '<div class="wenpai-stack">';
 
-// 1. WPCY takeover synergy banner (hidden when WPCY inactive or white-label active).
-if ( $wpcy_active && empty( $display['whitelabel'] ) ) {
-	\Wenpai_Admin_UI::card_open( array( 'tight' => true ) );
-	\Wenpai_Admin_UI::row(
-		array(
-			'icon'         => 'wpcy',
-			'title'        => __( '已接管文派叶子基础头像加速', 'wpavatar' ),
-			'tip'          => __( '同站启用文派叶子时，由文派头像统一负责头像源路由、本地磁盘缓存与超时兜底，无需两边重复设置。', 'wpavatar' ),
-			'pill'         => array(
-				'text'  => __( '协同生效', 'wpavatar' ),
-				'state' => 'ok',
-			),
-			'control_html' => \Wenpai_Admin_UI::button_html(
-				array(
-					'label'   => __( '查看文派叶子', 'wpavatar' ),
-					'href'    => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
-					'variant' => 'secondary',
-					'size'    => 'sm',
-				)
-			),
-		)
-	);
-	\Wenpai_Admin_UI::card_close();
-}
+// 1. Dual-state native S2 ecosystem unlock gate for WP-China-Yes takeover & diagnostics synergy.
+\Wenpai_Admin_UI::unlock_gate(
+	array(
+		'requires_plugin'     => 'wp-china-yes',
+		'active'              => $wpcy_active,
+		'whitelabel'          => ! empty( $display['whitelabel'] ),
+		'feature_title'       => $wpcy_active
+			? __( '已接管文派叶子基础头像加速', 'wpavatar' )
+			: __( '套件头像源协同接管与全站统一诊断', 'wpavatar' ),
+		'feature_desc'        => $wpcy_active
+			? __( '同站启用文派叶子时，由文派头像统一负责头像源路由、本地磁盘缓存与超时兜底，并将健康状态同步至叶子服务面板。', 'wpavatar' )
+			: __( '启用文派叶子后统一接管全站 Cravatar 路由、消除重复钩子冲突，并将头像健康汇总至全站诊断与白标体系。', 'wpavatar' ),
+		'active_status_label' => __( '已联动', 'wpavatar' ),
+		'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
+		'manage_label'        => __( '管理文派叶子', 'wpavatar' ),
+	)
+);
 
 // 2. 4-slot statbar.
 if ( ! $enable_cache ) {
 	$stat_cache = array(
 		'label'       => __( '本地缓存', 'wpavatar' ),
-		'value'       => __( '已关闭', 'wpavatar' ),
+		'empty'       => true,
+		'empty_text'  => __( '已关闭', 'wpavatar' ),
 		'value_attrs' => array( 'id' => 'wpavatar-stat-cache' ),
 	);
 } elseif ( $cache_error ) {
@@ -276,17 +270,25 @@ echo '</div>';
 	)
 );
 
-$dir_tile = array(
-	'label'       => __( '目录状态', 'wpavatar' ),
-	'value'       => ! $enable_cache ? __( '已关闭', 'wpavatar' ) : ( $cache_writable ? __( '可读写', 'wpavatar' ) : __( '不可写', 'wpavatar' ) ),
-	'tone'        => ! $enable_cache ? 'mute' : ( $cache_writable ? '' : 'bad' ),
-	'sub'         => ! $enable_cache
-		? __( '当前采用源站直连', 'wpavatar' )
-		: ( $cache_writable
+if ( ! $enable_cache ) {
+	$dir_tile = array(
+		'label'       => __( '目录状态', 'wpavatar' ),
+		'empty'       => true,
+		'empty_text'  => __( '已关闭', 'wpavatar' ),
+		'tone'        => 'mute',
+		'value_attrs' => array( 'id' => 'wpavatar-tile-state' ),
+	);
+} else {
+	$dir_tile = array(
+		'label'       => __( '目录状态', 'wpavatar' ),
+		'value'       => $cache_writable ? __( '可读写', 'wpavatar' ) : __( '不可写', 'wpavatar' ),
+		'tone'        => $cache_writable ? '' : 'bad',
+		'sub'         => $cache_writable
 			? ( is_multisite() ? __( '按站点编号独立目录', 'wpavatar' ) : __( '单站点独立目录', 'wpavatar' ) )
-			: __( '请检查目录读写权限', 'wpavatar' ) ),
-	'value_attrs' => array( 'id' => 'wpavatar-tile-state' ),
-);
+			: __( '请检查目录读写权限', 'wpavatar' ),
+		'value_attrs' => array( 'id' => 'wpavatar-tile-state' ),
+	);
+}
 
 $tiles = array(
 	array(

@@ -16,6 +16,9 @@ $get_opt    = $ctx['get_opt'];
 $is_locked  = $ctx['is_locked'];
 $is_network = ! empty( $ctx['is_network'] );
 $stats      = $ctx['cache_stats'];
+$display    = isset( $ctx['display'] ) && is_array( $ctx['display'] ) ? $ctx['display'] : \WPAvatar\SuiteIntegration::display();
+$wpcy_active = class_exists( '\WPAvatar\Compatibility', false ) && \WPAvatar\Compatibility::is_wp_china_yes_active();
+$wpcy_synergy_sync = (bool) $get_opt( 'wpavatar_wpcy_synergy_sync', 1 );
 
 $enable_cravatar = (bool) $get_opt( 'wpavatar_enable_cravatar', 1 );
 $cdn_type        = wpavatar_sanitize_cdn_type( $get_opt( 'wpavatar_cdn_type', 'cravatar_route' ) );
@@ -437,6 +440,38 @@ $seo_example = str_replace( '%s', __( '文派支持', 'wpavatar' ), '' !== trim(
 	)
 );
 
+\Wenpai_Admin_UI::card_close();
+
+// Card 4: WPCY ecosystem synergy (S2 native unlock gate, core avatar acceleration remains free).
+\Wenpai_Admin_UI::card_open( array( 'title' => __( '生态协同', 'wpavatar' ), 'icon' => 'wpcy' ) );
+$synergy_disabled = ! $wpcy_active || $is_locked( 'wpavatar_wpcy_synergy_sync' );
+$synergy_control  = \WPAvatar\AdminViews::switch_html( array( 'id' => 'wpavatar_wpcy_synergy_sync', 'name' => 'wpavatar_wpcy_synergy_sync', 'checked' => $wpcy_active && $wpcy_synergy_sync, 'disabled' => $synergy_disabled ) )
+	. \Wenpai_Admin_UI::unlock_gate_html(
+		array(
+			'requires_plugin'     => 'wp-china-yes',
+			'active'              => $wpcy_active,
+			'whitelabel'          => ! empty( $display['whitelabel'] ),
+			'inline'              => true,
+			'feature_desc'        => __( '启用文派叶子后统一接管全站头像源、同步健康诊断并继承全套白标配置。', 'wpavatar' ),
+			'active_status_label' => __( '已联动', 'wpavatar' ),
+			'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
+			'manage_label'        => __( '管理文派叶子', 'wpavatar' ),
+		)
+	);
+$synergy_attrs = $wpcy_active
+	? array( 'data-wenpai-requires-plugin' => 'wp-china-yes' )
+	: array( 'data-wenpai-requires-plugin' => 'wp-china-yes', 'data-wenpai-plugin-locked' => '1' );
+\WPAvatar\AdminViews::field_row(
+	array(
+		'id'           => 'wpavatar_wpcy_synergy_sync',
+		'type'         => 'toggle',
+		'label'        => __( '文派叶子协同接管与诊断同步', 'wpavatar' ),
+		'tip'          => __( '仅用于与文派叶子协同服务状态、白标隐藏与避免重复头像钩子，独立头像加速与本地缓存始终免费可用。', 'wpavatar' ),
+		'locked'       => $is_locked( 'wpavatar_wpcy_synergy_sync' ),
+		'attrs'        => $synergy_attrs,
+		'control_html' => $synergy_control,
+	)
+);
 \Wenpai_Admin_UI::card_close();
 
 \Wenpai_Admin_UI::savebar(

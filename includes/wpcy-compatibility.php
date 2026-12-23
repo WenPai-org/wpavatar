@@ -59,8 +59,20 @@ class Compatibility {
 	 * @return bool
 	 */
 	public static function is_wp_china_yes_active() {
+		$has_kit_filter = function_exists( 'has_filter' )
+			&& ( false !== has_filter( 'wenpai_is_wp-china-yes_active' ) || false !== has_filter( 'wenpai_is_wp_china_yes_active' ) );
+		if ( $has_kit_filter && class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'is_required_plugin_active' ) ) {
+			return \Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' );
+		}
+
 		if ( function_exists( 'wpcy_is_available' ) ) {
 			return (bool) \wpcy_is_available();
+		}
+
+		if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'is_required_plugin_active' ) ) {
+			if ( \Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' ) ) {
+				return true;
+			}
 		}
 
 		if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'wpcy_hub_active' ) ) {

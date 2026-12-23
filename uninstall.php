@@ -154,6 +154,7 @@ $wpavatar_site_options = array(
 	'wpavatar_seo_alt',
 	'wpavatar_fallback_mode',
 	'wpavatar_fallback_avatar',
+	'wpavatar_wpcy_synergy_sync',
 	'wpavatar_shortcode_size',
 	'wpavatar_shortcode_class',
 	'wpavatar_shortcode_shape',

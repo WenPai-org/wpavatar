@@ -72,6 +72,12 @@
           "sel": "#wpavatar_timeout",
           "label": "设置回源超时上限，避免慢源拖慢页面"
         }
+      ],
+      "masks": [
+        {
+          "sel": "#wpavatar_cache_path",
+          "style": "blur"
+        }
       ]
     },
     {

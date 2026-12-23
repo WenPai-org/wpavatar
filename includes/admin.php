@@ -111,12 +111,17 @@ class Settings {
 				'type'              => 'string',
 				'sanitize_callback' => 'wpavatar_sanitize_fallback_avatar',
 			),
+			'wpavatar_wpcy_synergy_sync' => array(
+				'type'              => 'boolean',
+				'sanitize_callback' => 'rest_sanitize_boolean',
+			),
 		);
 
 		foreach ( $delivery_specs as $opt => $args ) {
 			register_setting( 'wpavatar_delivery', $opt, $args );
 			add_filter( 'pre_update_option_' . $opt, array( __CLASS__, 'preserve_locked_option' ), 10, 3 );
 		}
+		add_filter( 'pre_update_option_wpavatar_wpcy_synergy_sync', array( __CLASS__, 'guard_wpcy_synergy_option' ), 5, 3 );
 
 		$embed_specs = array(
 			'wpavatar_shortcode_size'   => array(
@@ -163,6 +168,27 @@ class Settings {
 	 * @param string $option    Option key.
 	 * @return mixed
 	 */
+	/**
+	 * Server-side S2 unlock gate guard: preserve stored value when WP-China-Yes is inactive.
+	 *
+	 * @param mixed  $value     New value.
+	 * @param mixed  $old_value Previous value.
+	 * @param string $option    Option key.
+	 * @return mixed
+	 */
+	public static function guard_wpcy_synergy_option( $value, $old_value, $option = '' ) {
+		unset( $option );
+		$wpcy_active = class_exists( __NAMESPACE__ . '\\Compatibility', false )
+			? Compatibility::is_wp_china_yes_active()
+			: ( class_exists( 'Wenpai_Admin_UI', false )
+				? \Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' )
+				: false );
+		if ( ! $wpcy_active ) {
+			return $old_value;
+		}
+		return $value;
+	}
+
 	public static function preserve_locked_option( $value, $old_value, $option ) {
 		if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
 			return MultisiteStore::enforce_subsite_save( $value, $old_value, (string) $option );

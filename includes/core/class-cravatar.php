@@ -74,7 +74,7 @@ class Cravatar {
 	}
 
 	public static function modify_profile_picture_description() {
-		return '<a href="https://cravatar.com" target="_blank" rel="noopener">' . __( '您可以在初认头像修改您的资料图片', 'wpavatar' ) . '</a>';
+		return '<a href="https://cravatar.com" target="_blank" rel="noopener noreferrer">' . __( '您可以在初认头像修改您的资料图片', 'wpavatar' ) . '</a>';
 	}
 
 	/**
