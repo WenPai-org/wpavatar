@@ -233,9 +233,16 @@ function wpavatar_check_all_cache_ajax() {
 }
 
 add_action(
+	'init',
+	static function () {
+		load_plugin_textdomain( 'wpavatar', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	},
+	1
+);
+
+add_action(
 	'plugins_loaded',
 	function () {
-		load_plugin_textdomain( 'wpavatar', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 
 		// Boot L0 WenPai suite integration (SuiteRegistrar, diagnostics, telemetry, WPCY service status).
 		\WPAvatar\SuiteIntegration::init();
