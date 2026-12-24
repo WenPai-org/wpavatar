@@ -12,7 +12,8 @@ jobs:
     with:
       runs_on: ubuntu-latest
       plugin_slug: wpavatar
-      include_paths: "assets includes languages wpavatar.php readme.txt license.txt"
+      build_command: 'python3 scripts/build-candidate.py --version "${VERSION}" --output-dir "${RELEASE_DIR}" --archive-name "${ZIP_NAME}"'
+      include_paths: "assets includes languages lib/wenpai-admin-ui wpavatar.php uninstall.php readme.txt license.txt"
       publish_package: true
     secrets:
       RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}

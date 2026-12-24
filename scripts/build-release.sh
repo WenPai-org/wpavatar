@@ -32,21 +32,33 @@ if ! grep -Fq "### $version ###" readme.txt; then
   echo "Missing changelog entry for $version" >&2
   exit 1
 fi
-for required in wpavatar.php readme.txt license.txt assets includes languages; do
+for required in wpavatar.php readme.txt uninstall.php license.txt assets includes languages lib/wenpai-admin-ui; do
   [[ -e "$required" ]] || { echo "Missing package input: $required" >&2; exit 1; }
 done
-package_paths=(wpavatar.php readme.txt license.txt assets includes languages)
-if ! git diff --quiet -- "${package_paths[@]}" || ! git diff --cached --quiet -- "${package_paths[@]}"; then
+package_paths=(wpavatar.php readme.txt uninstall.php license.txt assets includes languages lib/wenpai-admin-ui)
+if ! git diff --quiet -- "${package_paths[@]}" ":(exclude)lib/wenpai-admin-ui/scripts" || ! git diff --cached --quiet -- "${package_paths[@]}" ":(exclude)lib/wenpai-admin-ui/scripts"; then
   echo "Package inputs must match the reviewed Git commit" >&2
   exit 1
 fi
-untracked="$(git ls-files --others --exclude-standard -- "${package_paths[@]}")"
+untracked="$(git ls-files --others --exclude-standard -- "${package_paths[@]}" ":(exclude)lib/wenpai-admin-ui/scripts")"
 if [[ -n "$untracked" ]]; then
   echo "Untracked package input is forbidden:" >&2
   printf '%s\n' "$untracked" >&2
   exit 1
 fi
-mapfile -t package_files < <(git ls-files -- "${package_paths[@]}")
+mapfile -t raw_package_files < <(git ls-files -- "${package_paths[@]}")
+package_files=()
+for file in "${raw_package_files[@]}"; do
+  case "$file" in
+    lib/wenpai-admin-ui/scripts/*|lib/wenpai-admin-ui/prototypes/*|lib/wenpai-admin-ui/docs/*|lib/wenpai-admin-ui/tokens/*|lib/wenpai-admin-ui/tools/*|lib/wenpai-admin-ui/phpcs.xml.dist|lib/wenpai-admin-ui/VENDOR_MANIFEST.sha256)
+      continue
+      ;;
+    */.*|.*|*/__pycache__/*|*.pyc|*.bak|*.map)
+      continue
+      ;;
+  esac
+  package_files+=("$file")
+done
 [[ ${#package_files[@]} -gt 0 ]] || { echo "No tracked package files found" >&2; exit 1; }
 for file in "${package_files[@]}"; do
   [[ ! -L "$file" ]] || { echo "Symlink package input is forbidden: $file" >&2; exit 1; }
@@ -73,7 +85,14 @@ artifact_path="$PWD/$artifact"
   find wpavatar -print | LC_ALL=C sort | zip -X -q "$artifact_path" -@
 )
 unzip -t "$artifact"
-if unzip -Z1 "$artifact" | grep -Eq '(^|/)(\.git|\.forgejo|tests|docs|scripts|dist|vendor|node_modules)(/|$)'; then
+zip_entries="$(unzip -Z1 "$artifact")"
+for req in wpavatar/wpavatar.php wpavatar/readme.txt wpavatar/uninstall.php wpavatar/license.txt wpavatar/lib/wenpai-admin-ui/VERSION wpavatar/lib/wenpai-admin-ui/php/load.php wpavatar/lib/wenpai-admin-ui/core/load.php; do
+  if ! grep -Fxq "$req" <<< "$zip_entries"; then
+    echo "Required runtime file missing from release package: $req" >&2
+    exit 1
+  fi
+done
+if grep -Eq '(^|/)(\.git|\.forgejo|\.tushuo|\.phpunit\.result\.cache|tests|docs|scripts|prototypes|dist|vendor|node_modules)(/|$)' <<< "$zip_entries"; then
   echo "Development files leaked into release package" >&2
   exit 1
 fi
