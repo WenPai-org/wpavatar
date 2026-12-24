@@ -20,8 +20,8 @@ if [[ "$plugin_requires_php" != "7.4" || "$readme_requires_php" != "$plugin_requ
   echo "PHP requirement mismatch: expected=7.4 header=$plugin_requires_php readme=$readme_requires_php" >&2
   exit 1
 fi
-if grep -Eq '^ \* Update URI:' wpavatar.php; then
-  echo "Update URI is forbidden: WordPress.org is the only automatic update channel" >&2
+if ! grep -Eq '^ \* Update URI:[[:space:]]*https://updates\.wenpai\.net/?$' wpavatar.php; then
+  echo "wpavatar.php must declare Update URI: https://updates.wenpai.net (#19744)" >&2
   exit 1
 fi
 if grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins|plugins_api|update_plugins_[a-z0-9_.-]+)' wpavatar.php includes; then

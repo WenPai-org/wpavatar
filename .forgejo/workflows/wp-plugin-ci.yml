@@ -30,7 +30,7 @@ jobs:
           SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" bash scripts/build-release.sh
           test "$(sed -n 's/^ \* Requires PHP: //p' wpavatar.php)" = '7.4'
           test "$(sed -n 's/^Requires PHP: //p' readme.txt)" = '7.4'
-          ! grep -Eq '^ \* Update URI:' wpavatar.php
+          grep -Eq '^ \* Update URI:[[:space:]]*https://updates\.wenpai\.net/?$' wpavatar.php
           ! grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins|plugins_api|update_plugins_[a-z0-9_.-]+)' wpavatar.php includes
 
       - name: PHPUnit and PHPStan level 5

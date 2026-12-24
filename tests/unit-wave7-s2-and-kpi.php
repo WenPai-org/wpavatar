@@ -283,7 +283,7 @@ $assert( $masked, '.tushuo/wpavatar.json source-and-cdn shot masks #wpavatar_cac
 
 // 8. Redline: wpavatar.php has NO Update URI header.
 $main_src = (string) file_get_contents( $root . '/wpavatar.php' );
-$assert( ! preg_match( '/^ \* Update URI:/m', $main_src ), 'Redline: wpavatar.php contains zero Update URI header' );
+$assert( (bool) preg_match( '/^ \* Update URI:\s*https:\/\/updates\.wenpai\.net\/?$/m', $main_src ), 'Policy (#19744): wpavatar.php declares Update URI: https://updates.wenpai.net' );
 
 if ( $failures > 0 ) {
 	fwrite( STDERR, "WPAvatar Wave-7 S2 & KPI test failed: {$failures} assertions.\n" );
