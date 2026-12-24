@@ -87,7 +87,7 @@ wpavatar_test_assert(
 );
 wpavatar_test_assert(
 	strpos( $main_src, 'Plugin Name: 文派头像' ) !== false
-		&& preg_match( '/^\s*\*\s*Update URI:/m', $main_src ) === 0
+		&& preg_match( '/^\s*\*\s*Update URI:\s*https:\/\/updates\.wenpai\.net\/?$/m', $main_src ) === 1
 		&& strpos( $main_src, 'Text Domain: wpavatar' ) !== false
 		&& strpos( $main_src, 'Domain Path: /languages' ) !== false,
 	'Plugin Name, WordPress.org no-Update-URI policy, Text Domain, and Domain Path invariants preserved'
