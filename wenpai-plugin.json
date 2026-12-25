@@ -30,5 +30,10 @@
     "includes",
     "languages",
     "lib"
-  ]
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#4F7AE0",
+    "archetype": "avatar-orbit-constellation"
+  }
 }
