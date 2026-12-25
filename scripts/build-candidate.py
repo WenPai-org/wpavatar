@@ -47,6 +47,7 @@ FORBIDDEN_PREFIXES = (
 )
 REQUIRED_RUNTIME_PATHS = (
     'wpavatar.php',
+    'assets/icons/cravatar-rounded.svg',
     'includes/class-wpavatar-updater.php',
     'readme.txt',
     'uninstall.php',
