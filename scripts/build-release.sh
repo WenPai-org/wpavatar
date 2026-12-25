@@ -90,7 +90,7 @@ artifact_path="$PWD/$artifact"
 )
 unzip -t "$artifact"
 zip_entries="$(unzip -Z1 "$artifact")"
-for req in wpavatar/wpavatar.php wpavatar/includes/class-wpavatar-updater.php wpavatar/readme.txt wpavatar/uninstall.php wpavatar/license.txt wpavatar/lib/wenpai-admin-ui/VERSION wpavatar/lib/wenpai-admin-ui/php/load.php wpavatar/lib/wenpai-admin-ui/core/load.php; do
+for req in wpavatar/wpavatar.php wpavatar/assets/icons/cravatar-rounded.svg wpavatar/includes/class-wpavatar-updater.php wpavatar/readme.txt wpavatar/uninstall.php wpavatar/license.txt wpavatar/lib/wenpai-admin-ui/VERSION wpavatar/lib/wenpai-admin-ui/php/load.php wpavatar/lib/wenpai-admin-ui/core/load.php; do
   if ! grep -Fxq "$req" <<< "$zip_entries"; then
     echo "Required runtime file missing from release package: $req" >&2
     exit 1

@@ -514,6 +514,11 @@ add_filter( 'wenpai_plugin_display', $font_icon_cb );
 $assert( \Wenpai_Admin_Icons::svg( 'user' ) === \WPAvatar\SuiteIntegration::mark_html(), 'icon_style=font renders monochrome kit user icon' );
 remove_filter( 'wenpai_plugin_display', $font_icon_cb );
 
+$default_mark = \WPAvatar\SuiteIntegration::mark_html();
+$assert( false !== strpos( $default_mark, 'wpavatar-brand-mark-svg' ), 'default topbar mark_html renders bundled cravatar-rounded.svg with brand class' );
+$assert( false !== strpos( $default_mark, 'aria-hidden="true"' ) && false !== strpos( $default_mark, 'focusable="false"' ), 'default topbar brand mark SVG includes a11y attributes' );
+$assert( false !== strpos( $default_mark, '#1C4DC3' ) && false !== strpos( $default_mark, 'viewBox="0 0 64 64"' ), 'default topbar brand mark SVG contains Cravatar rounded vector artwork' );
+
 // hide_links=true works cleanly even when brand_name is empty/unchanged (strips wpcy.com from plugins.php row meta).
 $empty_brand_hide_cb = static function ( $d ) {
 	$d['whitelabel'] = true;

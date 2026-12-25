@@ -4,6 +4,23 @@
  * zero raw colors, zero hand-written on-scale spacing px, zero bold weights, 4 product families.
  */
 
+/* Topbar full-color Cravatar rounded brand mark (no double accent box) */
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-mark:has(.wpavatar-brand-mark-svg) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-mark .wpavatar-brand-mark-svg {
+  display: block;
+  flex: none;
+  width: var(--wenpai-size-mark);
+  height: var(--wenpai-size-mark);
+  max-width: none;
+  max-height: none;
+}
+
 /* Numeric addon width & responsive wide-table stack */
 .wenpai-app[data-wenpai-product="wpavatar"] .wenpai-field--number .field-addon {
   inline-size: fit-content;

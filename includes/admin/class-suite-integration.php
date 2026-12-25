@@ -57,6 +57,13 @@ final class SuiteIntegration {
 	private static $initialized = false;
 
 	/**
+	 * Cached bundled Cravatar rounded brand mark SVG.
+	 *
+	 * @var string|null
+	 */
+	private static $brand_svg_cache = null;
+
+	/**
 	 * Register suite hooks idempotently.
 	 *
 	 * @return void
@@ -105,7 +112,8 @@ final class SuiteIntegration {
 	 * @return void
 	 */
 	public static function reset_for_tests() {
-		self::$initialized = false;
+		self::$initialized     = false;
+		self::$brand_svg_cache = null;
 		if ( class_exists( '\WenPai\PluginCore\Ecosystem\SuiteRegistrar' ) ) {
 			\WenPai\PluginCore\Ecosystem\SuiteRegistrar::reset_for_tests();
 		}
@@ -205,16 +213,47 @@ final class SuiteIntegration {
 	}
 
 	/**
-	 * Monochrome 18x18 brand mark SVG (currentColor).
+	 * Bundled full-color Cravatar rounded brand mark SVG for the topbar.
 	 *
 	 * @return string
 	 */
 	public static function mark_svg() {
-		return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-			. '<rect x="3" y="3" width="18" height="18" rx="5"/>'
-			. '<circle cx="12" cy="9.5" r="2.75"/>'
-			. '<path d="M7 17.5a5 5 0 0 1 10 0"/>'
-			. '</svg>';
+		if ( null !== self::$brand_svg_cache ) {
+			return self::$brand_svg_cache;
+		}
+
+		$path = defined( 'WPAVATAR_PLUGIN_DIR' )
+			? WPAVATAR_PLUGIN_DIR . 'assets/icons/cravatar-rounded.svg'
+			: dirname( __DIR__, 2 ) . '/assets/icons/cravatar-rounded.svg';
+
+		$svg = '';
+		if ( is_readable( $path ) ) {
+			$raw = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local bundled static SVG asset.
+			if ( is_string( $raw ) && '' !== $raw ) {
+				$cleaned = (string) preg_replace( '/<\?xml[^>]*\?>\s*/i', '', $raw );
+				$cleaned = (string) preg_replace( '/<!--.*?-->/s', '', $cleaned );
+				$cleaned = trim( $cleaned );
+				if ( 0 === strpos( $cleaned, '<svg' ) ) {
+					$cleaned = (string) preg_replace(
+						'/<svg\b/',
+						'<svg class="wpavatar-brand-mark-svg" aria-hidden="true" focusable="false"',
+						$cleaned,
+						1
+					);
+					if ( class_exists( 'Wenpai_Admin_UI', false ) && function_exists( 'wp_kses' ) ) {
+						$cleaned = (string) \Wenpai_Admin_UI::kses( $cleaned, 'svg' );
+					}
+					$svg = $cleaned;
+				}
+			}
+		}
+
+		if ( '' === $svg && class_exists( 'Wenpai_Admin_Icons', false ) ) {
+			$svg = (string) \Wenpai_Admin_Icons::svg( 'user' );
+		}
+
+		self::$brand_svg_cache = $svg;
+		return self::$brand_svg_cache;
 	}
 
 	/**
