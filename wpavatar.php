@@ -43,6 +43,7 @@ require_once WPAVATAR_PLUGIN_DIR . 'includes/multisite.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/marketing.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/wpcy-compatibility.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/class-wpavatar-abilities.php';
+require_once WPAVATAR_PLUGIN_DIR . 'includes/class-wpavatar-updater.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/Demo/DemoCatalog.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/Demo/DemoFixtures.php';
 require_once WPAVATAR_PLUGIN_DIR . 'includes/Demo/DemoCliCommand.php';
@@ -279,6 +280,15 @@ add_action(
 		add_filter( 'gettext', 'wpavatar_replace_gravatar_text', 20, 3 );
 		add_filter( 'ngettext', 'wpavatar_replace_gravatar_text_plural', 20, 4 );
 	}
+);
+
+// Wire standalone WenPai Cloud Bridge updater at plugins_loaded@12 (after core@0/1 arbitration).
+add_action(
+	'plugins_loaded',
+	static function () {
+		new WPAvatar_Updater( plugin_basename( WPAVATAR_PLUGIN_FILE ), WPAVATAR_VERSION );
+	},
+	12
 );
 
 /**

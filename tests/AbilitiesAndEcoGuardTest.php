@@ -150,9 +150,17 @@ final class AbilitiesAndEcoGuardTest extends TestCase {
 		self::assertStringNotContainsString( 'token', strtolower( $json ) );
 	}
 
-	public function testWordPressOrgUpdateChannelPolicyIsPreserved(): void {
-		$main = (string) file_get_contents( dirname( __DIR__ ) . '/wpavatar.php' );
+	public function testWenPaiUpdateChannelAndStandaloneUpdaterWiring(): void {
+		$root    = dirname( __DIR__ );
+		$main    = (string) file_get_contents( $root . '/wpavatar.php' );
+		$updater = (string) file_get_contents( $root . '/includes/class-wpavatar-updater.php' );
+
 		self::assertMatchesRegularExpression( '/^ \* Update URI:\s*https:\/\/updates\.wenpai\.net\/?$/m', $main );
-		self::assertStringNotContainsString( 'UpdaterClient', $main );
+		self::assertStringContainsString( "includes/class-wpavatar-updater.php", $main );
+		self::assertStringContainsString( 'new WPAvatar_Updater(', $main );
+		self::assertMatchesRegularExpression( "/add_action\(\s*'plugins_loaded',[\s\S]*?new\s+WPAvatar_Updater\([\s\S]*?,\s*(1[2-9]|[2-9][0-9])\s*\);/", $main );
+		self::assertStringContainsString( '\\WenPai\\PluginCore\\Updater\\UpdaterClient', $updater );
+		self::assertStringContainsString( 'wpavatar_updater_override', $updater );
+		self::assertStringContainsString( 'wenpai_updater_override', $updater );
 	}
 }

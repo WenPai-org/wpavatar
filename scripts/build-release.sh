@@ -24,8 +24,12 @@ if ! grep -Eq '^ \* Update URI:[[:space:]]*https://updates\.wenpai\.net/?$' wpav
   echo "wpavatar.php must declare Update URI: https://updates.wenpai.net (#19744)" >&2
   exit 1
 fi
-if grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins|plugins_api|update_plugins_[a-z0-9_.-]+)' wpavatar.php includes; then
-  echo "Custom plugin updater hook found: WordPress.org must remain the only automatic update channel" >&2
+if grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins)' wpavatar.php includes; then
+  echo "Legacy transient-hijacking updater hook found; use Update URI via WenPai PluginCore UpdaterClient" >&2
+  exit 1
+fi
+if [[ ! -f includes/class-wpavatar-updater.php ]] || ! grep -Fq 'WPAvatar_Updater' wpavatar.php; then
+  echo "Standalone WenPai updater wiring missing (includes/class-wpavatar-updater.php)" >&2
   exit 1
 fi
 if ! grep -Fq "= $version =" readme.txt; then
@@ -86,7 +90,7 @@ artifact_path="$PWD/$artifact"
 )
 unzip -t "$artifact"
 zip_entries="$(unzip -Z1 "$artifact")"
-for req in wpavatar/wpavatar.php wpavatar/readme.txt wpavatar/uninstall.php wpavatar/license.txt wpavatar/lib/wenpai-admin-ui/VERSION wpavatar/lib/wenpai-admin-ui/php/load.php wpavatar/lib/wenpai-admin-ui/core/load.php; do
+for req in wpavatar/wpavatar.php wpavatar/includes/class-wpavatar-updater.php wpavatar/readme.txt wpavatar/uninstall.php wpavatar/license.txt wpavatar/lib/wenpai-admin-ui/VERSION wpavatar/lib/wenpai-admin-ui/php/load.php wpavatar/lib/wenpai-admin-ui/core/load.php; do
   if ! grep -Fxq "$req" <<< "$zip_entries"; then
     echo "Required runtime file missing from release package: $req" >&2
     exit 1
