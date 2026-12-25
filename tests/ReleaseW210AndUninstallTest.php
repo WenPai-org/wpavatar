@@ -29,7 +29,8 @@ final class ReleaseW210AndUninstallTest extends TestCase {
 		self::assertMatchesRegularExpression( '/^Stable tag:\s*1\.9\.7\s*$/m', $readme );
 		self::assertMatchesRegularExpression( '/^Requires at least:\s*5\.4\s*$/m', $readme );
 		self::assertMatchesRegularExpression( '/^Requires PHP:\s*7\.4\s*$/m', $readme );
-		self::assertMatchesRegularExpression( '/^### 1\.9\.7 ###$/m', $readme );
+		self::assertMatchesRegularExpression( '/^= 1\.9\.7 =$/m', $readme );
+		self::assertStringNotContainsString( 'wpavatar.com', $readme );
 	}
 
 	public function testPotTemplateExistsAndCoversPluginGettextStrings(): void {
@@ -39,7 +40,8 @@ final class ReleaseW210AndUninstallTest extends TestCase {
 		$pot = (string) file_get_contents( $pot_path );
 		self::assertGreaterThan( 10000, strlen( $pot ) );
 		self::assertStringContainsString( 'Project-Id-Version: 文派头像 1.9.7', $pot );
-		self::assertStringContainsString( 'Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpavatar', $pot );
+		self::assertStringContainsString( 'Report-Msgid-Bugs-To: https://meta.cyberforums.com/c/wenpai/2', $pot );
+		self::assertStringNotContainsString( 'wordpress.org', $pot );
 		self::assertStringContainsString( 'X-Domain: wpavatar', $pot );
 		self::assertStringNotContainsString( 'gapp-', $pot );
 

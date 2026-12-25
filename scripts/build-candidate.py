@@ -40,6 +40,7 @@ FORBIDDEN_PREFIXES = (
     ".forgejo/",
     ".github/",
     ".tushuo/",
+    ".wordpress-org/",
     ".git/",
     "node_modules/",
     "vendor/",
