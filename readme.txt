@@ -70,7 +70,7 @@ Starting with WPAvatar consists of just two steps: installing and setting up the
 ### 1.9.7 ###
 
 * Restored `Update URI: https://updates.wenpai.net` for the WenPai update channel
-* Upgraded vendored `wenpai-admin-ui` to `0.18.5` and `wenpai-plugin-core` to `0.4.3`, adding multisite M1 lock picker, demo fixtures, native S2 unlock gates, and the `wpavatar/status` Ability
+* Upgraded vendored `wenpai-admin-ui` to `0.18.6` and `wenpai-plugin-core` to `0.4.4`, adding multisite M1 lock picker, demo fixtures, native S2 unlock gates, and the `wpavatar/status` Ability
 * Generated complete gettext translation template `languages/wpavatar.pot` and updated `Cravatar.com` translation catalogs
 * Moved `load_plugin_textdomain` to `init@1` and fixed duplicate fallback admin menu registration when `Wenpai_Admin_Menu` is active
 * Extended `uninstall.php` to clean `wpavatar_*` transients and cron events across single-site and multisite installations
