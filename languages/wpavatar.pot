@@ -3,22 +3,24 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 文派头像 1.9.7\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpavatar\n"
+"Report-Msgid-Bugs-To: https://meta.cyberforums.com/c/wenpai/2\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T05:56:51+00:00\n"
+"POT-Creation-Date: 2026-12-25T20:28:42+08:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpavatar\n"
 
 #. Plugin Name of the plugin
 #: wpavatar.php
-#: includes/admin/class-admin-views.php:89
-#: includes/admin/class-suite-integration.php:129
-#: includes/admin/class-suite-integration.php:130
+#: includes/admin/class-admin-views.php:70
+#: includes/admin/class-telemetry.php:109
+#: includes/admin/trait-suite-display.php:53
+#: includes/admin/trait-suite-display.php:54
+#: includes/admin/trait-suite-display.php:175
 msgid "文派头像"
 msgstr ""
 
@@ -42,590 +44,631 @@ msgstr ""
 msgid "https://wpcy.com"
 msgstr ""
 
-#: includes/admin.php:192
+#: includes/admin.php:225
 #: includes/core/class-cache.php:34
-#: includes/multisite.php:253
+#: includes/multisite.php:269
 msgid "无法创建缓存目录，请检查权限"
 msgstr ""
 
-#: includes/admin.php:201
-#: includes/multisite.php:263
+#: includes/admin.php:234
+#: includes/multisite.php:279
 msgid "指定的路径不是有效目录"
 msgstr ""
 
-#: includes/admin.php:209
+#: includes/admin.php:242
 #: includes/core/class-cache.php:47
-#: includes/multisite.php:270
+#: includes/multisite.php:286
 msgid "缓存目录不可写，请检查权限"
 msgstr ""
 
-#: includes/admin.php:224
+#: includes/admin.php:257
 #: includes/core/class-cache.php:84
 msgid "无法创建站点缓存目录，请检查权限"
 msgstr ""
 
-#: includes/admin.php:332
+#: includes/admin.php:365
 msgid "检测中…"
 msgstr ""
 
-#: includes/admin.php:333
+#: includes/admin.php:366
 msgid "清空中…"
 msgstr ""
 
-#: includes/admin.php:334
+#: includes/admin.php:367
 msgid "请求失败，请检查网络连接后重试"
 msgstr ""
 
-#: includes/admin.php:335
+#: includes/admin.php:368
 msgid "已复制当前解析地址"
 msgstr ""
 
-#: includes/admin.php:336
+#: includes/admin.php:369
 msgid "恢复正常解析"
 msgstr ""
 
-#: includes/admin.php:337
-#: includes/admin/views/overview.php:206
+#: includes/admin.php:370
+#: includes/admin/views/overview.php:210
 msgid "模拟超时兜底"
 msgstr ""
 
-#: includes/admin.php:338
+#: includes/admin.php:371
 msgid "已切换为仅锁定 4 项头像源配置"
 msgstr ""
 
-#: includes/admin.php:339
+#: includes/admin.php:372
 msgid "已全选全部可锁定配置项"
 msgstr ""
 
-#: includes/admin.php:340
+#: includes/admin.php:373
 msgid "已清空锁定列表，子站将可独立修改全部配置"
 msgstr ""
 
-#: includes/admin.php:341
-#: includes/admin/views/delivery.php:317
+#: includes/admin.php:374
+#: includes/admin/views/delivery.php:331
 msgid "目录可读写"
 msgstr ""
 
-#: includes/admin.php:342
-#: includes/admin/views/delivery.php:317
+#: includes/admin.php:375
+#: includes/admin/views/delivery.php:331
 msgid "目录不可写"
 msgstr ""
 
-#: includes/admin.php:343
-#: includes/admin/views/network.php:185
-#: includes/admin/views/overview.php:271
+#: includes/admin.php:376
+#: includes/admin/views/network.php:172
+#: includes/admin/views/overview.php:284
 msgid "可读写"
 msgstr ""
 
-#: includes/admin.php:344
-#: includes/admin/views/network.php:186
+#: includes/admin.php:377
+#: includes/admin/views/network.php:173
 msgid "待预热"
 msgstr ""
 
-#: includes/admin.php:345
-#: includes/admin/views/network.php:187
-#: includes/admin/views/overview.php:271
+#: includes/admin.php:378
+#: includes/admin/views/network.php:174
+#: includes/admin/views/overview.php:284
 msgid "不可写"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:26
-#: includes/admin/views/delivery.php:105
-msgid "替换默认头像源"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:26
-#: includes/admin/class-admin-views.php:27
-#: includes/admin/class-admin-views.php:28
-#: includes/admin/class-admin-views.php:29
-#: includes/admin/class-admin-views.php:30
-msgid "头像源"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:27
-msgid "自定义加速开关"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:28
-msgid "官方节点"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:29
-#: includes/admin/views/delivery.php:203
-msgid "自定义源站域名"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:30
-#: includes/admin/views/delivery.php:154
-msgid "回源超时阈值"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:31
-#: includes/admin/views/delivery.php:244
-#: includes/admin/views/delivery.php:253
-#: includes/admin/views/overview.php:262
-msgid "本地磁盘缓存"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:31
-#: includes/admin/class-admin-views.php:32
-#: includes/admin/class-admin-views.php:33
-#: includes/admin/views/help.php:159
-#: includes/admin/views/overview.php:131
-#: includes/admin/views/overview.php:137
-#: includes/admin/views/overview.php:143
-msgid "本地缓存"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:32
-#: includes/admin/views/delivery.php:277
-msgid "缓存更新周期"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:33
-#: includes/admin/views/delivery.php:300
-msgid "缓存存储目录"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:34
-#: includes/admin/views/delivery.php:371
-msgid "超时自动兜底"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:34
-#: includes/admin/class-admin-views.php:35
-#: includes/admin/class-admin-views.php:36
-msgid "兜底与属性"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:35
-#: includes/admin/class-admin-views.php:417
-#: includes/admin/views/delivery.php:388
-msgid "内置兜底头像"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:36
-#: includes/admin/views/delivery.php:415
-msgid "图片替代文本"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:37
-#: includes/admin/views/embeds.php:90
-msgid "默认头像尺寸"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:37
-#: includes/admin/class-admin-views.php:38
-#: includes/admin/class-admin-views.php:39
-#: includes/admin/class-admin-views.php:40
-#: includes/admin/class-admin-views.php:41
-#: includes/admin/class-admin-views.php:42
-#: includes/admin/class-admin-views.php:43
-msgid "前台组件"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:38
-#: includes/admin/views/embeds.php:103
-#: includes/admin/views/embeds.php:118
-msgid "默认头像形状"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:39
-#: includes/admin/views/embeds.php:134
-msgid "附加样式类名"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:40
-#: includes/admin/views/embeds.php:213
-msgid "最近评论者人数"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:41
-#: includes/admin/views/embeds.php:222
-msgid "评论者头像尺寸"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:42
-#: includes/admin/views/embeds.php:231
-msgid "注册成员人数"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:43
-#: includes/admin/views/embeds.php:240
-msgid "注册成员头像尺寸"
-msgstr ""
-
-#: includes/admin/class-admin-views.php:89
+#: includes/admin/class-admin-views.php:70
 msgid "界面组件尚未就绪，请重新启用插件。"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:184
-#: includes/admin/views/network.php:37
+#: includes/admin/class-admin-views.php:169
+#: includes/admin/views/network.php:35
 msgid "网络"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:191
+#: includes/admin/class-admin-views.php:176
 #: includes/admin/views/overview.php:77
 msgid "概览"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:197
-#: includes/admin/views/delivery.php:51
+#: includes/admin/class-admin-views.php:182
+#: includes/admin/views/delivery.php:54
 msgid "设置"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:203
+#: includes/admin/class-admin-views.php:188
 #: includes/admin/views/embeds.php:37
 msgid "组件"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:218
+#: includes/admin/class-admin-views.php:207
 #: includes/admin/views/help.php:16
 msgid "帮助"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:225
+#: includes/admin/class-admin-views.php:214
 msgid "反馈"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:231
-#: includes/admin/views/help.php:24
+#: includes/admin/class-admin-views.php:220
+#: includes/admin/views/help.php:25
 msgid "使用文档"
 msgstr ""
 
 #. translators: %s: setting field label
-#: includes/admin/class-admin-views.php:303
+#: includes/admin/class-admin-views.php:292
 #, php-format
 msgid "查看「%s」说明"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:313
-#: includes/admin/views/delivery.php:94
+#: includes/admin/class-admin-views.php:308
+#: includes/admin/views/delivery.php:95
 msgid "由网络统一管理"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:369
+#: includes/admin/class-admin-views.php:361
 msgid "确认执行"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:370
+#: includes/admin/class-admin-views.php:362
 msgid "取消"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:478
+#: includes/admin/class-admin-views.php:409
+#: includes/admin/class-multisite-ui.php:40
+#: includes/admin/views/delivery.php:403
+msgid "内置兜底头像"
+msgstr ""
+
+#: includes/admin/class-admin-views.php:470
 msgid "网络默认设置已保存。"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:479
+#: includes/admin/class-admin-views.php:471
 msgid "设置已保存。"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:487
+#: includes/admin/class-admin-views.php:479
 msgid "已从所选站点导入设置并更新网络默认值。"
 msgstr ""
 
-#: includes/admin/class-admin-views.php:495
+#: includes/admin/class-admin-views.php:487
 msgid "已将当前网络默认设置同步应用至全部站点。"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:132
-msgid "头像"
+#: includes/admin/class-multisite-ui.php:31
+#: includes/admin/views/delivery.php:106
+msgid "替换默认头像源"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:133
-msgid "Cravatar 头像加速、本地磁盘缓存与失效兜底"
+#: includes/admin/class-multisite-ui.php:31
+#: includes/admin/class-multisite-ui.php:32
+#: includes/admin/class-multisite-ui.php:33
+#: includes/admin/class-multisite-ui.php:34
+#: includes/admin/class-multisite-ui.php:35
+msgid "头像源"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:272
+#: includes/admin/class-multisite-ui.php:32
+msgid "自定义加速开关"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:33
+msgid "官方节点"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:34
+#: includes/admin/views/delivery.php:211
+msgid "自定义源站域名"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:35
+#: includes/admin/views/delivery.php:159
+msgid "回源超时阈值"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:36
+#: includes/admin/views/delivery.php:254
+#: includes/admin/views/delivery.php:263
+#: includes/admin/views/overview.php:266
+msgid "本地磁盘缓存"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:36
+#: includes/admin/class-multisite-ui.php:37
+#: includes/admin/class-multisite-ui.php:38
+#: includes/admin/views/help.php:163
+#: includes/admin/views/overview.php:134
+#: includes/admin/views/overview.php:141
+#: includes/admin/views/overview.php:147
+msgid "本地缓存"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:37
+#: includes/admin/views/delivery.php:289
+msgid "缓存更新周期"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:38
+#: includes/admin/views/delivery.php:314
+msgid "缓存存储目录"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:39
+#: includes/admin/views/delivery.php:385
+msgid "超时自动兜底"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:39
+#: includes/admin/class-multisite-ui.php:40
+#: includes/admin/class-multisite-ui.php:41
+msgid "兜底与属性"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:41
+#: includes/admin/views/delivery.php:430
+msgid "图片替代文本"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:42
+#: includes/admin/views/embeds.php:81
+msgid "默认头像尺寸"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:42
+#: includes/admin/class-multisite-ui.php:43
+#: includes/admin/class-multisite-ui.php:44
+#: includes/admin/class-multisite-ui.php:45
+#: includes/admin/class-multisite-ui.php:46
+#: includes/admin/class-multisite-ui.php:47
+#: includes/admin/class-multisite-ui.php:48
+msgid "前台组件"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:43
+#: includes/admin/views/embeds.php:94
+#: includes/admin/views/embeds.php:110
+msgid "默认头像形状"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:44
+#: includes/admin/views/embeds.php:126
+msgid "附加样式类名"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:45
+#: includes/admin/views/embeds.php:205
+msgid "最近评论者人数"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:46
+#: includes/admin/views/embeds.php:214
+msgid "评论者头像尺寸"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:47
+#: includes/admin/views/embeds.php:223
+msgid "注册成员人数"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:48
+#: includes/admin/views/embeds.php:232
+msgid "注册成员头像尺寸"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:163
+msgid "由 wp-config.php 锁定"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:164
+msgid "全网锁定"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:165
+msgid "继承全网"
+msgstr ""
+
+#: includes/admin/class-multisite-ui.php:166
+msgid "子站自定义"
+msgstr ""
+
+#: includes/admin/class-suite-integration.php:227
 #: includes/admin/views/overview.php:51
 msgid "官方主站"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:272
+#: includes/admin/class-suite-integration.php:227
 msgid "智能默认（cravatar.com，五级保障）"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:273
+#: includes/admin/class-suite-integration.php:228
 msgid "大陆节点"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:273
+#: includes/admin/class-suite-integration.php:228
 msgid "中国大陆（cn.cravatar.com）"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:274
+#: includes/admin/class-suite-integration.php:229
 msgid "香港节点"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:274
+#: includes/admin/class-suite-integration.php:229
 msgid "中国香港（hk.cravatar.com）"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:275
+#: includes/admin/class-suite-integration.php:230
 msgid "国际节点"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:275
+#: includes/admin/class-suite-integration.php:230
 msgid "海外国际（en.cravatar.com）"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:286
-#: includes/admin/class-suite-integration.php:347
+#: includes/admin/class-suite-integration.php:241
+#: includes/admin/class-suite-integration.php:302
 #: includes/admin/views/overview.php:34
 #: includes/core/class-cravatar.php:41
 msgid "默认头像"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:287
+#: includes/admin/class-suite-integration.php:242
 msgid "文派瓦普"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:288
+#: includes/admin/class-suite-integration.php:243
 msgid "中国瓦普"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:289
+#: includes/admin/class-suite-integration.php:244
 msgid "初认默认"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:290
+#: includes/admin/class-suite-integration.php:245
 msgid "初认标志"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:392
-msgid "头像替换未启用"
-msgstr ""
-
-#: includes/admin/class-suite-integration.php:398
-msgid "本地缓存已关闭"
-msgstr ""
-
-#: includes/admin/class-suite-integration.php:400
-msgid "本地缓存目录不可写（已回退直连）"
-msgstr ""
-
-#. translators: 1: cached file count, 2: formatted cache size
-#: includes/admin/class-suite-integration.php:404
-#: includes/admin/class-suite-integration.php:470
-#, php-format
-msgid "本地缓存 %1$d 张（%2$s）"
-msgstr ""
-
-#. translators: %s: fallback avatar label
-#: includes/admin/class-suite-integration.php:413
-#, php-format
-msgid "兜底：%s"
-msgstr ""
-
-#: includes/admin/class-suite-integration.php:416
-msgid "兜底已关闭"
-msgstr ""
-
-#: includes/admin/class-suite-integration.php:448
+#: includes/admin/class-suite-integration.php:369
 msgid "头像加速替换已关闭，当前沿用站点默认头像服务"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:449
-#: includes/admin/views/help.php:155
+#: includes/admin/class-suite-integration.php:370
+#: includes/admin/views/help.php:159
 msgid "未启用"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:451
+#: includes/admin/class-suite-integration.php:372
 msgid "前往启用"
 msgstr ""
 
 #. translators: %s: active avatar CDN host
-#: includes/admin/class-suite-integration.php:458
+#: includes/admin/class-suite-integration.php:378
 #, php-format
 msgid "当前源站 %s · 本地缓存目录不可写，已自动回退源站直连"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:461
+#: includes/admin/class-suite-integration.php:379
 msgid "缓存降级"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:463
+#: includes/admin/class-suite-integration.php:381
 msgid "排查缓存"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:474
+#. translators: 1: cached file count, 2: formatted cache size
+#: includes/admin/class-suite-integration.php:387
+#: includes/admin/class-telemetry.php:139
+#, php-format
+msgid "本地缓存 %1$d 张（%2$s）"
+msgstr ""
+
+#: includes/admin/class-suite-integration.php:388
 msgid "源站直连模式"
 msgstr ""
 
 #. translators: 1: active avatar host, 2: cache status summary
-#: includes/admin/class-suite-integration.php:479
+#: includes/admin/class-suite-integration.php:391
 #, php-format
 msgid "当前源站 %1$s · %2$s"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:483
+#: includes/admin/class-suite-integration.php:392
 msgid "已接管"
 msgstr ""
 
-#: includes/admin/class-suite-integration.php:485
+#: includes/admin/class-suite-integration.php:394
 msgid "进入设置"
 msgstr ""
 
-#: includes/admin/views/delivery.php:52
-msgid "配置全网默认头像源、本地磁盘缓存与失效兜底策略。"
+#: includes/admin/class-telemetry.php:132
+msgid "头像替换未启用"
+msgstr ""
+
+#: includes/admin/class-telemetry.php:134
+msgid "本地缓存已关闭"
+msgstr ""
+
+#: includes/admin/class-telemetry.php:136
+msgid "本地缓存目录不可写（已回退直连）"
+msgstr ""
+
+#. translators: %s: fallback avatar label
+#: includes/admin/class-telemetry.php:143
+#, php-format
+msgid "兜底：%s"
+msgstr ""
+
+#: includes/admin/class-telemetry.php:144
+msgid "兜底已关闭"
+msgstr ""
+
+#: includes/admin/class-telemetry.php:249
+msgid "您没有足够权限修改此设置。"
+msgstr ""
+
+#: includes/admin/trait-suite-display.php:56
+#: includes/admin/trait-suite-display.php:182
+msgid "头像"
+msgstr ""
+
+#: includes/admin/trait-suite-display.php:57
+msgid "Cravatar 头像加速、本地磁盘缓存与失效兜底"
 msgstr ""
 
 #: includes/admin/views/delivery.php:55
-#: includes/admin/views/delivery.php:433
+msgid "配置全网默认头像源、本地磁盘缓存与失效兜底策略。"
+msgstr ""
+
+#: includes/admin/views/delivery.php:58
+#: includes/admin/views/delivery.php:480
 #: includes/admin/views/embeds.php:41
-#: includes/admin/views/embeds.php:345
+#: includes/admin/views/embeds.php:337
 msgid "保存设置"
 msgstr ""
 
-#. translators: %d: number of locked settings on this tab
-#: includes/admin/views/delivery.php:71
-#, php-format
-msgid "当前子站有 %d 项设置由多站点网络管理员统一锁定，已置为只读状态；其余未锁定项仍可独立调整。"
-msgstr ""
-
-#: includes/admin/views/delivery.php:88
+#: includes/admin/views/delivery.php:89
 msgid "头像源与解析"
 msgstr ""
 
-#: includes/admin/views/delivery.php:106
+#: includes/admin/views/delivery.php:107
 msgid "接管全站评论、个人资料、BuddyPress 与 Ultimate Member 的默认头像请求，统一升级为 SHA-256 邮箱摘要。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:133
-#: includes/admin/views/delivery.php:169
+#: includes/admin/views/delivery.php:136
+#: includes/admin/views/delivery.php:174
 msgid "Cravatar 官方线路"
 msgstr ""
 
-#: includes/admin/views/delivery.php:134
+#: includes/admin/views/delivery.php:137
 msgid "默认 cravatar.com 具备五级兜底保障与境内外智能调度；仅在机房网络需要固定出口区域时再手动指定区域节点。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:148
-#: includes/admin/views/overview.php:163
+#: includes/admin/views/delivery.php:153
+#: includes/admin/views/overview.php:167
 msgid "秒"
 msgstr ""
 
-#: includes/admin/views/delivery.php:155
+#: includes/admin/views/delivery.php:160
 msgid "源站超过该秒数仍未响应时终止等待并走本地兜底逻辑，有效范围 1 至 30 秒。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:167
+#: includes/admin/views/delivery.php:172
 msgid "域名分发方式"
 msgstr ""
 
-#: includes/admin/views/delivery.php:170
+#: includes/admin/views/delivery.php:175
 msgid "自定义反代域名"
 msgstr ""
 
-#: includes/admin/views/delivery.php:186
+#: includes/admin/views/delivery.php:192
 msgid "分发方式"
 msgstr ""
 
-#: includes/admin/views/delivery.php:187
+#: includes/admin/views/delivery.php:193
 msgid "绝大多数站点直接保持 Cravatar 官方线路即可；仅自有反代 CDN 用户需切换为自定义域名。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:196
+#: includes/admin/views/delivery.php:204
 msgid "填写纯 HTTPS 加速域名"
 msgstr ""
 
-#: includes/admin/views/delivery.php:204
+#: includes/admin/views/delivery.php:212
 msgid "仅填写支持 HTTPS 的纯公网域名，无需协议头、端口号或路径，系统自动拦截本机与内网地址。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:220
+#: includes/admin/views/delivery.php:230
 msgid "自定义加速域名（可选）"
 msgstr ""
 
 #. translators: %s: custom CDN hostname
-#: includes/admin/views/delivery.php:224
+#: includes/admin/views/delivery.php:234
 #, php-format
 msgid "当前使用 %s"
 msgstr ""
 
-#: includes/admin/views/delivery.php:227
+#: includes/admin/views/delivery.php:237
 msgid "使用自有反代域名分发头像时展开配置"
 msgstr ""
 
-#: includes/admin/views/delivery.php:229
+#: includes/admin/views/delivery.php:239
 msgid "已启用"
 msgstr ""
 
-#: includes/admin/views/delivery.php:229
+#: includes/admin/views/delivery.php:239
 msgid "默认关闭"
 msgstr ""
 
-#: includes/admin/views/delivery.php:254
+#: includes/admin/views/delivery.php:264
 msgid "开启后在访客提交评论或用户更新资料时自动拉取普通屏与高清屏双倍尺寸头像存入本地。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:271
-#: includes/admin/views/overview.php:301
+#: includes/admin/views/delivery.php:283
+#: includes/admin/views/overview.php:313
 msgid "天"
 msgstr ""
 
-#: includes/admin/views/delivery.php:278
+#: includes/admin/views/delivery.php:290
 msgid "超过该天数的本地缓存图片会由每日后台定时任务自动清理，有效范围 1 至 30 天（默认 7 天）。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:301
+#: includes/admin/views/delivery.php:315
 msgid "必须位于 wp-content 目录内部且不含外部符号链接；多站点环境会自动按站点编号建立独立子目录。"
 msgstr ""
 
 #. translators: 1: cached file count, 2: formatted size, 3: writable status
-#: includes/admin/views/delivery.php:314
+#: includes/admin/views/delivery.php:328
 #, php-format
 msgid "当前已缓存 %1$d 张（%2$s）· %3$s"
 msgstr ""
 
-#: includes/admin/views/delivery.php:328
+#: includes/admin/views/delivery.php:342
 msgid "检测目录"
 msgstr ""
 
-#: includes/admin/views/delivery.php:336
-#: includes/admin/views/overview.php:324
+#: includes/admin/views/delivery.php:350
+#: includes/admin/views/overview.php:336
 msgid "清空缓存"
 msgstr ""
 
-#: includes/admin/views/delivery.php:350
+#: includes/admin/views/delivery.php:364
 msgid "确定清空本地已缓存的全部头像图片吗？清空后新访客加载时将按需重新缓存。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:351
-#: includes/admin/views/network.php:255
-#: includes/admin/views/overview.php:340
+#: includes/admin/views/delivery.php:365
+#: includes/admin/views/network.php:248
+#: includes/admin/views/overview.php:352
 msgid "确认清空"
 msgstr ""
 
-#: includes/admin/views/delivery.php:362
+#: includes/admin/views/delivery.php:376
 msgid "失效兜底与图片属性"
 msgstr ""
 
-#: includes/admin/views/delivery.php:372
+#: includes/admin/views/delivery.php:386
 msgid "源站超时或图片加载异常时，浏览器自动切换为下方选定的本地内置头像，避免出现裂图。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:389
+#: includes/admin/views/delivery.php:404
 msgid "全部图片均内置于插件本地目录，无需发起任何外部网络请求即可瞬时兜底显示。"
 msgstr ""
 
-#: includes/admin/views/delivery.php:409
-#: includes/admin/views/overview.php:190
+#: includes/admin/views/delivery.php:424
+#: includes/admin/views/overview.php:194
 msgid "文派支持"
 msgstr ""
 
 #. translators: placeholder values formatted by sprintf.
-#: includes/admin/views/delivery.php:417
+#: includes/admin/views/delivery.php:432
 #, php-format
 msgid "使用 %s 自动替换为评论者昵称或用户显示名称，有助于无障碍阅读与图片语义识别。"
 msgstr ""
 
 #. translators: %s: rendered alt attribute value
-#: includes/admin/views/delivery.php:420
+#: includes/admin/views/delivery.php:435
 #, php-format
 msgid "当前输出示例：alt=\"%s\""
 msgstr ""
 
-#: includes/admin/views/delivery.php:432
+#: includes/admin/views/delivery.php:446
+msgid "生态协同"
+msgstr ""
+
+#: includes/admin/views/delivery.php:455
+msgid "启用文派叶子后统一接管全站头像源、同步健康诊断并继承全套白标配置。"
+msgstr ""
+
+#: includes/admin/views/delivery.php:456
+#: includes/admin/views/overview.php:125
+msgid "已联动"
+msgstr ""
+
+#: includes/admin/views/delivery.php:458
+#: includes/admin/views/overview.php:127
+msgid "管理文派叶子"
+msgstr ""
+
+#: includes/admin/views/delivery.php:468
+msgid "文派叶子协同接管与诊断同步"
+msgstr ""
+
+#: includes/admin/views/delivery.php:469
+msgid "仅用于与文派叶子协同服务状态、白标隐藏与避免重复头像钩子，独立头像加速与本地缓存始终免费可用。"
+msgstr ""
+
+#: includes/admin/views/delivery.php:479
 msgid "有未保存的头像源与缓存设置更改"
 msgstr ""
 
@@ -633,568 +676,555 @@ msgstr ""
 msgid "配置全网默认的单头像简码与社区头像墙参数。"
 msgstr ""
 
-#. translators: %d: number of locked embed settings
-#: includes/admin/views/embeds.php:57
-#, php-format
-msgid "当前子站有 %d 项组件默认参数由网络管理员统一锁定。"
-msgstr ""
-
-#: includes/admin/views/embeds.php:75
+#: includes/admin/views/embeds.php:66
 msgid "单头像与导航菜单"
 msgstr ""
 
-#: includes/admin/views/embeds.php:77
+#: includes/admin/views/embeds.php:68
 msgid "可在文章区块、侧边栏小工具或「外观 / 菜单」导航标签中直接调用用户头像与显示名称。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:91
+#: includes/admin/views/embeds.php:82
 msgid "有效范围 16 至 512 像素；调用 [wpavatar] 未单独指定尺寸时生效，同时作为评论与资料更新的缓存预热基准尺寸。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:99
+#: includes/admin/views/embeds.php:90
 msgid "方形"
 msgstr ""
 
-#: includes/admin/views/embeds.php:100
+#: includes/admin/views/embeds.php:91
 msgid "圆角"
 msgstr ""
 
-#: includes/admin/views/embeds.php:101
+#: includes/admin/views/embeds.php:92
 msgid "圆形"
 msgstr ""
 
-#: includes/admin/views/embeds.php:119
+#: includes/admin/views/embeds.php:111
 msgid "调用 [wpavatar] 未单独指定形状参数时默认采用的圆角裁切样式。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:135
+#: includes/admin/views/embeds.php:127
 msgid "写入头像图片的 HTML class 属性，多个类名以空格分隔，方便主题样式微调。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:145
+#: includes/admin/views/embeds.php:137
 msgid "实时简码预览"
 msgstr ""
 
-#: includes/admin/views/embeds.php:148
+#: includes/admin/views/embeds.php:140
 msgid "当前参数生成简码（支持额外传入 user_id、email 或 title 参数）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:152
+#: includes/admin/views/embeds.php:144
 msgid "复制简码"
 msgstr ""
 
-#: includes/admin/views/embeds.php:163
+#: includes/admin/views/embeds.php:155
 msgid "单头像简码与菜单标签参考"
 msgstr ""
 
-#: includes/admin/views/embeds.php:165
+#: includes/admin/views/embeds.php:157
 msgid "调用标记"
 msgstr ""
 
-#: includes/admin/views/embeds.php:166
+#: includes/admin/views/embeds.php:158
 msgid "适用位置与输出效果"
 msgstr ""
 
-#: includes/admin/views/embeds.php:167
-#: includes/admin/views/embeds.php:313
+#: includes/admin/views/embeds.php:159
+#: includes/admin/views/embeds.php:305
 msgid "操作"
 msgstr ""
 
-#: includes/admin/views/embeds.php:172
+#: includes/admin/views/embeds.php:164
 msgid "文章或区块内输出当前登录用户（或指定 user_id / email）头像"
 msgstr ""
 
-#: includes/admin/views/embeds.php:173
-#: includes/admin/views/embeds.php:178
-#: includes/admin/views/embeds.php:183
-#: includes/admin/views/embeds.php:188
-#: includes/admin/views/embeds.php:193
-#: includes/admin/views/embeds.php:319
-#: includes/admin/views/embeds.php:324
-#: includes/admin/views/embeds.php:329
-#: includes/admin/views/embeds.php:334
+#: includes/admin/views/embeds.php:165
+#: includes/admin/views/embeds.php:170
+#: includes/admin/views/embeds.php:175
+#: includes/admin/views/embeds.php:180
+#: includes/admin/views/embeds.php:185
+#: includes/admin/views/embeds.php:311
+#: includes/admin/views/embeds.php:316
+#: includes/admin/views/embeds.php:321
+#: includes/admin/views/embeds.php:326
 msgid "复制"
 msgstr ""
 
-#: includes/admin/views/embeds.php:177
+#: includes/admin/views/embeds.php:169
 msgid "输出用户显示名称，支持 before 与 after 前后缀欢迎语参数"
 msgstr ""
 
-#: includes/admin/views/embeds.php:182
+#: includes/admin/views/embeds.php:174
 msgid "在文章正文或作者信息栏输出当前文章作者头像（支持 size 参数）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:187
+#: includes/admin/views/embeds.php:179
 msgid "填入 WordPress 菜单项导航标签，前台自动替换为 32px 圆形头像"
 msgstr ""
 
-#: includes/admin/views/embeds.php:192
+#: includes/admin/views/embeds.php:184
 msgid "填入 WordPress 菜单项导航标签，前台自动替换为当前登录用户名"
 msgstr ""
 
-#: includes/admin/views/embeds.php:204
+#: includes/admin/views/embeds.php:196
 msgid "社区头像墙"
 msgstr ""
 
-#: includes/admin/views/embeds.php:206
+#: includes/admin/views/embeds.php:198
 msgid "适合放置于侧边栏、文章尾部或关于页面，所有列表简码均支持 number、size 与 show_names 参数。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:214
+#: includes/admin/views/embeds.php:206
 msgid "自动按评论者邮箱去重，展示最近通过审核的活跃评论者（1 至 50 人）。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:218
-#: includes/admin/views/embeds.php:236
+#: includes/admin/views/embeds.php:210
+#: includes/admin/views/embeds.php:228
 msgid "人"
 msgstr ""
 
-#: includes/admin/views/embeds.php:223
+#: includes/admin/views/embeds.php:215
 msgid "最近评论者重叠头像条中单枚圆形头像的像素尺寸（20 至 150 像素）。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:232
+#: includes/admin/views/embeds.php:224
 msgid "最新注册用户与随机活跃用户简码默认展示的成员人数（1 至 50 人）。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:241
+#: includes/admin/views/embeds.php:233
 msgid "注册成员列表里单枚圆形头像的像素尺寸（20 至 150 像素）。"
 msgstr ""
 
-#: includes/admin/views/embeds.php:270
+#: includes/admin/views/embeds.php:262
 msgid "林夏"
 msgstr ""
 
-#: includes/admin/views/embeds.php:271
+#: includes/admin/views/embeds.php:263
 msgid "周明"
 msgstr ""
 
-#: includes/admin/views/embeds.php:272
+#: includes/admin/views/embeds.php:264
 msgid "陈知"
 msgstr ""
 
-#: includes/admin/views/embeds.php:273
+#: includes/admin/views/embeds.php:265
 msgid "许安"
 msgstr ""
 
-#: includes/admin/views/embeds.php:274
+#: includes/admin/views/embeds.php:266
 msgid "唐宁"
 msgstr ""
 
-#: includes/admin/views/embeds.php:278
+#: includes/admin/views/embeds.php:270
 msgid "社区头像墙双形态预览"
 msgstr ""
 
-#: includes/admin/views/embeds.php:281
+#: includes/admin/views/embeds.php:273
 msgid "最近评论者（重叠圆形头像条）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:281
+#: includes/admin/views/embeds.php:273
 msgid "默认隐藏昵称"
 msgstr ""
 
-#: includes/admin/views/embeds.php:291
+#: includes/admin/views/embeds.php:283
 msgid "注册成员（圆形头像加昵称列）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:291
+#: includes/admin/views/embeds.php:283
 msgid "默认显示昵称"
 msgstr ""
 
-#: includes/admin/views/embeds.php:309
+#: includes/admin/views/embeds.php:301
 msgid "社区头像墙简码列表"
 msgstr ""
 
-#: includes/admin/views/embeds.php:311
+#: includes/admin/views/embeds.php:303
 msgid "简码示例"
 msgstr ""
 
-#: includes/admin/views/embeds.php:312
+#: includes/admin/views/embeds.php:304
 msgid "展示规则与可选参数"
 msgstr ""
 
-#: includes/admin/views/embeds.php:318
+#: includes/admin/views/embeds.php:310
 msgid "按评论邮箱去重展示活跃评论者并链接至对应评论（支持 number、size、show_names）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:323
+#: includes/admin/views/embeds.php:315
 msgid "按注册时间倒序展示新加入站点成员头像（默认 show_names=\"true\"）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:328
+#: includes/admin/views/embeds.php:320
 msgid "从近期注册成员池随机抽取活跃用户展示社区氛围（支持 show_names=\"false\"）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:333
+#: includes/admin/views/embeds.php:325
 msgid "在文章详情页或作者卡片中直接输出当前文章作者头像（支持 size 参数）"
 msgstr ""
 
-#: includes/admin/views/embeds.php:344
+#: includes/admin/views/embeds.php:336
 msgid "有未保存的组件默认参数更改"
 msgstr ""
 
-#: includes/admin/views/help.php:25
+#: includes/admin/views/help.php:26
 msgid "查阅线路配置、简码参数与主题兼容说明"
 msgstr ""
 
-#: includes/admin/views/help.php:34
+#: includes/admin/views/help.php:35
 msgid "初认头像官网"
 msgstr ""
 
-#: includes/admin/views/help.php:35
+#: includes/admin/views/help.php:36
 msgid "绑定邮箱并管理个人跨站通用头像资料"
 msgstr ""
 
-#: includes/admin/views/help.php:44
+#: includes/admin/views/help.php:45
 msgid "社区支持"
 msgstr ""
 
-#: includes/admin/views/help.php:45
+#: includes/admin/views/help.php:46
 msgid "在文派开源社区交流经验或提交问题反馈"
 msgstr ""
 
-#: includes/admin/views/help.php:53
+#: includes/admin/views/help.php:54
 msgid "已关闭（源站直连）"
 msgstr ""
 
 #. translators: 1: file count, 2: formatted size
-#: includes/admin/views/help.php:57
+#: includes/admin/views/help.php:58
 #, php-format
 msgid "已开启 · %1$d 张（%2$s）· 目录可读写"
 msgstr ""
 
-#: includes/admin/views/help.php:61
+#: includes/admin/views/help.php:62
 msgid "已开启 · 目录不可写（已回退直连）"
 msgstr ""
 
 #. translators: 1: fallback avatar label, 2: timeout seconds
-#: includes/admin/views/help.php:66
+#: includes/admin/views/help.php:67
 #, php-format
 msgid "已开启 · %1$s（%2$d 秒超时）"
 msgstr ""
 
-#: includes/admin/views/help.php:70
+#: includes/admin/views/help.php:71
 #: includes/admin/views/overview.php:35
-#: includes/admin/views/overview.php:132
-#: includes/admin/views/overview.php:271
+#: includes/admin/views/overview.php:136
+#: includes/admin/views/overview.php:277
 msgid "已关闭"
 msgstr ""
 
-#: includes/admin/views/help.php:92
+#: includes/admin/views/help.php:96
 msgid "头像源线路与哈希摘要"
 msgstr ""
 
-#: includes/admin/views/help.php:93
+#: includes/admin/views/help.php:97
 msgid "五级保障线路、协议兼容与生态协同"
 msgstr ""
 
-#: includes/admin/views/help.php:97
+#: includes/admin/views/help.php:101
 msgid "为何推荐保持默认 cravatar.com 主线路？"
 msgstr ""
 
-#: includes/admin/views/help.php:98
+#: includes/admin/views/help.php:102
 msgid "主线路已内置五级保障与境内外就近调度能力，单一域名即可兼顾各地访客加载速度；仅在机房网络需要固定出口区域时，再手动切换至大陆、香港或国际节点。"
 msgstr ""
 
-#: includes/admin/views/help.php:101
+#: includes/admin/views/help.php:105
 msgid "SHA-256 邮箱摘要是否兼容现有主题与社区插件？"
 msgstr ""
 
-#: includes/admin/views/help.php:102
+#: includes/admin/views/help.php:106
 msgid "完全兼容。服务端同时识别 64 位 SHA-256 与 32 位摘要，自动适配原生评论、BuddyPress 与 Ultimate Member。"
 msgstr ""
 
-#: includes/admin/views/help.php:105
+#: includes/admin/views/help.php:109
 msgid "同站启用文派叶子需要手动关闭吗？"
 msgstr ""
 
-#: includes/admin/views/help.php:106
+#: includes/admin/views/help.php:110
 msgid "无需手动关闭。文派头像启用后会自动接管文派叶子的基础头像加速能力，统一提供本地磁盘缓存、超时控制与内置兜底头像。"
 msgstr ""
 
-#: includes/admin/views/help.php:112
+#: includes/admin/views/help.php:116
 msgid "本地磁盘缓存与目录权限"
 msgstr ""
 
-#: includes/admin/views/help.php:113
+#: includes/admin/views/help.php:117
 msgid "预热时机、目录权限与定期清理"
 msgstr ""
 
-#: includes/admin/views/help.php:116
+#: includes/admin/views/help.php:120
 msgid "提示本地缓存目录不可写时应如何排查？"
 msgstr ""
 
-#: includes/admin/views/help.php:117
+#: includes/admin/views/help.php:121
 msgid "请确认 wp-content/uploads/cravatar 目录对站点运行进程开放读写权限，并确保自定义路径位于 wp-content 目录内部且未指向外部软链接。在修复前，插件会自动回退至源站直连以保证前台显示正常。"
 msgstr ""
 
-#: includes/admin/views/help.php:120
+#: includes/admin/views/help.php:124
 msgid "本地缓存文件是否会长期堆积占用磁盘？"
 msgstr ""
 
-#: includes/admin/views/help.php:121
+#: includes/admin/views/help.php:125
 msgid "不会。后台每日定时任务会自动清理超出更新周期的旧头像文件，您也可以随时在概览或设置页手动清空缓存。"
 msgstr ""
 
-#: includes/admin/views/help.php:127
+#: includes/admin/views/help.php:131
 msgid "多站点锁定与导航菜单头像"
 msgstr ""
 
-#: includes/admin/views/help.php:128
+#: includes/admin/views/help.php:132
 msgid "网络级权限粒度以及菜单标签调用方式"
 msgstr ""
 
-#: includes/admin/views/help.php:131
+#: includes/admin/views/help.php:135
 msgid "多站点下「仅锁头像源」与「强制统一全部配置」有何不同？"
 msgstr ""
 
-#: includes/admin/views/help.php:132
+#: includes/admin/views/help.php:136
 msgid "仅锁头像源时，子站管理员仍可独立调整缓存周期、内置兜底图与简码尺寸；开启强制统一后，子站后台将隐藏设置入口并完全跟随网络配置。"
 msgstr ""
 
-#: includes/admin/views/help.php:135
+#: includes/admin/views/help.php:139
 msgid "如何在站点顶部导航栏展示当前登录用户头像？"
 msgstr ""
 
-#: includes/admin/views/help.php:136
+#: includes/admin/views/help.php:140
 msgid "在「外观 / 菜单」导航标签填入 {wpavatar} 或 {wpavatar_username}，前台自动替换为 32px 圆形头像与用户名。"
 msgstr ""
 
-#: includes/admin/views/help.php:142
+#: includes/admin/views/help.php:146
 msgid "环境与运行摘要"
 msgstr ""
 
-#: includes/admin/views/help.php:143
+#: includes/admin/views/help.php:147
 msgid "单装时可在此复制脱敏配置摘要；同站启用文派叶子时自动由文派叶子帮助页统一汇总"
 msgstr ""
 
-#: includes/admin/views/help.php:148
+#: includes/admin/views/help.php:152
 msgid "插件版本"
 msgstr ""
 
-#: includes/admin/views/help.php:152
-#: includes/admin/views/overview.php:155
+#: includes/admin/views/help.php:156
+#: includes/admin/views/overview.php:159
 msgid "当前头像源"
 msgstr ""
 
-#: includes/admin/views/help.php:164
-#: includes/admin/views/overview.php:166
+#: includes/admin/views/help.php:168
+#: includes/admin/views/overview.php:170
 msgid "失效兜底"
 msgstr ""
 
-#: includes/admin/views/help.php:168
+#: includes/admin/views/help.php:172
 msgid "运行环境"
 msgstr ""
 
-#: includes/admin/views/help.php:180
+#: includes/admin/views/help.php:184
 msgid "生态协同插件"
 msgstr ""
 
-#: includes/admin/views/help.php:187
+#: includes/admin/views/help.php:191
 msgid "自动接管基础头像加速并汇总诊断"
 msgstr ""
 
-#: includes/admin/views/network.php:38
+#: includes/admin/views/network.php:36
 msgid "统一治理多站点头像策略、权限锁定与全网子站本地缓存。"
 msgstr ""
 
-#: includes/admin/views/network.php:41
-#: includes/admin/views/network.php:165
+#: includes/admin/views/network.php:39
+#: includes/admin/views/network.php:151
 msgid "保存网络设置"
 msgstr ""
 
-#: includes/admin/views/network.php:60
+#: includes/admin/views/network.php:62
 msgid "多站点策略与权限锁定"
 msgstr ""
 
-#: includes/admin/views/network.php:69
+#: includes/admin/views/network.php:71
 msgid "全网接管与目录隔离"
 msgstr ""
 
-#: includes/admin/views/network.php:70
+#: includes/admin/views/network.php:72
 msgid "开启后为所有子站提供网络级默认配置，并在新建子站时自动创建按站点编号隔离的独立缓存子目录。"
 msgstr ""
 
-#: includes/admin/views/network.php:85
+#: includes/admin/views/network.php:87
 msgid "强制统一全部配置"
 msgstr ""
 
-#: includes/admin/views/network.php:86
+#: includes/admin/views/network.php:88
 msgid "开启后隐藏各子站后台的文派头像设置菜单，全部配置项统一跟随网络默认值。"
 msgstr ""
 
-#: includes/admin/views/network.php:100
+#: includes/admin/views/network.php:113
 msgid "筛选配置项名称或分组"
 msgstr ""
 
-#: includes/admin/views/network.php:100
-msgid "筛选锁定配置项"
-msgstr ""
-
-#: includes/admin/views/network.php:105
+#: includes/admin/views/network.php:118
 msgid "仅锁头像源"
 msgstr ""
 
-#: includes/admin/views/network.php:114
-msgid "全选"
-msgstr ""
-
-#: includes/admin/views/network.php:123
-msgid "清空"
-msgstr ""
-
-#: includes/admin/views/network.php:148
+#: includes/admin/views/network.php:134
 msgid "锁定配置项"
 msgstr ""
 
-#: includes/admin/views/network.php:149
+#: includes/admin/views/network.php:135
 msgid "按项控制在子站后台显示为只读锁定的参数，未勾选项允许子站管理员各自调整。"
 msgstr ""
 
-#: includes/admin/views/network.php:150
+#: includes/admin/views/network.php:136
 msgid "勾选的项目由网络后台统一锁定；清空不选时各子站可独立修改全部配置项。"
 msgstr ""
 
-#: includes/admin/views/network.php:164
+#: includes/admin/views/network.php:150
 msgid "有未保存的多站点网络策略更改"
 msgstr ""
 
-#: includes/admin/views/network.php:174
+#: includes/admin/views/network.php:161
 msgid "全网站点缓存"
 msgstr ""
 
-#: includes/admin/views/network.php:176
+#: includes/admin/views/network.php:163
 msgid "每个子站各自使用 site-{站点编号} 独立缓存目录，可在此统一巡检读写状态或批量回收空间。"
 msgstr ""
 
 #. translators: %d: cached file count
-#: includes/admin/views/network.php:192
+#: includes/admin/views/network.php:179
 #, php-format
 msgid "%d 张"
 msgstr ""
 
-#: includes/admin/views/network.php:202
+#: includes/admin/views/network.php:189
 msgid "多站点本地缓存目录列表"
 msgstr ""
 
-#: includes/admin/views/network.php:204
+#: includes/admin/views/network.php:191
 msgid "子站名称"
 msgstr ""
 
-#: includes/admin/views/network.php:205
+#: includes/admin/views/network.php:192
 msgid "缓存子目录"
 msgstr ""
 
-#: includes/admin/views/network.php:206
-#: includes/core/trait-cache-stats.php:213
+#: includes/admin/views/network.php:193
+#: includes/core/trait-cache-stats.php:219
 msgid "文件数"
 msgstr ""
 
-#: includes/admin/views/network.php:207
-#: includes/admin/views/overview.php:292
+#: includes/admin/views/network.php:194
+#: includes/admin/views/overview.php:304
 msgid "占用空间"
 msgstr ""
 
-#: includes/admin/views/network.php:208
-#: includes/admin/views/overview.php:270
+#: includes/admin/views/network.php:195
+#: includes/admin/views/overview.php:275
+#: includes/admin/views/overview.php:283
 msgid "目录状态"
 msgstr ""
 
-#: includes/admin/views/network.php:214
-msgid "暂无已生成的子站缓存目录，访客访问子站头像后会自动按站点编号建立。"
+#: includes/admin/views/network.php:204
+msgid "暂无子站缓存目录"
+msgstr ""
+
+#: includes/admin/views/network.php:205
+msgid "访客访问子站头像后会自动按站点编号建立独立缓存目录。"
 msgstr ""
 
 #. translators: 1: site count, 2: total file count, 3: total formatted size
-#: includes/admin/views/network.php:220
+#: includes/admin/views/network.php:213
 #, php-format
 msgid "共 %1$d 个子站目录 · 合计 %2$d 张（%3$s）"
 msgstr ""
 
-#: includes/admin/views/network.php:232
+#: includes/admin/views/network.php:225
 msgid "核验全部目录"
 msgstr ""
 
-#: includes/admin/views/network.php:240
+#: includes/admin/views/network.php:233
 msgid "清空全网缓存"
 msgstr ""
 
-#: includes/admin/views/network.php:254
+#: includes/admin/views/network.php:247
 msgid "确定清空全部子站的本地头像缓存吗？各子站将在下次访客访问时自动重新拉取。"
 msgstr ""
 
 #. translators: placeholder values formatted by sprintf.
 #. translators: %d is a site ID.
-#: includes/admin/views/network.php:275
-#: includes/core/trait-cache-stats.php:127
+#: includes/admin/views/network.php:268
+#: includes/core/trait-cache-stats.php:131
 #, php-format
 msgid "站点 #%d"
 msgstr ""
 
-#: includes/admin/views/network.php:279
+#: includes/admin/views/network.php:272
 msgid "主站点 (#1)"
 msgstr ""
 
-#: includes/admin/views/network.php:286
+#: includes/admin/views/network.php:279
 msgid "来源子站"
 msgstr ""
 
-#: includes/admin/views/network.php:292
+#: includes/admin/views/network.php:285
 msgid "仅更新网络默认配置模板，不会覆盖其他子站现有独立配置"
 msgstr ""
 
-#: includes/admin/views/network.php:295
+#: includes/admin/views/network.php:288
 msgid "导入为网络默认"
 msgstr ""
 
-#: includes/admin/views/network.php:309
+#: includes/admin/views/network.php:302
 msgid "确定从所选子站导入配置并覆盖当前网络默认模板吗？"
 msgstr ""
 
-#: includes/admin/views/network.php:310
+#: includes/admin/views/network.php:303
 msgid "确认导入"
 msgstr ""
 
-#: includes/admin/views/network.php:324
+#: includes/admin/views/network.php:317
 msgid "我已知晓该操作会将当前网络默认配置覆盖写入全部子站，且无法自动撤销。"
 msgstr ""
 
-#: includes/admin/views/network.php:333
+#: includes/admin/views/network.php:326
 msgid "同步覆盖全部子站"
 msgstr ""
 
-#: includes/admin/views/network.php:349
+#: includes/admin/views/network.php:342
 msgid "请再次确认：立即将当前网络默认配置覆盖下发至全网所有子站？"
 msgstr ""
 
-#: includes/admin/views/network.php:350
+#: includes/admin/views/network.php:343
 msgid "确认同步覆盖"
 msgstr ""
 
-#: includes/admin/views/network.php:360
+#: includes/admin/views/network.php:353
 msgid "站点迁移与同步"
 msgstr ""
 
-#: includes/admin/views/network.php:362
+#: includes/admin/views/network.php:355
 msgid "用于建站初期从样板子站提取配置，或一次性将网络默认参数同步下发至存量子站。"
 msgstr ""
 
-#: includes/admin/views/network.php:370
+#: includes/admin/views/network.php:363
 msgid "从现有子站导入配置"
 msgstr ""
 
-#: includes/admin/views/network.php:371
+#: includes/admin/views/network.php:364
 msgid "提取为网络默认模板"
 msgstr ""
 
-#: includes/admin/views/network.php:376
+#: includes/admin/views/network.php:369
 msgid "将网络默认配置下发至全部子站"
 msgstr ""
 
-#: includes/admin/views/network.php:377
+#: includes/admin/views/network.php:370
 msgid "覆盖全网存量子站"
 msgstr ""
 
-#: includes/admin/views/network.php:379
+#: includes/admin/views/network.php:372
 msgid "谨慎操作"
 msgstr ""
 
@@ -1231,161 +1261,157 @@ msgid "修改设置"
 msgstr ""
 
 #. translators: %s: relative cache directory path
-#: includes/admin/views/overview.php:94
+#: includes/admin/views/overview.php:104
 #, php-format
 msgid "本地缓存目录 %s 当前不可写，已自动回退至源站直连加载，前台访客头像显示不受影响。"
 msgstr ""
 
-#: includes/admin/views/overview.php:109
+#: includes/admin/views/overview.php:120
 msgid "已接管文派叶子基础头像加速"
 msgstr ""
 
-#: includes/admin/views/overview.php:110
-msgid "同站启用文派叶子时，由文派头像统一负责头像源路由、本地磁盘缓存与超时兜底，无需两边重复设置。"
+#: includes/admin/views/overview.php:121
+msgid "套件头像源协同接管与全站统一诊断"
 msgstr ""
 
-#: includes/admin/views/overview.php:112
-msgid "协同生效"
+#: includes/admin/views/overview.php:123
+msgid "同站启用文派叶子时，由文派头像统一负责头像源路由、本地磁盘缓存与超时兜底，并将健康状态同步至叶子服务面板。"
 msgstr ""
 
-#: includes/admin/views/overview.php:117
-msgid "查看文派叶子"
+#: includes/admin/views/overview.php:124
+msgid "启用文派叶子后统一接管全站 Cravatar 路由、消除重复钩子冲突，并将头像健康汇总至全站诊断与白标体系。"
 msgstr ""
 
-#: includes/admin/views/overview.php:138
+#: includes/admin/views/overview.php:142
 msgid "已回退直连"
 msgstr ""
 
-#: includes/admin/views/overview.php:145
-#: includes/admin/views/overview.php:285
+#: includes/admin/views/overview.php:149
+#: includes/admin/views/overview.php:297
 msgid "张"
 msgstr ""
 
-#: includes/admin/views/overview.php:161
+#: includes/admin/views/overview.php:165
 msgid "回源限时"
 msgstr ""
 
-#: includes/admin/views/overview.php:179
+#: includes/admin/views/overview.php:183
 msgid "头像解析校验台"
 msgstr ""
 
-#: includes/admin/views/overview.php:182
+#: includes/admin/views/overview.php:186
 msgid "输入任意邮箱即可实时预览 SHA-256 摘要解析结果、4 种前台裁切形态以及超时后的本地兜底表现。"
 msgstr ""
 
-#: includes/admin/views/overview.php:195
+#: includes/admin/views/overview.php:199
 msgid "输入邮箱核验头像解析"
 msgstr ""
 
-#: includes/admin/views/overview.php:195
+#: includes/admin/views/overview.php:199
 msgid "测试邮箱地址"
 msgstr ""
 
-#: includes/admin/views/overview.php:198
+#: includes/admin/views/overview.php:202
 msgid "换个示例"
 msgstr ""
 
-#: includes/admin/views/overview.php:218
+#: includes/admin/views/overview.php:222
 msgid "复制地址"
 msgstr ""
 
-#: includes/admin/views/overview.php:227
+#: includes/admin/views/overview.php:231
 msgid "方形 96px"
 msgstr ""
 
-#: includes/admin/views/overview.php:228
+#: includes/admin/views/overview.php:232
 msgid "圆角 96px"
 msgstr ""
 
-#: includes/admin/views/overview.php:229
+#: includes/admin/views/overview.php:233
 msgid "圆形 96px"
 msgstr ""
 
-#: includes/admin/views/overview.php:230
+#: includes/admin/views/overview.php:234
 msgid "菜单 32px"
 msgstr ""
 
-#: includes/admin/views/overview.php:232
+#: includes/admin/views/overview.php:236
 msgid "四种前台裁切形态预览"
 msgstr ""
 
-#: includes/admin/views/overview.php:242
+#: includes/admin/views/overview.php:246
 msgid "本地缓存已关闭 · 源站直连解析（SHA-256）"
 msgstr ""
 
-#: includes/admin/views/overview.php:244
+#: includes/admin/views/overview.php:248
 msgid "缓存目录不可写 · 已自动回退源站直连（SHA-256）"
 msgstr ""
 
-#: includes/admin/views/overview.php:246
+#: includes/admin/views/overview.php:250
 msgid "源站直连解析 · 首次访问后自动写入本地缓存"
 msgstr ""
 
-#: includes/admin/views/overview.php:248
+#: includes/admin/views/overview.php:252
 msgid "优先读取本地磁盘缓存 · SHA-256 摘要"
 msgstr ""
 
-#: includes/admin/views/overview.php:252
+#: includes/admin/views/overview.php:256
 msgid "解析地址"
 msgstr ""
 
-#: includes/admin/views/overview.php:253
+#: includes/admin/views/overview.php:257
 msgid "加载策略"
 msgstr ""
 
-#: includes/admin/views/overview.php:254
+#: includes/admin/views/overview.php:258
 msgid "替代文本"
 msgstr ""
 
-#: includes/admin/views/overview.php:265
+#: includes/admin/views/overview.php:269
 msgid "访客发表评论或用户更新资料时自动预热普通屏与高清屏双倍尺寸图片，降低前台重复回源延迟。"
 msgstr ""
 
-#: includes/admin/views/overview.php:274
-msgid "当前采用源站直连"
-msgstr ""
-
-#: includes/admin/views/overview.php:276
+#: includes/admin/views/overview.php:287
 msgid "按站点编号独立目录"
 msgstr ""
 
-#: includes/admin/views/overview.php:276
+#: includes/admin/views/overview.php:287
 msgid "单站点独立目录"
 msgstr ""
 
-#: includes/admin/views/overview.php:277
+#: includes/admin/views/overview.php:288
 msgid "请检查目录读写权限"
 msgstr ""
 
-#: includes/admin/views/overview.php:283
+#: includes/admin/views/overview.php:295
 msgid "缓存文件"
 msgstr ""
 
-#: includes/admin/views/overview.php:287
+#: includes/admin/views/overview.php:299
 msgid "已回退源站直连"
 msgstr ""
 
-#: includes/admin/views/overview.php:288
+#: includes/admin/views/overview.php:300
 msgid "含高清屏双倍尺寸"
 msgstr ""
 
-#: includes/admin/views/overview.php:288
+#: includes/admin/views/overview.php:300
 msgid "首次互动自动预热"
 msgstr ""
 
-#: includes/admin/views/overview.php:299
+#: includes/admin/views/overview.php:311
 msgid "更新周期"
 msgstr ""
 
-#: includes/admin/views/overview.php:302
+#: includes/admin/views/overview.php:314
 msgid "到期后台自动清理"
 msgstr ""
 
-#: includes/admin/views/overview.php:316
+#: includes/admin/views/overview.php:328
 msgid "刷新统计"
 msgstr ""
 
-#: includes/admin/views/overview.php:339
+#: includes/admin/views/overview.php:351
 msgid "确定清空本地已缓存的全部头像图片吗？清空后访客下次访问时会自动重新拉取。"
 msgstr ""
 
@@ -1433,96 +1459,118 @@ msgstr ""
 msgid "User avatar"
 msgstr ""
 
-#: includes/core/trait-cache-stats.php:152
+#: includes/core/trait-cache-stats.php:156
 msgid "旧版缓存文件（非站点特定）"
 msgstr ""
 
 #. translators: %s is the cache directory path.
-#: includes/core/trait-cache-stats.php:182
+#: includes/core/trait-cache-stats.php:188
 #, php-format
 msgid "缓存目录: %s"
 msgstr ""
 
 #. translators: %s is yes or no.
-#: includes/core/trait-cache-stats.php:183
-#: includes/core/trait-cache-stats.php:201
+#: includes/core/trait-cache-stats.php:189
+#: includes/core/trait-cache-stats.php:207
 #, php-format
 msgid "目录存在: %s"
 msgstr ""
 
 #. translators: %s is yes or no.
-#: includes/core/trait-cache-stats.php:183
-#: includes/core/trait-cache-stats.php:184
-#: includes/core/trait-cache-stats.php:201
-#: includes/core/trait-cache-stats.php:202
+#: includes/core/trait-cache-stats.php:189
+#: includes/core/trait-cache-stats.php:190
+#: includes/core/trait-cache-stats.php:207
+#: includes/core/trait-cache-stats.php:208
 msgid "是"
 msgstr ""
 
 #. translators: %s is yes or no.
-#: includes/core/trait-cache-stats.php:183
-#: includes/core/trait-cache-stats.php:184
-#: includes/core/trait-cache-stats.php:201
-#: includes/core/trait-cache-stats.php:202
+#: includes/core/trait-cache-stats.php:189
+#: includes/core/trait-cache-stats.php:190
+#: includes/core/trait-cache-stats.php:207
+#: includes/core/trait-cache-stats.php:208
 msgid "否"
 msgstr ""
 
 #. translators: %s is yes or no.
-#: includes/core/trait-cache-stats.php:184
-#: includes/core/trait-cache-stats.php:202
+#: includes/core/trait-cache-stats.php:190
+#: includes/core/trait-cache-stats.php:208
 #, php-format
 msgid "目录可写: %s"
 msgstr ""
 
 #. translators: %d is the cached file count.
-#: includes/core/trait-cache-stats.php:185
+#: includes/core/trait-cache-stats.php:191
 #, php-format
 msgid "缓存文件数: %d"
 msgstr ""
 
 #. translators: %s is the formatted cache size.
-#: includes/core/trait-cache-stats.php:186
+#: includes/core/trait-cache-stats.php:192
 #, php-format
 msgid "缓存总大小: %s"
 msgstr ""
 
-#: includes/core/trait-cache-stats.php:199
+#: includes/core/trait-cache-stats.php:205
 msgid "全局缓存统计"
 msgstr ""
 
 #. translators: %s is the network cache directory path.
-#: includes/core/trait-cache-stats.php:200
+#: includes/core/trait-cache-stats.php:206
 #, php-format
 msgid "缓存根目录: %s"
 msgstr ""
 
 #. translators: %d is the site cache directory count.
-#: includes/core/trait-cache-stats.php:203
+#: includes/core/trait-cache-stats.php:209
 #, php-format
 msgid "站点缓存目录数: %d"
 msgstr ""
 
 #. translators: %d is the total cached file count.
-#: includes/core/trait-cache-stats.php:204
+#: includes/core/trait-cache-stats.php:210
 #, php-format
 msgid "总缓存文件数: %d"
 msgstr ""
 
 #. translators: %s is the formatted total cache size.
-#: includes/core/trait-cache-stats.php:205
+#: includes/core/trait-cache-stats.php:211
 #, php-format
 msgid "总缓存大小: %s"
 msgstr ""
 
-#: includes/core/trait-cache-stats.php:208
+#: includes/core/trait-cache-stats.php:214
 msgid "站点缓存详情"
 msgstr ""
 
-#: includes/core/trait-cache-stats.php:212
+#: includes/core/trait-cache-stats.php:218
 msgid "站点"
 msgstr ""
 
-#: includes/core/trait-cache-stats.php:214
+#: includes/core/trait-cache-stats.php:220
 msgid "大小"
+msgstr ""
+
+#: includes/Demo/DemoCatalog.php:102
+msgid "演示故障态：镜像节点回源降级且缓存目录不可写，已切换内置本地兜底头像（无外部请求模拟）。"
+msgstr ""
+
+#: includes/Demo/DemoCatalog.php:142
+msgid "示例主站"
+msgstr ""
+
+#: includes/Demo/DemoCatalog.php:151
+msgid "示例分站"
+msgstr ""
+
+#: includes/Demo/DemoFixtures.php:42
+msgid "当前站点环境为 production，禁止直接写入演示数据；如确需执行，请显式传入 --allow-prod。"
+msgstr ""
+
+#. translators: %s: comma-separated allowed demo states
+#: includes/Demo/DemoFixtures.php:66
+#, php-format
+msgid "无效的演示状态，支持：%s"
 msgstr ""
 
 #: includes/functions.php:116
@@ -1562,70 +1610,70 @@ msgstr ""
 msgid "最新用户预览"
 msgstr ""
 
-#: includes/multisite.php:171
+#: includes/multisite.php:174
 msgid "网络设置"
 msgstr ""
 
-#: includes/multisite.php:194
+#: includes/multisite.php:200
 msgid "您没有足够权限访问此页面。"
 msgstr ""
 
-#: includes/multisite.php:211
+#: includes/multisite.php:217
 msgid "您没有足够权限修改这些设置。"
 msgstr ""
 
-#: includes/multisite.php:318
+#: includes/multisite.php:353
 msgid "无效的请求或权限不足。"
 msgstr ""
 
-#: includes/multisite.php:326
+#: includes/multisite.php:361
 msgid "无效的站点编号。"
 msgstr ""
 
-#: includes/multisite.php:360
+#: includes/multisite.php:406
 msgid "权限不足。"
 msgstr ""
 
-#: wpavatar.php:50
-#: wpavatar.php:104
-#: wpavatar.php:170
-#: wpavatar.php:203
+#: wpavatar.php:56
+#: wpavatar.php:110
+#: wpavatar.php:176
+#: wpavatar.php:209
 msgid "权限不足"
 msgstr ""
 
-#: wpavatar.php:62
-#: wpavatar.php:112
+#: wpavatar.php:68
+#: wpavatar.php:118
 msgid "缓存目录不存在"
 msgstr ""
 
 #. translators: %d: Number of cache files deleted.
-#: wpavatar.php:84
+#: wpavatar.php:90
 #, php-format
 msgid "已清空 %d 个缓存文件"
 msgstr ""
 
 #. translators: %d: Number of cache files deleted across all sites.
-#: wpavatar.php:151
+#: wpavatar.php:157
 #, php-format
 msgid "已清空所有站点的 %d 个缓存文件"
 msgstr ""
 
 #. translators: 1: writable status, 2: cached file count, 3: formatted size
-#: wpavatar.php:179
+#: wpavatar.php:185
 #, php-format
 msgid "%1$s，当前共 %2$d 张（%3$s）"
 msgstr ""
 
-#: wpavatar.php:180
+#: wpavatar.php:186
 msgid "缓存目录可读写"
 msgstr ""
 
-#: wpavatar.php:180
+#: wpavatar.php:186
 msgid "缓存目录不可写"
 msgstr ""
 
 #. translators: 1: site count, 2: total file count, 3: formatted total size
-#: wpavatar.php:212
+#: wpavatar.php:218
 #, php-format
 msgid "已核验 %1$d 个子站缓存目录，合计 %2$d 张（%3$s）"
 msgstr ""

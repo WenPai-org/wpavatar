@@ -4,7 +4,7 @@
 
 ### 新增与更新
 - 恢复文派更新通道声明 `Update URI: https://updates.wenpai.net`，补齐 `wenpai-plugin.json`、`AGENTS.md`、`scripts/gate.sh`、`README.md` 与 `SECURITY.md`。
-- 升级内嵌双核依赖至 `wenpai-admin-ui 0.18.6` 与 `wenpai-plugin-core 0.4.4`，完成新后台界面、多站点 M1 锁项配置、演示数据与原生 S2 解锁门控接入。
+- 升级内嵌双核依赖至 `wenpai-admin-ui v0.18.7` 与 `wenpai-plugin-core v0.4.5`，完成新后台界面、多站点 M1 锁项配置、演示数据与原生 S2 解锁门控接入。
 - 新增 `wpavatar/status`（WordPress 6.9+ Abilities）与生态服务护栏，拆分核心运行类并将项目主页统一为 `https://wpcy.com/avatar`。
 - 生成完整 `languages/wpavatar.pot` 翻译模板（覆盖 350+ 条可翻译字符串），更新 `zh_CN` / `zh_TW` 译文中的 `Cravatar.com` 域名。
 

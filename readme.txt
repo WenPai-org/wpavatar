@@ -13,9 +13,9 @@ Use WPAvatar to speed up your website, switch gravatar to Chinese source, and su
 == Description ==
 ### Replace Gravatar with Cravatar, a perfect replacement of Gravatar in China. ###
 
-More information at [https://wpavatar.com](https://wpavatar.com)
+More information at [https://wpcy.com/avatar](https://wpcy.com/avatar)
 
-Privacy Terms [https://wpavatar.com/privacy](https://wpavatar.com/privacy)
+Privacy Terms [https://wpcy.com/agreement](https://wpcy.com/agreement)
 
 How to use the WP Avatar:
 
@@ -67,16 +67,16 @@ Starting with WPAvatar consists of just two steps: installing and setting up the
 
 == Changelog ==
 
-### 1.9.7 ###
+= 1.9.7 =
 
 * Restored `Update URI: https://updates.wenpai.net` for the WenPai update channel
-* Upgraded vendored `wenpai-admin-ui` to `0.18.6` and `wenpai-plugin-core` to `0.4.4`, adding multisite M1 lock picker, demo fixtures, native S2 unlock gates, and the `wpavatar/status` Ability
+* Upgraded vendored `wenpai-admin-ui` to `v0.18.7` and `wenpai-plugin-core` to `v0.4.5`, adding multisite M1 lock picker, demo fixtures, native S2 unlock gates, and the `wpavatar/status` Ability
 * Generated complete gettext translation template `languages/wpavatar.pot` and updated `Cravatar.com` translation catalogs
 * Moved `load_plugin_textdomain` to `init@1` and fixed duplicate fallback admin menu registration when `Wenpai_Admin_Menu` is active
 * Extended `uninstall.php` to clean `wpavatar_*` transients and cron events across single-site and multisite installations
 * Updated release packaging to include `lib/wenpai-admin-ui` and `uninstall.php` while excluding dev scripts
 
-### 1.9.6 ###
+= 1.9.6 =
 
 * Fixed syntax errors that could prevent activation on single-site and multisite installations
 * Hardened avatar cache path validation, remote fetching, and cache cleanup
@@ -85,16 +85,16 @@ Starting with WPAvatar consists of just two steps: installing and setting up the
 * Kept all marketing and community-list shortcodes in core for 1.9.6; add-on separation is deferred to the next major version
 * Kept WordPress.org as the only automatic update channel; FeiCode stores reviewed source and release assets
 
-### 1.9.4 ###
+= 1.9.4 =
 
 * Security Update: Fixed an XSS vulnerability in the admin interface
 * Improvement: Added proper escaping to all URL output
 * Optimization: Improved overall plugin security
 
-### 1.9.3 ###
+= 1.9.3 =
 
-* See  https://wpavatar.com/changelog
+* See https://wpcy.com/changelog
 
-### 1.0.0 ###
+= 1.0.0 =
 
 * Released first edition

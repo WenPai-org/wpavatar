@@ -28,7 +28,7 @@ if grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plug
   echo "Custom plugin updater hook found: WordPress.org must remain the only automatic update channel" >&2
   exit 1
 fi
-if ! grep -Fq "### $version ###" readme.txt; then
+if ! grep -Fq "= $version =" readme.txt; then
   echo "Missing changelog entry for $version" >&2
   exit 1
 fi
@@ -92,7 +92,7 @@ for req in wpavatar/wpavatar.php wpavatar/readme.txt wpavatar/uninstall.php wpav
     exit 1
   fi
 done
-if grep -Eq '(^|/)(\.git|\.forgejo|\.tushuo|\.phpunit\.result\.cache|tests|docs|scripts|prototypes|dist|vendor|node_modules)(/|$)' <<< "$zip_entries"; then
+if grep -Eq '(^|/)(\.git|\.forgejo|\.tushuo|\.wordpress-org|\.phpunit\.result\.cache|tests|docs|scripts|prototypes|dist|vendor|node_modules)(/|$)' <<< "$zip_entries"; then
   echo "Development files leaked into release package" >&2
   exit 1
 fi
