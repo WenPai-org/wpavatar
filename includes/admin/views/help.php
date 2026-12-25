@@ -71,7 +71,7 @@ $fallback_diag_text = $snap['fallback_enabled']
 	: __( '已关闭', 'wpavatar' );
 
 $copy_lines = array(
-	'Plugin: ' . $display['plugin_name'] . ' ' . WPAVATAR_VERSION,
+	'Plugin: ' . \WPAvatar\SuiteIntegration::footer_plugin_name( $display ) . ' ' . WPAVATAR_VERSION,
 	'Source: ' . ( $snap['cravatar_enabled'] ? $snap['active_host'] . ' (HTTPS / SHA-256)' : 'disabled' ),
 	'Cache: ' . ( $snap['cache_enabled']
 		? sprintf( 'enabled (%d files, %s, %s)', $snap['cache_files'], $snap['cache_size'], $snap['cache_writable'] ? 'writable' : 'not-writable' )
@@ -145,12 +145,12 @@ $copy_lines = array(
 		'diagnostics' => array(
 			'title'     => __( '环境与运行摘要', 'wpavatar' ),
 			'desc'      => __( '单装时可在此复制脱敏配置摘要；同站启用文派叶子时自动由文派叶子帮助页统一汇总', 'wpavatar' ),
-			'meta'      => $display['plugin_name'] . ' ' . WPAVATAR_VERSION . ' · ' . $snap['active_host'],
+			'meta'      => \WPAvatar\SuiteIntegration::footer_plugin_name( $display ) . ' ' . WPAVATAR_VERSION . ' · ' . $snap['active_host'],
 			'icon'      => 'info',
 			'items'     => array(
 				array(
 					'label' => __( '插件版本', 'wpavatar' ),
-					'value' => $display['plugin_name'] . ' ' . WPAVATAR_VERSION,
+					'value' => \WPAvatar\SuiteIntegration::footer_plugin_name( $display ) . ' ' . WPAVATAR_VERSION,
 				),
 				array(
 					'label' => __( '当前头像源', 'wpavatar' ),

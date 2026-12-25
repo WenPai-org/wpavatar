@@ -190,19 +190,23 @@ final class AdminViews {
 			'icon_html' => $ico( 'layout' ),
 		);
 
+		$help_url = ! empty( $display['help_url'] ) && is_string( $display['help_url'] )
+			? $display['help_url']
+			: $tab_url( 'help' );
+
 		$shell = array(
 			'slug'               => 'wpavatar',
 			'name'               => $display['name'],
-			'mark_html'          => SuiteIntegration::mark_svg(),
+			'mark_html'          => SuiteIntegration::mark_html( $display ),
 			'home_url'           => $tab_url( $is_network ? 'network' : 'overview' ),
 			'current'            => $ctx['tab'],
 			'row_icon_style'     => 'bare',
 			'whitelabel'         => ! empty( $display['whitelabel'] ),
 			'tabs'               => $tabs,
-			'help_url'           => $tab_url( 'help' ),
+			'help_url'           => $help_url,
 			'help_label'         => __( '帮助', 'wpavatar' ),
 			'help_icon_html'     => $ico( 'help' ),
-			'version'            => $display['plugin_name'] . ' ' . WPAVATAR_VERSION,
+			'version'            => SuiteIntegration::footer_plugin_name( $display ) . ' ' . WPAVATAR_VERSION,
 		);
 
 		if ( ! empty( $display['feedback_url'] ) ) {

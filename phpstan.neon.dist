@@ -17,6 +17,7 @@ parameters:
         - lib/wenpai-admin-ui/core
     scanFiles:
         - includes/wpcy-compatibility.php
+        - includes/admin/trait-suite-display.php
         - includes/admin/class-suite-integration.php
         - includes/admin/class-admin-views.php
         - includes/class-multisite-store.php

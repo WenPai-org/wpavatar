@@ -24,11 +24,16 @@ if ( ! class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) && is_readable( __
 if ( ! class_exists( __NAMESPACE__ . '\\Telemetry', false ) && is_readable( __DIR__ . '/class-telemetry.php' ) ) {
 	require_once __DIR__ . '/class-telemetry.php';
 }
+if ( ! trait_exists( __NAMESPACE__ . '\\SuiteDisplayTrait', false ) && is_readable( __DIR__ . '/trait-suite-display.php' ) ) {
+	require_once __DIR__ . '/trait-suite-display.php';
+}
 
 /**
  * Coordinates WPAvatar integration with wenpai-admin-ui and WP-China-Yes.
  */
 final class SuiteIntegration {
+
+	use SuiteDisplayTrait;
 
 	/**
 	 * Single-site settings page slug.
@@ -43,17 +48,6 @@ final class SuiteIntegration {
 	 * @var string
 	 */
 	public const NETWORK_SETTINGS_SLUG = 'wpavatar-network';
-
-	/**
-	 * Official hostnames stripped under white-label mode unless replaced.
-	 *
-	 * @var string[]
-	 */
-	private const OFFICIAL_HOSTS = array(
-		'wpcy.com',
-		'cravatar.com',
-		'meta.cyberforums.com',
-	);
 
 	/**
 	 * Whether suite hooks have been registered.
@@ -142,101 +136,25 @@ final class SuiteIntegration {
 				'support_url'  => $display['feedback_url'],
 			)
 		);
-	}
 
-	/**
-	 * Resolve white-label display metadata through `wenpai_plugin_display`.
-	 *
-	 * @return array{
-	 *     name: string,
-	 *     brand: string,
-	 *     plugin_name: string,
-	 *     menu_label: string,
-	 *     subtitle: string,
-	 *     homepage_url: string,
-	 *     docs_url: string,
-	 *     cravatar_url: string,
-	 *     feedback_url: string,
-	 *     whitelabel: bool,
-	 *     hide_links: bool
-	 * }
-	 */
-	public static function display() {
-		$defaults = array(
-			'name'         => __( '文派头像', 'wpavatar' ),
-			'brand'        => __( '文派头像', 'wpavatar' ),
-			'plugin_name'  => 'WPAvatar',
-			'menu_label'   => __( '头像', 'wpavatar' ),
-			'subtitle'     => __( 'Cravatar 头像加速、本地磁盘缓存与失效兜底', 'wpavatar' ),
-			'homepage_url' => 'https://wpcy.com/avatar',
-			'docs_url'     => 'https://wpcy.com/document',
-			'cravatar_url' => 'https://cravatar.com',
-			'feedback_url' => 'https://meta.cyberforums.com/c/wenpai/2',
-			'whitelabel'   => false,
-			'hide_links'   => false,
-		);
-
-		$filtered = function_exists( 'apply_filters' )
-			? apply_filters( 'wenpai_plugin_display', $defaults, 'wpavatar' ) // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite hook.
-			: $defaults;
-		$filtered = is_array( $filtered ) ? $filtered : $defaults;
-		$merged   = array_merge( $defaults, $filtered );
-
-		$raw_name  = isset( $filtered['name'] ) && is_string( $filtered['name'] ) ? trim( $filtered['name'] ) : '';
-		$raw_brand = isset( $filtered['brand'] ) && is_string( $filtered['brand'] ) ? trim( $filtered['brand'] ) : '';
-		$brand     = '' !== $raw_brand ? $raw_brand : ( '' !== $raw_name ? $raw_name : $defaults['brand'] );
-		$name      = '' !== $raw_name ? $raw_name : $brand;
-
-		$plugin_name = is_string( $merged['plugin_name'] ) && '' !== trim( $merged['plugin_name'] ) ? trim( $merged['plugin_name'] ) : $defaults['plugin_name'];
-		$menu_label  = is_string( $merged['menu_label'] ) && '' !== trim( $merged['menu_label'] ) ? trim( $merged['menu_label'] ) : $defaults['menu_label'];
-		$subtitle    = is_string( $merged['subtitle'] ) ? trim( $merged['subtitle'] ) : $defaults['subtitle'];
-
-		$constant_wl = ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
-			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
-		$hide_links  = ! empty( $merged['hide_links'] ) || ! empty( $merged['whitelabel'] ) || $brand !== $defaults['brand'] || $constant_wl;
-
-		$urls = array();
-		foreach ( array( 'homepage_url', 'docs_url', 'cravatar_url', 'feedback_url' ) as $uk ) {
-			$u          = is_string( $merged[ $uk ] ) ? trim( $merged[ $uk ] ) : '';
-			$urls[ $uk ] = ( $hide_links && self::is_official_url( $u ) ) ? '' : $u;
+		if ( function_exists( 'add_filter' ) && function_exists( 'plugin_basename' ) ) {
+			$basename = plugin_basename( WPAVATAR_PLUGIN_FILE );
+			add_filter(
+				'plugin_row_meta',
+				static function ( $links, $file ) use ( $basename ) {
+					if ( ! is_array( $links ) || $file !== $basename ) {
+						return $links;
+					}
+					$live = self::display();
+					if ( empty( $live['hide_links'] ) ) {
+						return $links;
+					}
+					return self::strip_official_row_meta( $links );
+				},
+				20,
+				2
+			);
 		}
-
-		return array(
-			'name'         => $name,
-			'brand'        => $brand,
-			'plugin_name'  => $plugin_name,
-			'menu_label'   => $menu_label,
-			'subtitle'     => $subtitle,
-			'homepage_url' => $urls['homepage_url'],
-			'docs_url'     => $urls['docs_url'],
-			'cravatar_url' => $urls['cravatar_url'],
-			'feedback_url' => $urls['feedback_url'],
-			'whitelabel'   => $hide_links,
-			'hide_links'   => $hide_links,
-		);
-	}
-
-	/**
-	 * Check whether a URL points to an official WenPai / Cravatar domain.
-	 *
-	 * @param string $url URL to check.
-	 * @return bool
-	 */
-	private static function is_official_url( $url ) {
-		if ( '' === $url ) {
-			return false;
-		}
-		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
-			return false;
-		}
-		$host = strtolower( rtrim( (string) $parts['host'], '.' ) );
-		foreach ( self::OFFICIAL_HOSTS as $official ) {
-			if ( $host === $official || substr( $host, -strlen( '.' . $official ) ) === '.' . $official ) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/**
@@ -423,8 +341,8 @@ final class SuiteIntegration {
 		$payload             = class_exists( __NAMESPACE__ . '\\Telemetry', false ) ? Telemetry::diagnostics_payload() : array();
 		$entries['wpavatar'] = array(
 			'slug'        => 'wpavatar',
-			'label'       => $display['brand'],
-			'plugin_name' => $display['plugin_name'],
+			'label'       => $display['name'],
+			'plugin_name' => self::footer_plugin_name( $display ),
 			'version'     => isset( $payload['version'] ) ? (string) $payload['version'] : '',
 			'summary'     => isset( $payload['summary'] ) ? (string) $payload['summary'] : '',
 			'details'     => isset( $payload['details'] ) && is_array( $payload['details'] ) ? $payload['details'] : array(),

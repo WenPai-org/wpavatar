@@ -461,6 +461,91 @@ $wl_help = $render_view( 'help', false );
 $assert( false === strpos( $wl_help, 'https://wpcy.com' ) && false === strpos( $wl_help, 'https://cravatar.com' ), 'white-label help view hides all wpcy.com and cravatar.com links' );
 remove_filter( 'wenpai_plugin_display', $wl_cb );
 
+// 9. Track 1 DB White-Label alignment: topbar name, footer version, custom URLs, logo/icon_style, and empty-brand hide_links.
+$db_wl_cb = static function ( $d ) {
+	$d['brand']        = '测试数字工坊 · 头像';
+	$d['whitelabel']   = true;
+	$d['hide_links']   = true;
+	$d['help_url']     = 'https://agency.example.com/help';
+	$d['docs_url']     = 'https://agency.example.com/docs';
+	$d['feedback_url'] = 'https://agency.example.com/feedback';
+	$d['icon_style']   = 'font';
+	$d['logo_url']     = 'https://agency.example.com/logo.svg';
+	$d['hide_logo']    = false;
+	return $d;
+};
+add_filter( 'wenpai_plugin_display', $db_wl_cb );
+$db_disp = \WPAvatar\SuiteIntegration::display();
+$assert( '测试数字工坊 · 头像' === $db_disp['name'], 'DB white-label updates display[name] from brand when name was not explicitly customized' );
+$assert( true === $db_disp['whitelabel'] && true === $db_disp['hide_links'], 'DB white-label propagates whitelabel and hide_links flags' );
+$assert( 'https://agency.example.com/help' === $db_disp['help_url'], 'DB white-label propagates custom help_url' );
+$assert( 'https://agency.example.com/docs' === $db_disp['docs_url'], 'DB white-label preserves custom docs_url' );
+$assert( 'https://agency.example.com/feedback' === $db_disp['feedback_url'], 'DB white-label preserves custom feedback_url' );
+$assert( 'font' === $db_disp['icon_style'] && 'https://agency.example.com/logo.svg' === $db_disp['logo_url'] && false === $db_disp['hide_logo'], 'DB white-label propagates icon_style, logo_url, hide_logo' );
+$db_ctx   = \WPAvatar\AdminViews::build_context( 'overview', false, $db_disp );
+$db_shell = \WPAvatar\AdminViews::build_shell_args( $db_ctx );
+$assert( '测试数字工坊 · 头像' === $db_shell['name'], 'topbar shell name uses white-label brand instead of 文派头像' );
+$assert( '测试数字工坊 · 头像 ' . WPAVATAR_VERSION === $db_shell['version'], 'footer version uses white-label brand instead of WPAvatar' );
+$assert( 'https://agency.example.com/help' === $db_shell['help_url'], 'topbar shell honors custom help_url' );
+$assert( false !== strpos( $db_shell['mark_html'], 'https://agency.example.com/logo.svg' ), 'topbar mark_html honors custom logo_url' );
+$db_html = $render_view( 'overview', false );
+$assert( false !== strpos( $db_html, '<span class="wenpai-name">测试数字工坊 · 头像</span>' ), 'rendered topbar displays white-label brand' );
+$assert( false !== strpos( $db_html, '测试数字工坊 · 头像 ' . WPAVATAR_VERSION ), 'rendered footer displays white-label brand version' );
+$assert( false === strpos( $db_html, '<span>WPAvatar ' ), 'rendered footer omits hardcoded WPAvatar under white-label' );
+$assert( false === strpos( $db_html, 'style="' ), 'white-label rendered HTML keeps zero inline style attributes' );
+remove_filter( 'wenpai_plugin_display', $db_wl_cb );
+
+// hide_logo=true clears topbar mark_html, and icon_style=font switches to kit user icon.
+$hide_logo_cb = static function ( $d ) {
+	$d['whitelabel'] = true;
+	$d['hide_logo']  = true;
+	return $d;
+};
+add_filter( 'wenpai_plugin_display', $hide_logo_cb );
+$assert( '' === \WPAvatar\SuiteIntegration::mark_html(), 'hide_logo=true suppresses topbar mark_html' );
+remove_filter( 'wenpai_plugin_display', $hide_logo_cb );
+
+$font_icon_cb = static function ( $d ) {
+	$d['whitelabel'] = true;
+	$d['icon_style'] = 'font';
+	return $d;
+};
+add_filter( 'wenpai_plugin_display', $font_icon_cb );
+$assert( \Wenpai_Admin_Icons::svg( 'user' ) === \WPAvatar\SuiteIntegration::mark_html(), 'icon_style=font renders monochrome kit user icon' );
+remove_filter( 'wenpai_plugin_display', $font_icon_cb );
+
+// hide_links=true works cleanly even when brand_name is empty/unchanged (strips wpcy.com from plugins.php row meta).
+$empty_brand_hide_cb = static function ( $d ) {
+	$d['whitelabel'] = true;
+	$d['hide_links'] = true;
+	return $d;
+};
+add_filter( 'wenpai_plugin_display', $empty_brand_hide_cb );
+$eb_disp = \WPAvatar\SuiteIntegration::display();
+$assert( true === $eb_disp['whitelabel'] && true === $eb_disp['hide_links'], 'hide_links=true activates even when brand_name is empty' );
+$assert( '' === $eb_disp['homepage_url'] && '' === $eb_disp['docs_url'] && '' === $eb_disp['feedback_url'], 'hide_links=true strips default wpcy.com URLs even when brand_name is empty' );
+$assert( '头像' === \WPAvatar\SuiteIntegration::footer_plugin_name( $eb_disp ), 'empty-brand white-label footer falls back to neutral 头像' );
+$eb_meta = apply_filters(
+	'plugin_row_meta',
+	array( '<a href="https://wpcy.com/avatar">Visit plugin site</a>' ),
+	'wpavatar/wpavatar.php'
+);
+$assert( false === strpos( implode( ' ', $eb_meta ), 'wpcy.com' ), 'plugins.php row meta strips wpcy.com when hide_links=true even if brand_name is empty' );
+remove_filter( 'wenpai_plugin_display', $empty_brand_hide_cb );
+
+// Explicit hide_links=false under white-label is honored.
+$keep_links_cb = static function ( $d ) {
+	$d['brand']      = '测试数字工坊 · 头像';
+	$d['whitelabel'] = true;
+	$d['hide_links'] = false;
+	return $d;
+};
+add_filter( 'wenpai_plugin_display', $keep_links_cb );
+$kl_disp = \WPAvatar\SuiteIntegration::display();
+$assert( true === $kl_disp['whitelabel'] && false === $kl_disp['hide_links'], 'explicit hide_links=false is honored under white-label' );
+$assert( 'https://wpcy.com/document' === $kl_disp['docs_url'], 'explicit hide_links=false retains default docs_url' );
+remove_filter( 'wenpai_plugin_display', $keep_links_cb );
+
 $assert( empty( $php_issues ), 'zero PHP notices/warnings/deprecations during all tests: ' . implode( '; ', $php_issues ) );
 
 // Cleanup temp directory.
