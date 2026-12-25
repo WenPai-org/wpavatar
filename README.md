@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".wordpress-org/og-1200x630-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".wordpress-org/og-1200x630.png">
+    <img alt="文派头像（WPAvatar）" src=".wordpress-org/og-1200x630.png" width="100%">
+  </picture>
+</p>
+
 # 文派头像（WPAvatar）
 
 以初认头像（Cravatar）替代默认 Gravatar 源，为 WordPress 单站点与多站点网络提供高速稳定的头像分发、本地磁盘缓存、失效兜底与简码导航工具。
