@@ -22,7 +22,7 @@ jobs:
       - name: Install development gates
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Metadata and WordPress.org update-channel policy
+      - name: Metadata and WenPai update-channel policy
         run: |
           version="$(sed -nE 's/^[[:space:]]*\*?[[:space:]]*Version:[[:space:]]*([^[:space:]]+).*/\1/p' wpavatar.php | head -n1)"
           test -n "$version"
@@ -31,7 +31,9 @@ jobs:
           test "$(sed -n 's/^ \* Requires PHP: //p' wpavatar.php)" = '7.4'
           test "$(sed -n 's/^Requires PHP: //p' readme.txt)" = '7.4'
           grep -Eq '^ \* Update URI:[[:space:]]*https://updates\.wenpai\.net/?$' wpavatar.php
-          ! grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins|plugins_api|update_plugins_[a-z0-9_.-]+)' wpavatar.php includes
+          grep -Fq 'WPAvatar_Updater' wpavatar.php
+          grep -Fq 'UpdaterClient' includes/class-wpavatar-updater.php
+          ! grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins)' wpavatar.php includes
 
       - name: PHPUnit and PHPStan level 5
         run: composer check

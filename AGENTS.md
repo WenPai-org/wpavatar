@@ -13,5 +13,5 @@
   - 严禁提交 `vendor/`、`node_modules/`、`.codegraph/`、`build/`（临时构建产物）或 `__pycache__/`。
   - 严禁在前台或后台渲染钩子中发起同步阻塞外部 HTTP 请求；多站点配置读写遵循 M1 全网统筹与子站覆盖边界。
 - 本仓专属红线：
-  - 分发渠道为 WordPress.org（`channel=wporg`），严禁在 `wpavatar.php` 头部添加 `Update URI:` 字段或注册自定义更新源钩子。
+  - 更新通道声明 `Update URI: https://updates.wenpai.net`，通过 `includes/class-wpavatar-updater.php` 委托 `\WenPai\PluginCore\Updater\UpdaterClient` 于 `plugins_loaded@12` 注册更新钩子（支持 `wenpai_updater_override` 让权），禁止劫持 `pre_set_site_transient_update_plugins`。
   - 本地头像缓存路径必须严格限制在 `wp-content` 目录内并拒绝外部符号链接越界。

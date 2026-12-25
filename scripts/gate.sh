@@ -27,6 +27,7 @@ run_test() {
   php tests/unit-wpcy-compat-and-multisite.php
   php tests/unit-golden-slice-v0162.php
   php tests/unit-wave7-s2-and-kpi.php
+  php tests/unit-updater.php
   if [ -x vendor/bin/phpunit ]; then
     vendor/bin/phpunit -c phpunit.xml.dist
   elif command -v phpunit >/dev/null 2>&1; then
