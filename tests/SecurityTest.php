@@ -66,6 +66,48 @@ final class SecurityTest extends TestCase {
   self::assertStringContainsString('src="https://example.test/wp-content/uploads/cravatar/'.hash('sha256',$email).'-51.jpg"',$result);
   unlink($path);
  }
+ public function testCachedAvatarRewritesLocal2xSrcsetAndPreventsRemoteLeak(): void {
+  $email='retina@example.com';
+  $hash=hash('sha256',$email);
+  $path1x=\WPAvatar\Cache::get_cache_path($hash,28);
+  $path2x=\WPAvatar\Cache::get_cache_path($hash,56);
+  file_put_contents($path1x,'img-1x');
+  file_put_contents($path2x,'img-2x');
+  $avatar='<img alt="" src="https://cravatar.com/avatar/'.$hash.'?s=28&amp;d=mm&amp;r=g" srcset="https://cravatar.com/avatar/'.$hash.'?s=56&amp;d=mm&amp;r=g 2x" class="avatar avatar-28 photo" height="28" width="28" />';
+  $result=\WPAvatar\Cache::serve_cached_avatar($avatar,$email,28,'','');
+  self::assertStringContainsString('src="https://example.test/wp-content/uploads/cravatar/'.$hash.'-28.jpg"',$result);
+  self::assertStringContainsString('srcset="https://example.test/wp-content/uploads/cravatar/'.$hash.'-56.jpg 2x"',$result);
+  self::assertStringNotContainsString('cravatar.com',$result);
+  unlink($path1x);
+  unlink($path2x);
+ }
+ public function testCachedAvatarStripsUncachedRemote2xSrcset(): void {
+  $email='retina-miss@example.com';
+  $hash=hash('sha256',$email);
+  $path1x=\WPAvatar\Cache::get_cache_path($hash,28);
+  $path2x=\WPAvatar\Cache::get_cache_path($hash,56);
+  if (file_exists($path2x)) { unlink($path2x); }
+  file_put_contents($path1x,'img-1x');
+  $avatar='<img alt="" src="https://cravatar.com/avatar/'.$hash.'?s=28&amp;d=mm&amp;r=g" srcset="https://cravatar.com/avatar/'.$hash.'?s=56&amp;d=mm&amp;r=g 2x" class="avatar avatar-28 photo" height="28" width="28" />';
+  $result=\WPAvatar\Cache::serve_cached_avatar($avatar,$email,28,'','');
+  self::assertStringContainsString('src="https://example.test/wp-content/uploads/cravatar/'.$hash.'-28.jpg"',$result);
+  self::assertStringNotContainsString('srcset=',$result);
+  self::assertStringNotContainsString('cravatar.com',$result);
+  unlink($path1x);
+ }
+ public function testCachedAvatarPreservesLocalSrcsetWhileStrippingRemoteCandidate(): void {
+  $email='mixed-srcset@example.com';
+  $hash=hash('sha256',$email);
+  $path1x=\WPAvatar\Cache::get_cache_path($hash,28);
+  $path2x=\WPAvatar\Cache::get_cache_path($hash,56);
+  if (file_exists($path2x)) { unlink($path2x); }
+  file_put_contents($path1x,'img-1x');
+  $avatar='<img src="https://cravatar.com/avatar/'.$hash.'?s=28&amp;d=mm" srcset="https://example.test/wp-content/uploads/custom-1x.jpg 1x, https://cravatar.com/avatar/'.$hash.'?s=56&amp;d=mm 2x" />';
+  $result=\WPAvatar\Cache::serve_cached_avatar($avatar,$email,28,'','');
+  self::assertStringContainsString('srcset="https://example.test/wp-content/uploads/custom-1x.jpg 1x"',$result);
+  self::assertStringNotContainsString('cravatar.com',$result);
+  unlink($path1x);
+ }
  public function testCachedAvatarRejectsLookalikeHost(): void {
   $avatar='<img src="https://cravatar.com.evil.test/avatar/abc">';
   self::assertSame($avatar,\WPAvatar\Cache::serve_cached_avatar($avatar,'user@example.com',96,'',''));
