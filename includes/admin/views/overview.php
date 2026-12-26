@@ -110,25 +110,7 @@ if ( $cache_error ) {
 
 echo '<div class="wenpai-stack">';
 
-// 1. Dual-state native S2 ecosystem unlock gate for WP-China-Yes takeover & diagnostics synergy.
-\Wenpai_Admin_UI::unlock_gate(
-	array(
-		'requires_plugin'     => 'wp-china-yes',
-		'active'              => $wpcy_active,
-		'whitelabel'          => ! empty( $display['whitelabel'] ),
-		'feature_title'       => $wpcy_active
-			? __( '已接管文派叶子基础头像加速', 'wpavatar' )
-			: __( '套件头像源协同接管与全站统一诊断', 'wpavatar' ),
-		'feature_desc'        => $wpcy_active
-			? __( '同站启用文派叶子时，由文派头像统一负责头像源路由、本地磁盘缓存与超时兜底，并将健康状态同步至叶子服务面板。', 'wpavatar' )
-			: __( '启用文派叶子后统一接管全站 Cravatar 路由、消除重复钩子冲突，并将头像健康汇总至全站诊断与白标体系。', 'wpavatar' ),
-		'active_status_label' => __( '已联动', 'wpavatar' ),
-		'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
-		'manage_label'        => __( '管理文派叶子', 'wpavatar' ),
-	)
-);
-
-// 2. 4-slot statbar.
+// 1. 4-slot statbar.
 if ( ! $enable_cache ) {
 	$stat_cache = array(
 		'label'       => __( '本地缓存', 'wpavatar' ),
@@ -175,7 +157,7 @@ if ( ! $enable_cache ) {
 );
 \Wenpai_Admin_UI::card_close();
 
-// 3. Equal-height 2-column split: Live Resolver Stage + Local Disk Cache 2x2 tiles.
+// 2. Equal-height 2-column split: Live Resolver Stage + Local Disk Cache 2x2 tiles.
 echo '<div class="wenpai-split wenpai-split--equal">';
 
 \Wenpai_Admin_UI::card_open(
@@ -358,4 +340,23 @@ echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNo
 \Wenpai_Admin_UI::card_close();
 
 echo '</div>';
+
+// 3. Canonical bottom S2 ecosystem unlock gate for WP-China-Yes takeover & diagnostics synergy.
+\Wenpai_Admin_UI::unlock_gate(
+	array(
+		'requires_plugin'     => 'wp-china-yes',
+		'active'              => $wpcy_active,
+		'whitelabel'          => ! empty( $display['whitelabel'] ),
+		'feature_title'       => $wpcy_active
+			? __( '已接管文派叶子基础头像加速', 'wpavatar' )
+			: __( '套件头像源协同接管与全站统一诊断', 'wpavatar' ),
+		'feature_desc'        => $wpcy_active
+			? __( '同站启用文派叶子时，由文派头像统一负责头像源路由、本地磁盘缓存与超时兜底，并将健康状态同步至叶子服务面板。', 'wpavatar' )
+			: __( '启用文派叶子后统一接管全站 Cravatar 路由、消除重复钩子冲突，并将头像健康汇总至全站诊断与白标体系。', 'wpavatar' ),
+		'active_status_label' => __( '已联动', 'wpavatar' ),
+		'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
+		'manage_label'        => __( '管理文派叶子', 'wpavatar' ),
+	)
+);
+
 echo '</div>';

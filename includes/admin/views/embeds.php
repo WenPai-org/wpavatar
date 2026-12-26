@@ -320,11 +320,6 @@ echo '<div class="wenpai-table-wrap">';
 				'usage' => __( '从近期注册成员池随机抽取活跃用户展示社区氛围（支持 show_names="false"）', 'wpavatar' ),
 				'copy'  => array( 'html' => \Wenpai_Admin_UI::copy_button_html( array( 'text' => '[wpavatar_random_users number="12" size="40"]', 'label' => __( '复制', 'wpavatar' ) ) ) ),
 			),
-			array(
-				'tag'   => array( 'html' => '<code>[wpavatar_author]</code>' ),
-				'usage' => __( '在文章详情页或作者卡片中直接输出当前文章作者头像（支持 size 参数）', 'wpavatar' ),
-				'copy'  => array( 'html' => \Wenpai_Admin_UI::copy_button_html( array( 'text' => '[wpavatar_author size="96"]', 'label' => __( '复制', 'wpavatar' ) ) ) ),
-			),
 		),
 	)
 );

@@ -309,7 +309,7 @@ final class AdminViews {
 		}
 
 		$cls = 'wenpai-field wenpai-field--' . $type . ' field wenpai-field--row';
-		if ( '' === $desc && '' === $desc_html ) {
+		if ( '' === $desc && '' === $desc_html && empty( $args['align_top'] ) ) {
 			$cls .= ' wenpai-field--center';
 		}
 		if ( $locked ) {

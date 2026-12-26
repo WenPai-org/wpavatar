@@ -286,7 +286,7 @@ ob_start();
 \WPAvatar\AdminViews::render_page( 'help', false );
 $help_html = (string) ob_get_clean();
 $assert( false !== strpos( $help_html, 'data-wenpai-telemetry-card="1"' ), 'Help page renders D-54 telemetry card' );
-$assert( false !== strpos( $help_html, 'data-wenpai-telemetry-toggle="1"' ) && false !== strpos( $help_html, 'updates.wenpai.net' ), 'Help page renders telemetry toggle referencing updates.wenpai.net' );
+$assert( false !== strpos( $help_html, 'data-wenpai-telemetry-toggle="1"' ) && false === strpos( $help_html, 'updates.wenpai.net' ), 'Help page renders telemetry toggle without leaking internal hostname' );
 $assert( false === strpos( $help_html, 'checked="checked"' ), 'Help page telemetry toggle is unchecked by default' );
 
 $wl_cb = static function ( $d ) {

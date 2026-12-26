@@ -183,11 +183,15 @@ $render_view = static function ( string $view ) use ( $root ): string {
 add_filter( 'wenpai_is_wp_china_yes_active', static fn(): bool => false );
 $ov_locked  = $render_view( 'overview' );
 $del_locked = $render_view( 'delivery' );
+$ov_split_pos = strpos( $ov_locked, 'wenpai-split' );
+$ov_gate_pos  = strpos( $ov_locked, 'data-wenpai-unlock-gate="wp-china-yes"' );
 $assert(
-	false !== strpos( $ov_locked, 'data-wenpai-unlock-gate="wp-china-yes"' )
+	false !== $ov_gate_pos
+	&& false !== $ov_split_pos
+	&& $ov_gate_pos > $ov_split_pos
 	&& false !== strpos( $ov_locked, 'data-wenpai-unlock-state="locked"' )
 	&& false !== strpos( $ov_locked, '启用文派叶子后解锁' ),
-	'Overview renders native S2 locked unlock_gate when WPCY is inactive'
+	'Overview renders native S2 locked unlock_gate at canonical bottom position after core split cards'
 );
 $assert(
 	false !== strpos( $del_locked, 'data-wenpai-plugin-locked="1"' )

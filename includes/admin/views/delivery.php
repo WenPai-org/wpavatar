@@ -400,6 +400,7 @@ echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNo
 	array(
 		'option_key'   => 'wpavatar_fallback_avatar',
 		'type'         => 'choice',
+		'align_top'    => true,
 		'label'        => __( '内置兜底头像', 'wpavatar' ),
 		'tip'          => __( '全部图片均内置于插件本地目录，无需发起任何外部网络请求即可瞬时兜底显示。', 'wpavatar' ),
 		'locked'       => $is_locked( 'wpavatar_fallback_avatar' ),
@@ -452,7 +453,9 @@ $synergy_control  = \WPAvatar\AdminViews::switch_html( array( 'id' => 'wpavatar_
 			'active'              => $wpcy_active,
 			'whitelabel'          => ! empty( $display['whitelabel'] ),
 			'inline'              => true,
-			'feature_desc'        => __( '启用文派叶子后统一接管全站头像源、同步健康诊断并继承全套白标配置。', 'wpavatar' ),
+			'feature_desc'        => $wpcy_active
+				? __( '已联动文派叶子，统一接管全站头像源、同步健康诊断并继承白标配置。', 'wpavatar' )
+				: __( '启用文派叶子后统一接管全站头像源、同步健康诊断并继承全套白标配置。', 'wpavatar' ),
 			'active_status_label' => __( '已联动', 'wpavatar' ),
 			'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
 			'manage_label'        => __( '管理文派叶子', 'wpavatar' ),
@@ -465,6 +468,7 @@ $synergy_attrs = $wpcy_active
 	array(
 		'id'           => 'wpavatar_wpcy_synergy_sync',
 		'type'         => 'toggle',
+		'align_top'    => true,
 		'label'        => __( '文派叶子协同接管与诊断同步', 'wpavatar' ),
 		'tip'          => __( '仅用于与文派叶子协同服务状态、白标隐藏与避免重复头像钩子，独立头像加速与本地缓存始终免费可用。', 'wpavatar' ),
 		'locked'       => $is_locked( 'wpavatar_wpcy_synergy_sync' ),
