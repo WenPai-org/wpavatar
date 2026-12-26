@@ -80,8 +80,8 @@ class Marketing {
 			. '.wpavatar-latest-commenters .comment-avatar{display:flex;flex-direction:column;align-items:center;text-align:center}'
 			. '.wpavatar-latest-commenters .comment-avatar a{display:inline-block;overflow:hidden;margin-left:-15px}'
 			. '.wpavatar-latest-commenters .comment-avatar:first-child a{margin-left:0}'
-			. '.wpavatar-latest-commenters .comment-avatar img{border-radius:50%;width:auto;display:inline-block;overflow:hidden;box-shadow:0 1px 0 1px rgba(0,0,0,.1);border:3px solid #fff;position:relative}'
-			. '.wpavatar-latest-commenters .comment-avatar img:hover{border:3px solid #000;z-index:10}'
+			. '.wpavatar-latest-commenters .comment-avatar img{border-radius:50%;width:auto;display:inline-block;overflow:hidden;box-shadow:0 1px 0 1px rgba(0,0,0,.1);border:3px solid rgb(255 255 255);position:relative}'
+			. '.wpavatar-latest-commenters .comment-avatar img:hover{border:3px solid currentColor;z-index:10}'
 			. '.wpavatar-latest-commenters .comment-author-name{font-size:12px;margin-top:5px;display:block;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
 			. '.wpavatar-latest-users,.wpavatar-random-users{display:flex;flex-wrap:wrap;gap:15px;justify-content:center}'
 			. '.wpavatar-latest-user,.wpavatar-random-user{display:flex;flex-direction:column;align-items:center;text-align:center;width:80px}'
@@ -123,7 +123,7 @@ class Marketing {
 		);
 
 		if ( empty( $comments ) ) {
-			return '<div class="wpavatar-latest-commenters">' . esc_html( __( '暂无评论用户头像', 'wpavatar' ) ) . '</div>';
+			return '<div class="wpavatar-latest-commenters">' . esc_html( __( '还没有评论用户头像', 'wpavatar' ) ) . '</div>';
 		}
 
 		$seen_emails = array();
@@ -190,7 +190,7 @@ class Marketing {
 		);
 
 		if ( empty( $users ) ) {
-			return '<div class="wpavatar-latest-users">' . esc_html( __( '暂无用户', 'wpavatar' ) ) . '</div>';
+			return '<div class="wpavatar-latest-users">' . esc_html( __( '还没有注册用户', 'wpavatar' ) ) . '</div>';
 		}
 
 		$output = '<div class="wpavatar-latest-users">';
@@ -240,7 +240,7 @@ class Marketing {
 		);
 
 		if ( empty( $users ) ) {
-			return '<div class="wpavatar-random-users">' . esc_html( __( '暂无用户', 'wpavatar' ) ) . '</div>';
+			return '<div class="wpavatar-random-users">' . esc_html( __( '还没有注册用户', 'wpavatar' ) ) . '</div>';
 		}
 
 		shuffle( $users );

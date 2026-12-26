@@ -176,7 +176,8 @@ function wpavatar_sanitize_cache_path( $value ) {
 	}
 
 	if ( ! preg_match( '~^(?:/|\\\\|[a-zA-Z]:)~', $value ) ) {
-		$value = trailingslashit( WP_CONTENT_DIR ) . ltrim( $value, '/\\\\' );
+		$rel   = preg_replace( '#^wp-content/#i', '', ltrim( $value, '/\\\\' ) );
+		$value = trailingslashit( WP_CONTENT_DIR ) . ltrim( (string) $rel, '/\\\\' );
 	}
 
 	$value       = wp_normalize_path( untrailingslashit( $value ) );

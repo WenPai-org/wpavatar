@@ -139,7 +139,18 @@
       tileSize.appendChild(unitSize);
     }
     if (statCache) {
-      statCache.textContent = stats.writable ? String(count) : "已回退直连";
+      statCache.textContent = "";
+      if (stats.writable) {
+        statCache.classList.remove("wenpai-stat__val--text", "is-empty");
+        statCache.appendChild(document.createTextNode(String(count) + " "));
+        var statUnit = document.createElement("small");
+        statUnit.textContent = l10n.unitCount || "张";
+        statCache.appendChild(statUnit);
+      } else {
+        statCache.classList.remove("is-empty");
+        statCache.classList.add("wenpai-stat__val--text");
+        statCache.textContent = l10n.fallbackDirect || "已回退直连";
+      }
     }
     if (deliveryMeta) {
       var writableLabel = stats.writable ? (l10n.writableText || "目录可读写") : (l10n.unwritableText || "目录不可写");
@@ -174,7 +185,7 @@
       tableWrap.textContent = "";
       var empty = document.createElement("p");
       empty.className = "meta";
-      empty.textContent = "暂无已生成的子站缓存目录，访客访问子站头像后会自动按站点编号建立。";
+      empty.textContent = "还没有已生成的子站缓存目录，访客访问子站头像后会自动按站点编号建立。";
       tableWrap.appendChild(empty);
       return;
     }
@@ -373,11 +384,11 @@
         if (simTimeout) {
           policyOut.textContent = "超过 " + timeoutSec + " 秒未响应 · 已切换本地" + fallbackLabel;
         } else if (stageMode === "error") {
-          policyOut.textContent = "缓存目录不可写 · 已自动回退源站直连（SHA-256）";
+          policyOut.textContent = "缓存目录不可写 · 已自动回退源站直连";
         } else if (stageMode === "empty") {
-          policyOut.textContent = "源站直连解析 · SHA-256 摘要";
+          policyOut.textContent = "源站直连解析 · 首次访问后写入本地缓存";
         } else {
-          policyOut.textContent = "优先读取本地磁盘缓存 · SHA-256 摘要";
+          policyOut.textContent = "优先读取本地磁盘缓存";
         }
       }
       if (altOut) {
@@ -404,7 +415,7 @@
         simTimeout = !simTimeout;
         timeoutBtn.setAttribute("aria-pressed", simTimeout ? "true" : "false");
         timeoutBtn.classList.toggle("is-active", simTimeout);
-        timeoutBtn.textContent = simTimeout ? (l10n.restoreResolve || "恢复正常解析") : (l10n.simTimeout || "模拟超时兜底");
+        timeoutBtn.textContent = simTimeout ? (l10n.restoreResolve || "恢复解析") : (l10n.simTimeout || "模拟超时");
         syncStage();
       });
     }
@@ -535,76 +546,5 @@
     syncWalls();
   }
 
-  /* 4. Network: lock checklist search filter + presets */
-  var lockCatalog = document.getElementById("wpavatar-lock-catalog");
-  if (lockCatalog) {
-    var filterInput = document.getElementById("wpavatar-lock-filter");
-    var countBadge = document.getElementById("wpavatar-lock-count");
-    var presetRoutes = document.getElementById("wpavatar-preset-routes");
-    var presetAll = document.getElementById("wpavatar-preset-all");
-    var presetNone = document.getElementById("wpavatar-preset-none");
-    var boxes = lockCatalog.querySelectorAll('.wenpai-checkgroup input[type="checkbox"]');
-    var items = lockCatalog.querySelectorAll(".wenpai-checkgroup__item");
-    var routeKeys = [
-      "wpavatar_enable_cravatar",
-      "wpavatar_cdn_type",
-      "wpavatar_cravatar_route",
-      "wpavatar_custom_cdn"
-    ];
-
-    function updateLockCount() {
-      if (!countBadge) {
-        return;
-      }
-      var checked = 0;
-      for (var i = 0; i < boxes.length; i++) {
-        if (boxes[i].checked) {
-          checked++;
-        }
-      }
-      countBadge.textContent = checked + " / " + boxes.length;
-    }
-
-    lockCatalog.addEventListener("change", updateLockCount);
-
-    if (filterInput) {
-      filterInput.addEventListener("input", function () {
-        var q = (filterInput.value || "").trim().toLowerCase();
-        for (var i = 0; i < items.length; i++) {
-          var hay = items[i].getAttribute("data-wpavatar-lock-search") || "";
-          items[i].hidden = q !== "" && hay.indexOf(q) === -1;
-        }
-      });
-    }
-
-    if (presetRoutes) {
-      presetRoutes.addEventListener("click", function () {
-        for (var i = 0; i < boxes.length; i++) {
-          boxes[i].checked = routeKeys.indexOf(boxes[i].value) !== -1;
-        }
-        updateLockCount();
-        toast(l10n.presetRoutesToast || "已切换为仅锁定 4 项头像源配置", "ok");
-      });
-    }
-
-    if (presetAll) {
-      presetAll.addEventListener("click", function () {
-        for (var i = 0; i < boxes.length; i++) {
-          boxes[i].checked = true;
-        }
-        updateLockCount();
-        toast(l10n.presetAllToast || "已全选全部可锁定配置项", "ok");
-      });
-    }
-
-    if (presetNone) {
-      presetNone.addEventListener("click", function () {
-        for (var i = 0; i < boxes.length; i++) {
-          boxes[i].checked = false;
-        }
-        updateLockCount();
-        toast(l10n.presetNoneToast || "已清空锁定列表", "ok");
-      });
-    }
-  }
+  /* 4. Network: multisite_lock_picker_html() is handled natively by kit wenpai-admin.js */
 })();

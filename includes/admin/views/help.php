@@ -150,7 +150,7 @@ $copy_lines = array(
 			'items'     => array(
 				array(
 					'label' => __( '插件版本', 'wpavatar' ),
-					'value' => \WPAvatar\SuiteIntegration::footer_plugin_name( $display ) . ' ' . WPAVATAR_VERSION,
+					'value' => WPAVATAR_VERSION,
 				),
 				array(
 					'label' => __( '当前头像源', 'wpavatar' ),

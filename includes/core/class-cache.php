@@ -6,8 +6,10 @@ defined( 'ABSPATH' ) || exit;
 class Cache {
 	use CacheStatsTrait;
 
+	/** @var bool */
+	private static $dir_ensured = false;
+
 	public static function init() {
-		add_action( 'init', array( __CLASS__, 'setup_cache_dir' ) );
 		add_action( 'init', array( __CLASS__, 'schedule_purge' ) );
 
 		if ( wpavatar_get_option( 'wpavatar_enable_cache', true ) ) {
@@ -165,17 +167,7 @@ class Cache {
 		return $avatar;
 	}
 
-	/**
-	 * Rewrite or strip remote avatar URLs in an img srcset attribute once src is locally cached.
-	 *
-	 * Prevents retina displays from bypassing the local disk cache by fetching remote 2x avatars.
-	 *
-	 * @param string     $avatar       Rendered avatar HTML markup.
-	 * @param string     $hash         Avatar email hash.
-	 * @param int|string $size         Base 1x avatar size in pixels.
-	 * @param int        $cache_expire Cache TTL in seconds.
-	 * @return string
-	 */
+	/** Rewrite or strip remote avatar URLs in srcset once src is locally cached. */
 	private static function rewrite_cached_srcset( $avatar, $hash, $size, $cache_expire ) {
 		if ( false === stripos( $avatar, 'srcset=' ) ) {
 			return $avatar;
@@ -325,7 +317,10 @@ class Cache {
 		if ( empty( $dest ) || ! wpavatar_is_allowed_avatar_url( $url ) || ! \function_exists( 'wp_safe_remote_get' ) ) {
 			return false;
 		}
-
+		if ( ! self::$dir_ensured ) {
+			self::$dir_ensured = true;
+			self::setup_cache_dir();
+		}
 		$dir = dirname( $dest );
 		if ( ( ! file_exists( $dir ) && ! wp_mkdir_p( $dir ) ) || ! wpavatar_is_writable_directory( $dir ) ) {
 			return false;

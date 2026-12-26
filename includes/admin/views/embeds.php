@@ -56,6 +56,7 @@ echo '<form method="post" action="' . esc_attr( $ctx['form_action'] ) . '" id="w
 if ( $is_network ) {
 	wp_nonce_field( 'wpavatar_network_settings' );
 	echo '<input type="hidden" name="tab" value="embeds">';
+	echo '<input type="hidden" name="_wenpai_lock_scope" value="embeds">';
 } else {
 	settings_fields( 'wpavatar_embeds' );
 }
@@ -76,41 +77,42 @@ $sz_html   = '<span class="field-addon"><input type="number" id="wpavatar_shortc
 	. disabled( $lock_sz, true, false ) . '><span class="field-unit">px</span></span>';
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_shortcode_size',
-		'type'         => 'number',
-		'label'        => __( '默认头像尺寸', 'wpavatar' ),
-		'tip'          => __( '有效范围 16 至 512 像素；调用 [wpavatar] 未单独指定尺寸时生效，同时作为评论与资料更新的缓存预热基准尺寸。', 'wpavatar' ),
-		'locked'       => $lock_sz,
-		'control_html' => $sz_html,
+		'id'                  => 'wpavatar_shortcode_size',
+		'type'                => 'number',
+		'label'               => __( '默认头像尺寸', 'wpavatar' ),
+		'tip'                 => __( '有效范围 16 至 512 像素；调用 [wpavatar] 未单独指定尺寸时生效，同时作为评论与资料更新的缓存预热基准尺寸。', 'wpavatar' ),
+		'locked'              => $lock_sz,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $sz_html,
 	)
 );
 
 $lock_shape = $is_locked( 'wpavatar_shortcode_shape' );
-$shape_opts = array(
-	'square'  => __( '方形', 'wpavatar' ),
-	'rounded' => __( '圆角', 'wpavatar' ),
-	'circle'  => __( '圆形', 'wpavatar' ),
+$shape_html = \Wenpai_Admin_UI::seg_radio_html(
+	array(
+		'name'     => $lock_shape ? '' : 'wpavatar_shortcode_shape',
+		'value'    => $sc_shape,
+		'label'    => __( '默认头像形状', 'wpavatar' ),
+		'disabled' => $lock_shape,
+		'items'    => array(
+			'square'  => __( '方形', 'wpavatar' ),
+			'rounded' => __( '圆角', 'wpavatar' ),
+			'circle'  => __( '圆形', 'wpavatar' ),
+		),
+	)
 );
-$shape_html = '<div class="seg seg--radio" role="radiogroup" aria-label="' . esc_attr__( '默认头像形状', 'wpavatar' ) . '">';
-foreach ( $shape_opts as $val => $lbl ) {
-	$shape_html .= '<label>';
-	$shape_html .= '<input type="radio"'
-		. ( $lock_shape ? '' : ' name="wpavatar_shortcode_shape"' )
-		. ' value="' . esc_attr( $val ) . '"'
-		. checked( $sc_shape, $val, false )
-		. disabled( $lock_shape, true, false ) . '>';
-	$shape_html .= '<span>' . esc_html( $lbl ) . '</span></label>';
-}
-$shape_html .= '</div>';
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'option_key'   => 'wpavatar_shortcode_shape',
-		'type'         => 'radio',
-		'label'        => __( '默认头像形状', 'wpavatar' ),
-		'tip'          => __( '调用 [wpavatar] 未单独指定形状参数时默认采用的圆角裁切样式。', 'wpavatar' ),
-		'locked'       => $lock_shape,
-		'control_html' => $shape_html,
+		'option_key'          => 'wpavatar_shortcode_shape',
+		'type'                => 'radio',
+		'label'               => __( '默认头像形状', 'wpavatar' ),
+		'tip'                 => __( '调用 [wpavatar] 未单独指定形状参数时默认采用的圆角裁切样式。', 'wpavatar' ),
+		'locked'              => $lock_shape,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $shape_html,
 	)
 );
 
@@ -121,12 +123,14 @@ $cls_html = '<input type="text" id="wpavatar_shortcode_class" class="regular-tex
 	. disabled( $lock_cls, true, false ) . '>';
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_shortcode_class',
-		'type'         => 'text',
-		'label'        => __( '附加样式类名', 'wpavatar' ),
-		'tip'          => __( '写入头像图片的 HTML class 属性，多个类名以空格分隔，方便主题样式微调。', 'wpavatar' ),
-		'locked'       => $lock_cls,
-		'control_html' => $cls_html,
+		'id'                  => 'wpavatar_shortcode_class',
+		'type'                => 'text',
+		'label'               => __( '附加样式类名', 'wpavatar' ),
+		'tip'                 => __( '写入头像图片的 HTML class 属性，多个类名以空格分隔，方便主题样式微调。', 'wpavatar' ),
+		'locked'              => $lock_cls,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $cls_html,
 	)
 );
 
@@ -247,12 +251,14 @@ foreach ( $wall_fields as $wf ) {
 
 	\WPAvatar\AdminViews::field_row(
 		array(
-			'id'           => $wf['key'],
-			'type'         => 'number',
-			'label'        => $wf['label'],
-			'tip'          => $wf['tip'],
-			'locked'       => $wlock,
-			'control_html' => $whtml,
+			'id'                  => $wf['key'],
+			'type'                => 'number',
+			'label'               => $wf['label'],
+			'tip'                 => $wf['tip'],
+			'locked'              => $wlock,
+			'network_lock_toggle' => $is_network,
+			'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+			'control_html'        => $whtml,
 		)
 	);
 }

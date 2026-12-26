@@ -189,7 +189,7 @@ $wenpai_view_html = \Wenpai_Admin_UI::button_html(
 echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 $wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
-		'label'   => __( '模拟超时兜底', 'wpavatar' ),
+		'label'   => __( '模拟超时', 'wpavatar' ),
 		'variant' => 'secondary',
 		'class'   => 'wpavatar-stage__toggle',
 		'attrs'   => array(
@@ -225,13 +225,13 @@ foreach ( $shapes as $shape ) {
 echo '</div>';
 
 if ( ! $enable_cache ) {
-	$initial_policy = __( '本地缓存已关闭 · 源站直连解析（SHA-256）', 'wpavatar' );
+	$initial_policy = __( '本地缓存已关闭 · 源站直连解析', 'wpavatar' );
 } elseif ( $cache_error ) {
-	$initial_policy = __( '缓存目录不可写 · 已自动回退源站直连（SHA-256）', 'wpavatar' );
+	$initial_policy = __( '缓存目录不可写 · 已自动回退源站直连', 'wpavatar' );
 } elseif ( $cache_empty ) {
 	$initial_policy = __( '源站直连解析 · 首次访问后自动写入本地缓存', 'wpavatar' );
 } else {
-	$initial_policy = __( '优先读取本地磁盘缓存 · SHA-256 摘要', 'wpavatar' );
+	$initial_policy = __( '优先读取本地磁盘缓存', 'wpavatar' );
 }
 
 echo '<dl class="wpavatar-stage__facts">';
@@ -341,21 +341,26 @@ echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNo
 
 echo '</div>';
 
-// 3. Canonical bottom S2 ecosystem unlock gate for WP-China-Yes takeover & diagnostics synergy.
-\Wenpai_Admin_UI::unlock_gate(
+// 3. Canonical bottom S2 ecosystem linkage card (D-58) for WP-China-Yes takeover & diagnostics synergy.
+\Wenpai_Admin_UI::ecosystem_card(
 	array(
-		'requires_plugin'     => 'wp-china-yes',
-		'active'              => $wpcy_active,
-		'whitelabel'          => ! empty( $display['whitelabel'] ),
-		'feature_title'       => $wpcy_active
-			? __( '已接管文派叶子头像加速', 'wpavatar' )
-			: __( '关联文派叶子', 'wpavatar' ),
-		'feature_desc'        => $wpcy_active
-			? __( '本地缓存与默认头像已接管，状态自动同步。', 'wpavatar' )
-			: __( '启用文派叶子，解锁全套白标与状态汇总。', 'wpavatar' ),
-		'active_status_label' => __( '已联动', 'wpavatar' ),
-		'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
-		'manage_label'        => __( '打开设置', 'wpavatar' ),
+		array(
+			'requires_plugin'     => 'wp-china-yes',
+			'active'              => $wpcy_active,
+			'whitelabel'          => ! empty( $display['whitelabel'] ),
+			'caller_slug'         => 'wpavatar',
+			'feature_title'       => __( '文派叶子', 'wpavatar' ),
+			'feature_desc'        => __( '启用文派叶子，自动接管头像与汇总诊断。', 'wpavatar' ),
+			'active_desc'         => __( '已自动接管基础头像加速与状态诊断。', 'wpavatar' ),
+			'active_status_label' => __( '已联动', 'wpavatar' ),
+			'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
+			'manage_label'        => __( '打开设置', 'wpavatar' ),
+		),
+	),
+	array(
+		'title'       => __( '生态联动', 'wpavatar' ),
+		'whitelabel'  => ! empty( $display['whitelabel'] ),
+		'caller_slug' => 'wpavatar',
 	)
 );
 

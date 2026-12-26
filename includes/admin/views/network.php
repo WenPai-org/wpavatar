@@ -33,10 +33,10 @@ $all_cache    = ! empty( $ctx['all_cache_stats'] ) ? $ctx['all_cache_stats'] : \
 
 \Wenpai_Admin_Shell::page_head(
 	__( '网络', 'wpavatar' ),
-	__( '统一治理多站点头像策略、权限锁定与全网子站本地缓存。', 'wpavatar' ),
+	__( '统一管理多站点头像策略、锁定项与子站缓存。', 'wpavatar' ),
 	\Wenpai_Admin_UI::button_html(
 		array(
-			'label'   => __( '保存网络设置', 'wpavatar' ),
+			'label'   => __( '保存设置', 'wpavatar' ),
 			'variant' => 'primary',
 			'type'    => 'submit',
 			'form'    => 'wpavatar-network-form',
@@ -148,7 +148,7 @@ $catalog_html = \Wenpai_Admin_UI::multisite_lock_picker_html(
 \Wenpai_Admin_UI::savebar(
 	array(
 		'message'      => __( '有未保存的多站点网络策略更改', 'wpavatar' ),
-		'submit_label' => __( '保存网络设置', 'wpavatar' ),
+		'submit_label' => __( '保存设置', 'wpavatar' ),
 		'sticky_dirty' => true,
 	)
 );
@@ -201,7 +201,7 @@ if ( ! empty( $site_rows ) ) {
 	\Wenpai_Admin_UI::empty_state(
 		array(
 			'icon'  => 'server',
-			'title' => __( '暂无子站缓存目录', 'wpavatar' ),
+			'title' => __( '尚无子站缓存目录', 'wpavatar' ),
 			'desc'  => __( '访客访问子站头像后会自动按站点编号建立独立缓存目录。', 'wpavatar' ),
 		)
 	);
@@ -222,7 +222,7 @@ $net_meta = sprintf(
 		'meta_html' => '<span class="meta" id="wpavatar-net-cache-meta">' . esc_html( $net_meta ) . '</span>',
 		'actions'   => array(
 			array(
-				'label'   => __( '核验全部目录', 'wpavatar' ),
+				'label'   => __( '核验目录', 'wpavatar' ),
 				'variant' => 'secondary',
 				'attrs'   => array(
 					'id'                => 'wpavatar-net-check',
@@ -230,7 +230,7 @@ $net_meta = sprintf(
 				),
 			),
 			array(
-				'label'   => __( '清空全网缓存', 'wpavatar' ),
+				'label'   => __( '清空缓存', 'wpavatar' ),
 				'variant' => 'secondary',
 				'attrs'   => array(
 					'id'                            => 'wpavatar-net-purge-trigger',
@@ -275,17 +275,21 @@ if ( '' === $site_options_html ) {
 ob_start();
 echo '<form method="post" action="edit.php?action=wpavatar_import_site_settings" id="wpavatar-net-import-form" class="wenpai-stack">';
 wp_nonce_field( 'wpavatar_import_site_settings' );
-echo '<div class="field wenpai-field--row wenpai-field--center">';
-echo '<div class="field-label"><label class="wenpai-field__label" for="wpavatar-import-blog-id">' . esc_html__( '来源子站', 'wpavatar' ) . '</label></div>';
-echo '<div class="field-ctl"><select id="wpavatar-import-blog-id" name="import_blog_id">' . $site_options_html . '</select></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- option tags escaped above.
-echo '</div>';
+\WPAvatar\AdminViews::field_row(
+	array(
+		'id'           => 'wpavatar-import-blog-id',
+		'type'         => 'select',
+		'label'        => __( '来源子站', 'wpavatar' ),
+		'control_html' => '<select id="wpavatar-import-blog-id" name="import_blog_id">' . $site_options_html . '</select>',
+	)
+);
 $wenpai_view_html = \Wenpai_Admin_UI::card_foot_html(
 	array(
 		'start'   => true,
 		'meta'    => __( '仅更新网络默认配置模板，不会覆盖其他子站现有独立配置', 'wpavatar' ),
 		'actions' => array(
 			array(
-				'label'   => __( '导入为网络默认', 'wpavatar' ),
+				'label'   => __( '导入默认', 'wpavatar' ),
 				'variant' => 'secondary',
 				'attrs'   => array(
 					'id'                            => 'wpavatar-import-trigger',
@@ -314,7 +318,7 @@ wp_nonce_field( 'wpavatar_apply_to_all_sites' );
 $wenpai_view_html = \Wenpai_Admin_UI::gate_html(
 	array(
 		'name'    => 'wpavatar_confirm_apply_all',
-		'label'   => __( '我已知晓该操作会将当前网络默认配置覆盖写入全部子站，且无法自动撤销。', 'wpavatar' ),
+		'label'   => __( '我已确认将当前网络默认配置覆盖写入全部子站，且无法自动撤销。', 'wpavatar' ),
 		'text_id' => 'wpavatar-apply-all-gate',
 	)
 );
@@ -323,25 +327,16 @@ $wenpai_view_html = \Wenpai_Admin_UI::card_foot_html(
 	array(
 		'actions' => array(
 			array(
-				'label'      => __( '同步覆盖全部子站', 'wpavatar' ),
+				'label'      => __( '同步子站', 'wpavatar' ),
 				'variant'    => 'danger',
+				'type'       => 'submit',
 				'need_apply' => true,
 				'attrs'      => array(
-					'id'                            => 'wpavatar-apply-trigger',
-					'aria-describedby'              => 'wpavatar-apply-all-gate',
-					'data-wpavatar-confirm-trigger' => 'wpavatar-net-apply-confirm',
+					'id'               => 'wpavatar-apply-trigger',
+					'aria-describedby' => 'wpavatar-apply-all-gate',
 				),
 			),
 		),
-	)
-);
-echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
-$wenpai_view_html = \WPAvatar\AdminViews::confirm_bar_html(
-	array(
-		'id'            => 'wpavatar-net-apply-confirm',
-		'message'       => __( '请再次确认：立即将当前网络默认配置覆盖下发至全网所有子站？', 'wpavatar' ),
-		'confirm_label' => __( '确认同步覆盖', 'wpavatar' ),
-		'submit_form'   => 'wpavatar-net-apply-form',
 	)
 );
 echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.

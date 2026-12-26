@@ -111,17 +111,12 @@ class Settings {
 				'type'              => 'string',
 				'sanitize_callback' => 'wpavatar_sanitize_fallback_avatar',
 			),
-			'wpavatar_wpcy_synergy_sync' => array(
-				'type'              => 'boolean',
-				'sanitize_callback' => 'rest_sanitize_boolean',
-			),
 		);
 
 		foreach ( $delivery_specs as $opt => $args ) {
 			register_setting( 'wpavatar_delivery', $opt, $args );
 			add_filter( 'pre_update_option_' . $opt, array( __CLASS__, 'preserve_locked_option' ), 10, 3 );
 		}
-		add_filter( 'pre_update_option_wpavatar_wpcy_synergy_sync', array( __CLASS__, 'guard_wpcy_synergy_option' ), 5, 3 );
 
 		$embed_specs = array(
 			'wpavatar_shortcode_size'   => array(
@@ -168,27 +163,6 @@ class Settings {
 	 * @param string $option    Option key.
 	 * @return mixed
 	 */
-	/**
-	 * Server-side S2 unlock gate guard: preserve stored value when WP-China-Yes is inactive.
-	 *
-	 * @param mixed  $value     New value.
-	 * @param mixed  $old_value Previous value.
-	 * @param string $option    Option key.
-	 * @return mixed
-	 */
-	public static function guard_wpcy_synergy_option( $value, $old_value, $option = '' ) {
-		unset( $option );
-		$wpcy_active = class_exists( __NAMESPACE__ . '\\Compatibility', false )
-			? Compatibility::is_wp_china_yes_active()
-			: ( class_exists( 'Wenpai_Admin_UI', false )
-				? \Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' )
-				: false );
-		if ( ! $wpcy_active ) {
-			return $old_value;
-		}
-		return $value;
-	}
-
 	public static function preserve_locked_option( $value, $old_value, $option ) {
 		if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
 			return MultisiteStore::enforce_subsite_save( $value, $old_value, (string) $option );
@@ -366,11 +340,10 @@ class Settings {
 					'purging'           => __( '清空中…', 'wpavatar' ),
 					'requestFailed'     => __( '请求失败，请检查网络连接后重试', 'wpavatar' ),
 					'copiedUrl'         => __( '已复制当前解析地址', 'wpavatar' ),
-					'restoreResolve'    => __( '恢复正常解析', 'wpavatar' ),
-					'simTimeout'        => __( '模拟超时兜底', 'wpavatar' ),
-					'presetRoutesToast' => __( '已切换为仅锁定 4 项头像源配置', 'wpavatar' ),
-					'presetAllToast'    => __( '已全选全部可锁定配置项', 'wpavatar' ),
-					'presetNoneToast'   => __( '已清空锁定列表，子站将可独立修改全部配置', 'wpavatar' ),
+					'restoreResolve'    => __( '恢复解析', 'wpavatar' ),
+					'simTimeout'        => __( '模拟超时', 'wpavatar' ),
+					'unitCount'         => __( '张', 'wpavatar' ),
+					'fallbackDirect'    => __( '已回退直连', 'wpavatar' ),
 					'writableText'      => __( '目录可读写', 'wpavatar' ),
 					'unwritableText'    => __( '目录不可写', 'wpavatar' ),
 					'statusOk'          => __( '可读写', 'wpavatar' ),

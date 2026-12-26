@@ -18,7 +18,6 @@ $is_network = ! empty( $ctx['is_network'] );
 $stats      = $ctx['cache_stats'];
 $display    = isset( $ctx['display'] ) && is_array( $ctx['display'] ) ? $ctx['display'] : \WPAvatar\SuiteIntegration::display();
 $wpcy_active = class_exists( '\WPAvatar\Compatibility', false ) && \WPAvatar\Compatibility::is_wp_china_yes_active();
-$wpcy_synergy_sync = (bool) $get_opt( 'wpavatar_wpcy_synergy_sync', 1 );
 
 $enable_cravatar = (bool) $get_opt( 'wpavatar_enable_cravatar', 1 );
 $cdn_type        = wpavatar_sanitize_cdn_type( $get_opt( 'wpavatar_cdn_type', 'cravatar_route' ) );
@@ -28,7 +27,9 @@ $timeout         = wpavatar_sanitize_timeout( $get_opt( 'wpavatar_timeout', 5 ) 
 
 $enable_cache = (bool) $get_opt( 'wpavatar_enable_cache', 1 );
 $cache_expire = wpavatar_sanitize_cache_expire( $get_opt( 'wpavatar_cache_expire', 7 ) );
-$cache_path   = wpavatar_sanitize_cache_path( $get_opt( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR ) );
+$cache_path        = wpavatar_sanitize_cache_path( $get_opt( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR ) );
+$cache_rel_value   = (string) preg_replace( '#^wp-content/#', '', wpavatar_get_relative_cache_dir( $cache_path ) );
+$cache_rel_default = (string) preg_replace( '#^wp-content/#', '', wpavatar_get_relative_cache_dir( WPAVATAR_CACHE_DIR ) );
 
 $fallback_mode   = (bool) $get_opt( 'wpavatar_fallback_mode', 1 );
 $fallback_avatar = wpavatar_sanitize_fallback_avatar( $get_opt( 'wpavatar_fallback_avatar', 'default' ) );
@@ -154,12 +155,14 @@ $timeout_html = '<span class="field-addon"><input type="number" id="wpavatar_tim
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_timeout',
-		'type'         => 'number',
-		'label'        => __( '回源超时阈值', 'wpavatar' ),
-		'tip'          => __( '源站超过该秒数仍未响应时终止等待并走本地兜底逻辑，有效范围 1 至 30 秒。', 'wpavatar' ),
-		'locked'       => $lock_timeout,
-		'control_html' => $timeout_html,
+		'id'                  => 'wpavatar_timeout',
+		'type'                => 'number',
+		'label'               => __( '回源超时阈值', 'wpavatar' ),
+		'tip'                 => __( '源站超过该秒数仍未响应时终止等待并走本地兜底逻辑，有效范围 1 至 30 秒。', 'wpavatar' ),
+		'locked'              => $lock_timeout,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $timeout_html,
 	)
 );
 
@@ -169,21 +172,18 @@ $lock_custom = $is_locked( 'wpavatar_custom_cdn' );
 $is_custom   = 'custom' === $cdn_type;
 
 ob_start();
-$seg_html  = '<div class="seg seg--radio" role="radiogroup" aria-label="' . esc_attr__( '域名分发方式', 'wpavatar' ) . '">';
-$seg_items = array(
-	'cravatar_route' => __( 'Cravatar 官方线路', 'wpavatar' ),
-	'custom'         => __( '自定义反代域名', 'wpavatar' ),
+$seg_html = \Wenpai_Admin_UI::seg_radio_html(
+	array(
+		'name'     => $lock_type ? '' : 'wpavatar_cdn_type',
+		'value'    => $cdn_type,
+		'label'    => __( '域名分发方式', 'wpavatar' ),
+		'disabled' => $lock_type,
+		'items'    => array(
+			'cravatar_route' => __( 'Cravatar 官方线路', 'wpavatar' ),
+			'custom'         => __( '自定义反代域名', 'wpavatar' ),
+		),
+	)
 );
-foreach ( $seg_items as $val => $lbl ) {
-	$seg_html .= '<label>';
-	$seg_html .= '<input type="radio"'
-		. ( $lock_type ? '' : ' name="wpavatar_cdn_type"' )
-		. ' value="' . esc_attr( $val ) . '"'
-		. checked( $cdn_type, $val, false )
-		. disabled( $lock_type, true, false ) . '>';
-	$seg_html .= '<span>' . esc_html( $lbl ) . '</span></label>';
-}
-$seg_html .= '</div>';
 
 \WPAvatar\AdminViews::field_row(
 	array(
@@ -227,7 +227,7 @@ $custom_fold_body = (string) ob_get_clean();
 		'items' => array(
 			array(
 				'icon'      => 'link',
-				'title'     => __( '自定义加速域名（可选）', 'wpavatar' ),
+				'title'     => __( '自定义加速域名', 'wpavatar' ),
 				'desc'      => $is_custom && '' !== $custom_cdn
 					? sprintf(
 						/* translators: %s: custom CDN hostname */
@@ -303,18 +303,20 @@ $expire_html = '<span class="field-addon"><input type="number" id="wpavatar_cach
 $lock_path = $is_locked( 'wpavatar_cache_path' );
 $path_html = '<input type="text" id="wpavatar_cache_path" class="regular-text"'
 	. ( $lock_path ? '' : ' name="wpavatar_cache_path"' )
-	. ' value="' . esc_attr( $cache_path ) . '"'
-	. ' placeholder="' . esc_attr( WPAVATAR_CACHE_DIR ) . '"'
+	. ' value="' . esc_attr( $cache_rel_value ) . '"'
+	. ' placeholder="' . esc_attr( $cache_rel_default ) . '"'
 	. disabled( $lock_path, true, false ) . '>';
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_cache_path',
-		'type'         => 'text',
-		'label'        => __( '缓存存储目录', 'wpavatar' ),
-		'tip'          => __( '必须位于 wp-content 目录内部且不含外部符号链接；多站点环境会自动按站点编号建立独立子目录。', 'wpavatar' ),
-		'locked'       => $lock_path,
-		'control_html' => $path_html,
+		'id'                  => 'wpavatar_cache_path',
+		'type'                => 'text',
+		'label'               => __( '缓存存储目录', 'wpavatar' ),
+		'tip'                 => __( '填写相对于 wp-content 的子目录路径且不含外部符号链接；多站点环境会自动按站点编号建立独立子目录。', 'wpavatar' ),
+		'locked'              => $lock_path,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $path_html,
 		'attrs'        => array(
 			'data-wenpai-depends-on'    => 'wpavatar_enable_cache',
 			'data-wenpai-depends-value' => '1',
@@ -380,12 +382,14 @@ echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNo
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_fallback_mode',
-		'type'         => 'toggle',
-		'label'        => __( '超时自动兜底', 'wpavatar' ),
-		'tip'          => __( '源站超时或图片加载异常时，浏览器自动切换为下方选定的本地内置头像，避免出现裂图。', 'wpavatar' ),
-		'locked'       => $is_locked( 'wpavatar_fallback_mode' ),
-		'control_html' => \WPAvatar\AdminViews::switch_html(
+		'id'                  => 'wpavatar_fallback_mode',
+		'type'                => 'toggle',
+		'label'               => __( '超时自动兜底', 'wpavatar' ),
+		'tip'                 => __( '源站超时或图片加载异常时，浏览器自动切换为下方选定的本地内置头像，避免出现裂图。', 'wpavatar' ),
+		'locked'              => $is_locked( 'wpavatar_fallback_mode' ),
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => \WPAvatar\AdminViews::switch_html(
 			array(
 				'id'       => 'wpavatar_fallback_mode',
 				'name'     => 'wpavatar_fallback_mode',
@@ -398,13 +402,15 @@ echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNo
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'option_key'   => 'wpavatar_fallback_avatar',
-		'type'         => 'choice',
-		'align_top'    => true,
-		'label'        => __( '内置兜底头像', 'wpavatar' ),
-		'tip'          => __( '全部图片均内置于插件本地目录，无需发起任何外部网络请求即可瞬时兜底显示。', 'wpavatar' ),
-		'locked'       => $is_locked( 'wpavatar_fallback_avatar' ),
-		'control_html' => \WPAvatar\AdminViews::fallback_picker_html(
+		'option_key'          => 'wpavatar_fallback_avatar',
+		'type'                => 'choice',
+		'align_top'           => true,
+		'label'               => __( '内置兜底头像', 'wpavatar' ),
+		'tip'                 => __( '全部图片均内置于插件本地目录，无需发起任何外部网络请求即可瞬时兜底显示。', 'wpavatar' ),
+		'locked'              => $is_locked( 'wpavatar_fallback_avatar' ),
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => \WPAvatar\AdminViews::fallback_picker_html(
 			'wpavatar_fallback_avatar',
 			$fallback_avatar,
 			$is_locked( 'wpavatar_fallback_avatar' )
@@ -426,57 +432,47 @@ $seo_example = str_replace( '%s', __( '文派支持', 'wpavatar' ), '' !== trim(
 
 \WPAvatar\AdminViews::field_row(
 	array(
-		'id'           => 'wpavatar_seo_alt',
-		'type'         => 'text',
-		'label'        => __( '图片替代文本', 'wpavatar' ),
+		'id'                  => 'wpavatar_seo_alt',
+		'type'                => 'text',
+		'label'               => __( '图片替代文本', 'wpavatar' ),
 		/* translators: placeholder values formatted by sprintf. */
-		'tip'          => __( '使用 %s 自动替换为评论者昵称或用户显示名称，有助于无障碍阅读与图片语义识别。', 'wpavatar' ),
-		'desc_html'    => '<span id="wpavatar-seo-preview">' . sprintf(
+		'tip'                 => __( '使用 %s 自动替换为评论者昵称或用户显示名称，有助于无障碍阅读与图片语义识别。', 'wpavatar' ),
+		'desc_html'           => '<span id="wpavatar-seo-preview">' . sprintf(
 			/* translators: %s: rendered alt attribute value */
 			esc_html__( '当前输出示例：alt="%s"', 'wpavatar' ),
 			esc_html( $seo_example )
 		) . '</span>',
-		'locked'       => $lock_seo,
-		'control_html' => $seo_input,
+		'locked'              => $lock_seo,
+		'network_lock_toggle' => $is_network,
+		'lock_disabled'       => ! empty( $ctx['network_enforce'] ),
+		'control_html'        => $seo_input,
 	)
 );
 
 \Wenpai_Admin_UI::card_close();
 
-// Card 4: WPCY ecosystem synergy (S2 native unlock gate, core avatar acceleration remains free).
-\Wenpai_Admin_UI::card_open( array( 'title' => __( '生态协同', 'wpavatar' ), 'icon' => 'wpcy' ) );
-$synergy_disabled = ! $wpcy_active || $is_locked( 'wpavatar_wpcy_synergy_sync' );
-$synergy_control  = \WPAvatar\AdminViews::switch_html( array( 'id' => 'wpavatar_wpcy_synergy_sync', 'name' => 'wpavatar_wpcy_synergy_sync', 'checked' => $wpcy_active && $wpcy_synergy_sync, 'disabled' => $synergy_disabled ) )
-	. \Wenpai_Admin_UI::unlock_gate_html(
+// Card 4: Honest read-only WPCY ecosystem status card (automatic takeover, no fake switch).
+\Wenpai_Admin_UI::ecosystem_card(
+	array(
 		array(
 			'requires_plugin'     => 'wp-china-yes',
 			'active'              => $wpcy_active,
 			'whitelabel'          => ! empty( $display['whitelabel'] ),
-			'inline'              => true,
-			'feature_desc'        => $wpcy_active
-				? __( '已联动文派叶子，白标与状态同步已就绪。', 'wpavatar' )
-				: __( '启用文派叶子，解锁白标隐藏与诊断汇总。', 'wpavatar' ),
+			'caller_slug'         => 'wpavatar',
+			'feature_title'       => __( '文派叶子', 'wpavatar' ),
+			'feature_desc'        => __( '启用文派叶子，自动接管头像与汇总诊断。', 'wpavatar' ),
+			'active_desc'         => __( '已自动接管基础头像加速与状态诊断。', 'wpavatar' ),
 			'active_status_label' => __( '已联动', 'wpavatar' ),
 			'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
 			'manage_label'        => __( '打开设置', 'wpavatar' ),
-		)
-	);
-$synergy_attrs = $wpcy_active
-	? array( 'data-wenpai-requires-plugin' => 'wp-china-yes' )
-	: array( 'data-wenpai-requires-plugin' => 'wp-china-yes', 'data-wenpai-plugin-locked' => '1' );
-\WPAvatar\AdminViews::field_row(
+		),
+	),
 	array(
-		'id'           => 'wpavatar_wpcy_synergy_sync',
-		'type'         => 'toggle',
-		'align_top'    => true,
-		'label'        => __( '文派叶子协同接管与诊断同步', 'wpavatar' ),
-		'tip'          => __( '与文派叶子同步头像健康状态并继承白标，避免重复头像钩子冲突。', 'wpavatar' ),
-		'locked'       => $is_locked( 'wpavatar_wpcy_synergy_sync' ),
-		'attrs'        => $synergy_attrs,
-		'control_html' => $synergy_control,
+		'title'       => __( '生态联动', 'wpavatar' ),
+		'whitelabel'  => ! empty( $display['whitelabel'] ),
+		'caller_slug' => 'wpavatar',
 	)
 );
-\Wenpai_Admin_UI::card_close();
 
 \Wenpai_Admin_UI::savebar(
 	array(

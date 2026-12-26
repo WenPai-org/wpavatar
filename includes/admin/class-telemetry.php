@@ -111,7 +111,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Telemetry', false ) ) {
 					'version'           => defined( 'WPAVATAR_VERSION' ) ? (string) WPAVATAR_VERSION : '',
 					'homepage_url'      => 'https://wpcy.com/avatar',
 					'docs_url'          => 'https://wpcy.com/document',
-					'support_url'       => 'https://meta.cyberforums.com/c/wenpai/2',
+					'support_url'       => 'https://meta.cyberforums.com/c/wenpai-org/2',
 					'multisite_profile' => 'M1',
 					'store'             => class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ? MultisiteStore::store() : null,
 					'diagnostics'       => array( __CLASS__, 'diagnostics_payload' ),

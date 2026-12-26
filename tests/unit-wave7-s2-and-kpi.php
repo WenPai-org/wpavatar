@@ -194,18 +194,17 @@ $assert(
 	'Overview renders native S2 locked unlock_gate at canonical bottom position after core split cards'
 );
 $assert(
-	false !== strpos( $del_locked, 'data-wenpai-plugin-locked="1"' )
+	false !== strpos( $del_locked, 'wenpai-ecosystem-card' )
 	&& false !== strpos( $del_locked, 'data-wenpai-unlock-state="locked"' )
-	&& (bool) preg_match( '/id="wpavatar_wpcy_synergy_sync"[^>]*disabled="disabled"/s', $del_locked ),
-	'Delivery view renders disabled wpavatar_wpcy_synergy_sync toggle + inline locked unlock_gate when WPCY is inactive'
+	&& false === strpos( $del_locked, 'wpavatar_wpcy_synergy_sync' ),
+	'Delivery view renders honest ecosystem_card without dead wpavatar_wpcy_synergy_sync switch when WPCY is inactive'
 );
 
-// 2. Server-side save guard rejects forged update when WPCY inactive and preserves old value.
-$GLOBALS['wpavatar_w7']['options']['wpavatar_wpcy_synergy_sync'] = 0;
-update_option( 'wpavatar_wpcy_synergy_sync', 1 );
+// 2. Dead wpavatar_wpcy_synergy_sync toggle is removed from Settings registration (owner decision #20581).
 $assert(
-	0 === (int) get_option( 'wpavatar_wpcy_synergy_sync', 0 ),
-	'Server-side pre_update_option guard rejects forged wpavatar_wpcy_synergy_sync mutation while WPCY is inactive'
+	false === strpos( $ov_locked, 'wpavatar_wpcy_synergy_sync' )
+	&& false !== strpos( $ov_locked, 'wenpai-ecosystem-card' ),
+	'Overview uses canonical D-58 ecosystem_card without dead toggle'
 );
 
 // 3. Unlocked state (wenpai_is_wp_china_yes_active => true).
@@ -220,16 +219,11 @@ $assert(
 );
 $assert(
 	false !== strpos( $del_unlocked, 'data-wenpai-unlock-state="unlocked"' )
-	&& ! preg_match( '/id="wpavatar_wpcy_synergy_sync"[^>]*disabled="disabled"/s', $del_unlocked ),
-	'Delivery view enables wpavatar_wpcy_synergy_sync toggle when WPCY is active'
-);
-update_option( 'wpavatar_wpcy_synergy_sync', 1 );
-$assert(
-	1 === (int) get_option( 'wpavatar_wpcy_synergy_sync', 0 ),
-	'Server-side guard permits saving wpavatar_wpcy_synergy_sync when WPCY is active'
+	&& false !== strpos( $del_unlocked, '已联动' ),
+	'Delivery view renders unlocked ecosystem_card status when WPCY is active'
 );
 
-// 4. White-label hides official external wpcy.com / wenpai.org links in unlock_gate.
+// 4. White-label hides official external wpcy.com / wenpai.org links in ecosystem_card and profile description.
 remove_all_filters( 'wenpai_is_wp_china_yes_active' );
 add_filter( 'wenpai_is_wp_china_yes_active', static fn(): bool => false );
 add_filter(
@@ -238,17 +232,18 @@ add_filter(
 );
 $ov_wl  = $render_view( 'overview' );
 $del_wl = $render_view( 'delivery' );
-$ov_pos = strpos( $ov_wl, 'data-wenpai-unlock-gate="wp-china-yes"' );
-$ov_seg = false !== $ov_pos ? substr( $ov_wl, $ov_pos, 900 ) : '';
 $assert(
-	'' !== $ov_seg && false === strpos( $ov_seg, 'wpcy.com' ) && false === strpos( $ov_seg, 'wenpai.org' ),
-	'White-label hides wpcy.com and wenpai.org links inside Overview unlock_gate'
+	false === strpos( $ov_wl, 'wenpai-ecosystem-card' ) && false === strpos( $ov_wl, 'https://wpcy.com' ) && false === strpos( $ov_wl, 'https://wenpai.org' ),
+	'White-label hides wpcy.com and wenpai.org links inside Overview ecosystem_card'
 );
-$dl_pos = strpos( $del_wl, 'data-wenpai-unlock-gate="wp-china-yes"' );
-$dl_seg = false !== $dl_pos ? substr( $del_wl, $dl_pos, 900 ) : '';
 $assert(
-	'' !== $dl_seg && false === strpos( $dl_seg, 'wpcy.com' ) && false === strpos( $dl_seg, 'wenpai.org' ),
-	'White-label hides wpcy.com and wenpai.org links inside Delivery unlock_gate'
+	false === strpos( $del_wl, 'wpcy.com' ) && false === strpos( $del_wl, 'wenpai.org' ),
+	'White-label hides wpcy.com and wenpai.org links inside Delivery ecosystem_card'
+);
+$wl_profile_desc = \WPAvatar\Cravatar::modify_profile_picture_description( 'orig' );
+$assert(
+	'orig' === $wl_profile_desc && false === strpos( $wl_profile_desc, 'cravatar.com' ),
+	'White-label suppresses cravatar.com link on WordPress user profile screen'
 );
 remove_all_filters( 'wenpai_plugin_display' );
 remove_all_filters( 'wenpai_is_wp_china_yes_active' );

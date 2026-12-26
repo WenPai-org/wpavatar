@@ -322,13 +322,19 @@ class Network {
 			}
 		}
 
-		if ( isset( $_POST['_wenpai_lock_scope'] ) && 'delivery' === sanitize_key( wp_unslash( (string) $_POST['_wenpai_lock_scope'] ) ) && class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
-			$submitted = isset( $_POST['_wenpai_locked_keys'] )
-				? array_map( 'sanitize_key', (array) wp_unslash( $_POST['_wenpai_locked_keys'] ) )
-				: array();
-			$scoped    = array_values( array_intersect( MultisiteStore::DELIVERY_LOCK_KEYS, $submitted ) );
-			$other     = array_values( array_diff( MultisiteStore::get_locked_keys(), MultisiteStore::DELIVERY_LOCK_KEYS ) );
-			MultisiteStore::set_locked_keys( array_merge( $other, $scoped ) );
+		if ( isset( $_POST['_wenpai_lock_scope'] ) && class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
+			$lock_scope = sanitize_key( wp_unslash( (string) $_POST['_wenpai_lock_scope'] ) );
+			$scope_keys = 'delivery' === $lock_scope
+				? MultisiteStore::DELIVERY_LOCK_KEYS
+				: ( 'embeds' === $lock_scope ? MultisiteStore::EMBEDS_LOCK_KEYS : array() );
+			if ( ! empty( $scope_keys ) ) {
+				$submitted = isset( $_POST['_wenpai_locked_keys'] )
+					? array_map( 'sanitize_key', (array) wp_unslash( $_POST['_wenpai_locked_keys'] ) )
+					: array();
+				$scoped    = array_values( array_intersect( $scope_keys, $submitted ) );
+				$other     = array_values( array_diff( MultisiteStore::get_locked_keys(), $scope_keys ) );
+				MultisiteStore::set_locked_keys( array_merge( $other, $scoped ) );
+			}
 		}
 
 		$redirect_tab = AdminViews::resolve_tab( $current_tab, true );

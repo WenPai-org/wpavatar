@@ -236,7 +236,7 @@ final class SuiteIntegration {
 				if ( 0 === strpos( $cleaned, '<svg' ) ) {
 					$cleaned = (string) preg_replace(
 						'/<svg\b/',
-						'<svg class="wpavatar-brand-mark-svg" aria-hidden="true" focusable="false"',
+						'<svg class="wpavatar-brand-mark-svg" data-wenpai-art="1" aria-hidden="true" focusable="false"',
 						$cleaned,
 						1
 					);

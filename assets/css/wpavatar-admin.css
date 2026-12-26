@@ -591,14 +591,4 @@
   gap: var(--wenpai-space-2);
 }
 
-/* Canonical bottom Overview S2 unlock gate: match card geometry & padding rhythm */
-.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-stack > .wenpai-unlock-gate {
-  padding: var(--wenpai-space-5) var(--wenpai-space-7);
-  border-color: var(--wenpai-line-card);
-  border-radius: var(--wenpai-radius);
-  background: var(--wenpai-card);
-}
 
-.wenpai-app[data-wenpai-product="wpavatar"] .wenpai-field--toggle .wenpai-unlock-gate--inline {
-  margin-top: var(--wenpai-space-3);
-}

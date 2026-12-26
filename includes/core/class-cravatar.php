@@ -45,14 +45,14 @@ class Cravatar {
 		if ( file_exists( WPAVATAR_PLUGIN_DIR . 'assets/images/wapuu.png' ) ) {
 			$avatars['wapuu'] = array(
 				'url'  => WPAVATAR_PLUGIN_URL . 'assets/images/wapuu.png',
-				'name' => __( '文派Wapuu', 'wpavatar' ),
+				'name' => __( '文派瓦普', 'wpavatar' ),
 			);
 		}
 
 		if ( file_exists( WPAVATAR_PLUGIN_DIR . 'assets/images/wapuu-china.png' ) ) {
 			$avatars['wapuu-china'] = array(
 				'url'  => WPAVATAR_PLUGIN_URL . 'assets/images/wapuu-china.png',
-				'name' => __( '中国Wapuu', 'wpavatar' ),
+				'name' => __( '中国瓦普', 'wpavatar' ),
 			);
 		}
 
@@ -73,7 +73,13 @@ class Cravatar {
 		return $avatars;
 	}
 
-	public static function modify_profile_picture_description() {
+	public static function modify_profile_picture_description( $description = '' ) {
+		if ( class_exists( __NAMESPACE__ . '\\SuiteIntegration', false ) ) {
+			$display = SuiteIntegration::display();
+			if ( ! empty( $display['hide_links'] ) || ! empty( $display['whitelabel'] ) ) {
+				return (string) $description;
+			}
+		}
 		return '<a href="https://cravatar.com" target="_blank" rel="noopener noreferrer">' . __( '您可以在初认头像修改您的资料图片', 'wpavatar' ) . '</a>';
 	}
 
@@ -217,7 +223,7 @@ class Cravatar {
 				$user = get_user_by( 'email', $id_or_email );
 			}
 
-			$alt_text = $user ? str_replace( '%s', $user->display_name, $seo_alt ) : __( 'User avatar', 'wpavatar' );
+			$alt_text = $user ? str_replace( '%s', $user->display_name, $seo_alt ) : __( '用户头像', 'wpavatar' );
 			$avatar   = preg_replace( '/alt=([\'"])[^\'"]*\\1/', "alt='" . esc_attr( $alt_text ) . "'", $avatar );
 		}
 

@@ -34,8 +34,23 @@ if ( ! class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
 			'wpavatar_cravatar_route',
 			'wpavatar_cdn_type',
 			'wpavatar_custom_cdn',
+			'wpavatar_timeout',
 			'wpavatar_enable_cache',
 			'wpavatar_cache_expire',
+			'wpavatar_cache_path',
+			'wpavatar_fallback_mode',
+			'wpavatar_fallback_avatar',
+			'wpavatar_seo_alt',
+		);
+
+		const EMBEDS_LOCK_KEYS = array(
+			'wpavatar_shortcode_size',
+			'wpavatar_shortcode_shape',
+			'wpavatar_shortcode_class',
+			'wpavatar_commenters_count',
+			'wpavatar_commenters_size',
+			'wpavatar_users_count',
+			'wpavatar_users_size',
 		);
 
 		/**

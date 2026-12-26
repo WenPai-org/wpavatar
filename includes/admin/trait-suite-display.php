@@ -58,7 +58,7 @@ trait SuiteDisplayTrait {
 			'homepage_url' => 'https://wpcy.com/avatar',
 			'docs_url'     => 'https://wpcy.com/document',
 			'cravatar_url' => 'https://cravatar.com',
-			'feedback_url' => 'https://meta.cyberforums.com/c/wenpai/2',
+			'feedback_url' => 'https://meta.cyberforums.com/c/wenpai-org/2',
 			'help_url'     => '',
 			'icon_style'   => 'brand',
 			'logo_url'     => '',
