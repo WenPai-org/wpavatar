@@ -84,7 +84,8 @@ function wpavatar_purge_cache_ajax() {
 		}
 	}
 
-	$stats = \WPAvatar\Cache::get_cache_stats();
+	\WPAvatar\Cache::invalidate_stats_cache( is_multisite() );
+	$stats = \WPAvatar\Cache::get_cache_stats( true );
 	wp_send_json_success(
 		array(
 			/* translators: %d: Number of cache files deleted. */
@@ -151,7 +152,8 @@ function wpavatar_purge_all_cache_ajax() {
 		}
 	}
 
-	$all_stats = \WPAvatar\Cache::get_all_cache_stats();
+	\WPAvatar\Cache::invalidate_stats_cache( true );
+	$all_stats = \WPAvatar\Cache::get_all_cache_stats( true );
 	wp_send_json_success(
 		array(
 			/* translators: %d: Number of cache files deleted across all sites. */
@@ -162,6 +164,8 @@ function wpavatar_purge_all_cache_ajax() {
 				'writable'             => $all_stats['writable'],
 				'site_count'           => $all_stats['site_count'],
 				'total_files'          => $all_stats['total_files'],
+				'total_size_value'     => $all_stats['total_size_value'],
+				'total_size_unit'      => $all_stats['total_size_unit'],
 				'total_size_formatted' => $all_stats['total_size_formatted'],
 				'sites'                => $all_stats['sites'],
 			),
@@ -178,7 +182,7 @@ function wpavatar_check_cache_ajax() {
 		return;
 	}
 
-	$stats = \WPAvatar\Cache::get_cache_stats();
+	$stats = \WPAvatar\Cache::get_cache_stats( true );
 	wp_send_json_success(
 		array(
 			'message' => sprintf(
@@ -211,7 +215,7 @@ function wpavatar_check_all_cache_ajax() {
 		return;
 	}
 
-	$all_stats = \WPAvatar\Cache::get_all_cache_stats();
+	$all_stats = \WPAvatar\Cache::get_all_cache_stats( true );
 	wp_send_json_success(
 		array(
 			'message' => sprintf(
@@ -226,6 +230,8 @@ function wpavatar_check_all_cache_ajax() {
 				'writable'             => $all_stats['writable'],
 				'site_count'           => $all_stats['site_count'],
 				'total_files'          => $all_stats['total_files'],
+				'total_size_value'     => $all_stats['total_size_value'],
+				'total_size_unit'      => $all_stats['total_size_unit'],
 				'total_size_formatted' => $all_stats['total_size_formatted'],
 				'sites'                => $all_stats['sites'],
 			),
@@ -269,7 +275,14 @@ add_action(
 
 		if ( is_admin() ) {
 			$should_init_settings = true;
-			if ( is_multisite() && get_site_option( 'wpavatar_network_enforce', 0 ) && ! is_network_admin() ) {
+			if (
+				is_multisite()
+				&& get_site_option( 'wpavatar_network_enabled', 1 )
+				&& get_site_option( 'wpavatar_network_enforce', 0 )
+				&& ! is_network_admin()
+				&& function_exists( 'is_super_admin' )
+				&& ! is_super_admin()
+			) {
 				$should_init_settings = false;
 			}
 			if ( $should_init_settings ) {
@@ -292,6 +305,56 @@ add_action(
 );
 
 /**
+ * Safely replace plain-text Gravatar mentions with Cravatar on relevant admin screens,
+ * skipping white-label mode and preserving URLs/hostnames untouched.
+ *
+ * @param string $translated_text Translated text.
+ * @return string
+ */
+function wpavatar_replace_gravatar_copy( $translated_text ) {
+	static $in_filter = false;
+
+	if ( $in_filter || false === stripos( (string) $translated_text, 'gravatar' ) ) {
+		return $translated_text;
+	}
+	if ( ! wpavatar_get_option( 'wpavatar_enable_cravatar', 1 ) ) {
+		return $translated_text;
+	}
+
+	$current_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$screen_id      = $current_screen ? $current_screen->id : '';
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
+	$is_relevant = ( 'options-discussion' === $screen_id || 'edit-comments' === $screen_id || 'comment' === $screen_id || 'profile' === $screen_id || 'user-edit' === $screen_id || ( isset( $_GET['page'] ) && 'discussion' === sanitize_key( wp_unslash( (string) $_GET['page'] ) ) ) );
+	if ( ! $is_relevant ) {
+		return $translated_text;
+	}
+
+	$in_filter = true;
+	$is_wl     = class_exists( '\WPAvatar\SuiteIntegration', false ) && ! empty( \WPAvatar\SuiteIntegration::display()['whitelabel'] );
+	$in_filter = false;
+	if ( $is_wl ) {
+		return $translated_text;
+	}
+
+	$replaced = preg_replace_callback(
+		'~(https?://[^\s<>"\']+|(?:[a-z0-9-]+\.)*gravatar\.[a-z]{2,}(?:/[^\s<>"\']*)?)|((?<![A-Za-z0-9_.-])Gravatar(?![A-Za-z0-9_.-]))|((?<![A-Za-z0-9_.-])gravatar(?![A-Za-z0-9_.-]))~',
+		static function ( array $m ): string {
+			if ( '' !== $m[1] ) {
+				return $m[1];
+			}
+			if ( isset( $m[2] ) && '' !== $m[2] ) {
+				return 'Cravatar';
+			}
+			return 'cravatar';
+		},
+		(string) $translated_text
+	);
+
+	return is_string( $replaced ) ? $replaced : $translated_text;
+}
+
+/**
  * Replace Gravatar text with Cravatar in relevant admin screens.
  *
  * @param string $translated_text Translated text.
@@ -301,24 +364,7 @@ add_action(
  */
 function wpavatar_replace_gravatar_text( $translated_text, $text, $domain ) {
 	unset( $text, $domain );
-	if ( ! wpavatar_get_option( 'wpavatar_enable_cravatar', 1 ) ) {
-		return $translated_text;
-	}
-
-	$current_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	$screen_id      = $current_screen ? $current_screen->id : '';
-
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
-	$is_discussion_page = ( 'options-discussion' === $screen_id || ( isset( $_GET['page'] ) && 'discussion' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) );
-	$is_comments_page   = ( 'edit-comments' === $screen_id || 'comment' === $screen_id );
-	$is_profile_page    = ( 'profile' === $screen_id || 'user-edit' === $screen_id );
-
-	if ( $is_discussion_page || $is_comments_page || $is_profile_page ) {
-		$translated_text = str_replace( 'Gravatar', 'Cravatar', $translated_text );
-		$translated_text = str_replace( 'gravatar', 'cravatar', $translated_text );
-	}
-
-	return $translated_text;
+	return wpavatar_replace_gravatar_copy( $translated_text );
 }
 
 /**
@@ -332,22 +378,7 @@ function wpavatar_replace_gravatar_text( $translated_text, $text, $domain ) {
  */
 function wpavatar_replace_gravatar_text_plural( $translated_text, $single, $plural, $number ) {
 	unset( $single, $plural, $number );
-	if ( ! wpavatar_get_option( 'wpavatar_enable_cravatar', 1 ) ) {
-		return $translated_text;
-	}
-
-	$current_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	$screen_id      = $current_screen ? $current_screen->id : '';
-
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
-	$is_relevant_page = ( 'options-discussion' === $screen_id || 'edit-comments' === $screen_id || 'comment' === $screen_id || 'profile' === $screen_id || 'user-edit' === $screen_id || ( isset( $_GET['page'] ) && 'discussion' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) );
-
-	if ( $is_relevant_page ) {
-		$translated_text = str_replace( 'Gravatar', 'Cravatar', $translated_text );
-		$translated_text = str_replace( 'gravatar', 'cravatar', $translated_text );
-	}
-
-	return $translated_text;
+	return wpavatar_replace_gravatar_copy( $translated_text );
 }
 
 /**
@@ -368,28 +399,10 @@ function wpavatar_get_option( $option_name, $default = false ) {
 register_activation_hook(
 	__FILE__,
 	function () {
-		add_option( 'wpavatar_enable_cravatar', 1 );
-		add_option( 'wpavatar_cdn_type', 'cravatar_route' );
-		add_option( 'wpavatar_cravatar_route', 'cravatar.com' );
-		add_option( 'wpavatar_custom_cdn', '' );
-		add_option( 'wpavatar_timeout', 5 );
-
-		add_option( 'wpavatar_enable_cache', 1 );
-		add_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
-		add_option( 'wpavatar_cache_expire', 7 );
-
-		add_option( 'wpavatar_seo_alt', '%s的头像' );
-		add_option( 'wpavatar_fallback_mode', 1 );
-		add_option( 'wpavatar_fallback_avatar', 'default' );
-
-		add_option( 'wpavatar_shortcode_size', 96 );
-		add_option( 'wpavatar_shortcode_class', 'wpavatar' );
-		add_option( 'wpavatar_shortcode_shape', 'square' );
-
-		add_option( 'wpavatar_commenters_count', 15 );
-		add_option( 'wpavatar_commenters_size', 45 );
-		add_option( 'wpavatar_users_count', 15 );
-		add_option( 'wpavatar_users_size', 40 );
+		$defaults = \WPAvatar\MultisiteStore::defaults();
+		foreach ( $defaults as $option_name => $default_val ) {
+			add_option( $option_name, $default_val );
+		}
 
 		wp_mkdir_p( WPAVATAR_CACHE_DIR );
 
@@ -400,56 +413,22 @@ register_activation_hook(
 
 		$htaccess_file = rtrim( WPAVATAR_CACHE_DIR, '/\\' ) . '/.htaccess';
 		if ( ! file_exists( $htaccess_file ) ) {
-			$htaccess_content  = "# Prevent directory listing\n";
-			$htaccess_content .= "Options -Indexes\n";
-			$htaccess_content .= "# Cache images for one week\n";
-			$htaccess_content .= "<IfModule mod_expires.c>\n";
-			$htaccess_content .= "ExpiresActive On\n";
-			$htaccess_content .= "ExpiresByType image/jpeg \"access plus 1 week\"\n";
-			$htaccess_content .= "</IfModule>\n";
+			$htaccess_content  = "# Prevent directory listing\nOptions -Indexes\n# Cache images for one week\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg \"access plus 1 week\"\n</IfModule>\n";
 			@file_put_contents( $htaccess_file, $htaccess_content );
 		}
 
 		if ( is_multisite() ) {
 			add_site_option( 'wpavatar_network_enabled', 1 );
 			add_site_option( 'wpavatar_network_enforce', 0 );
+			add_site_option( 'wpavatar_network_controlled_options', array( 'wpavatar_enable_cravatar', 'wpavatar_cdn_type', 'wpavatar_cravatar_route', 'wpavatar_custom_cdn' ) );
 
-			$default_controlled = array(
-				'wpavatar_enable_cravatar',
-				'wpavatar_cdn_type',
-				'wpavatar_cravatar_route',
-				'wpavatar_custom_cdn',
-			);
-			add_site_option( 'wpavatar_network_controlled_options', $default_controlled );
-
-			foreach ( array(
-				'wpavatar_enable_cravatar',
-				'wpavatar_cdn_type',
-				'wpavatar_cravatar_route',
-				'wpavatar_custom_cdn',
-				'wpavatar_timeout',
-				'wpavatar_enable_cache',
-				'wpavatar_cache_path',
-				'wpavatar_cache_expire',
-				'wpavatar_seo_alt',
-				'wpavatar_fallback_mode',
-				'wpavatar_fallback_avatar',
-				'wpavatar_shortcode_size',
-				'wpavatar_shortcode_class',
-				'wpavatar_shortcode_shape',
-				'wpavatar_commenters_count',
-				'wpavatar_commenters_size',
-				'wpavatar_users_count',
-				'wpavatar_users_size',
-			) as $option_name ) {
+			foreach ( array_keys( $defaults ) as $option_name ) {
 				add_site_option( $option_name, get_option( $option_name ) );
 			}
 
 			if ( ! is_main_site() ) {
-				$blog_id   = get_current_blog_id();
-				$cache_dir = trailingslashit( WPAVATAR_CACHE_DIR ) . 'site-' . $blog_id;
+				$cache_dir = trailingslashit( WPAVATAR_CACHE_DIR ) . 'site-' . get_current_blog_id();
 				wp_mkdir_p( $cache_dir );
-
 				$site_index = $cache_dir . '/index.php';
 				if ( ! file_exists( $site_index ) ) {
 					@file_put_contents( $site_index, '<?php // Silence is golden.' );
@@ -467,6 +446,7 @@ register_deactivation_hook(
 	__FILE__,
 	function () {
 		wp_clear_scheduled_hook( 'wpavatar_purge_cache' );
+		wp_clear_scheduled_hook( 'wpavatar_prewarm_cache_batch' );
 		wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
 	}
 );

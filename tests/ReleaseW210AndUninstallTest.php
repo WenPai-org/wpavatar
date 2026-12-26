@@ -67,7 +67,7 @@ final class ReleaseW210AndUninstallTest extends TestCase {
 		self::assertContains( '_wpavatar_demo_backup', $data['deleted_options'] );
 		self::assertContains( 'wpavatar_wpcy_synergy_sync', $data['deleted_options'] );
 		self::assertCount( 25, $data['deleted_options'] );
-		self::assertSame( array( 'wpavatar_purge_cache', 'wenpai_core_usage_beacon_wpavatar' ), $data['cleared_crons'][1] ?? array() );
+		self::assertSame( array( 'wpavatar_purge_cache', 'wpavatar_prewarm_cache_batch', 'wenpai_core_usage_beacon_wpavatar' ), $data['cleared_crons'][1] ?? array() );
 
 		self::assertContains( 'wpavatar_route_probe', $data['deleted_transients'][1] ?? array() );
 		self::assertContains( 'wpavatar_cache_health', $data['deleted_transients'][1] ?? array() );
@@ -103,6 +103,7 @@ final class ReleaseW210AndUninstallTest extends TestCase {
 
 		foreach ( array( 1, 2 ) as $blog_id ) {
 			self::assertContains( 'wpavatar_purge_cache', $data['cleared_crons'][ $blog_id ] ?? array() );
+			self::assertContains( 'wpavatar_prewarm_cache_batch', $data['cleared_crons'][ $blog_id ] ?? array() );
 			self::assertContains( 'wpavatar_blog_' . $blog_id, $data['deleted_transients'][ $blog_id ] ?? array() );
 			$rem = $data['remaining_options'][ $blog_id ] ?? array();
 			self::assertNotContains( '_transient_wpavatar_blog_' . $blog_id, $rem );

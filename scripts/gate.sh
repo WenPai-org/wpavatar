@@ -28,6 +28,7 @@ run_test() {
   php tests/unit-golden-slice-v0162.php
   php tests/unit-wave7-s2-and-kpi.php
   php tests/unit-updater.php
+  php tests/unit-r1-p0-p1-remediation.php
   if [ -x vendor/bin/phpunit ]; then
     vendor/bin/phpunit -c phpunit.xml.dist
   elif command -v phpunit >/dev/null 2>&1; then

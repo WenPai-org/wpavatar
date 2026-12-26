@@ -134,4 +134,48 @@ final class SecurityTest extends TestCase {
   self::assertStringContainsString('&quot;',$avatar);
   self::assertSame('<b>x&quot; onerror=&quot;alert(1)</b>',\WPAvatar\Shortcode::render_username(array('user_id'=>7,'before'=>'<b>','after'=>'</b>')));
  }
+ public function testDisabledMissingPostFieldsPreserveStoredOptions(): void {
+  $custom_dir = WP_CONTENT_DIR . '/custom-preserved-cache';
+  $GLOBALS['wpavatar_test_options']['wpavatar_cache_expire']    = 14;
+  $GLOBALS['wpavatar_test_options']['wpavatar_cache_path']      = $custom_dir;
+  $GLOBALS['wpavatar_test_options']['wpavatar_fallback_avatar'] = 'wapuu-china';
+  $GLOBALS['wpavatar_test_options']['wpavatar_timeout']         = 12;
+
+  $orig_post = $_POST;
+  $_POST     = array(
+   'option_page'            => 'wpavatar_delivery',
+   'wpavatar_enable_cache'  => '0',
+   'wpavatar_fallback_mode' => '0',
+  );
+  try {
+   self::assertSame( 14, wpavatar_sanitize_cache_expire( null ) );
+   self::assertSame( trailingslashit( $custom_dir ), wpavatar_sanitize_cache_path( null ) );
+   self::assertSame( 'wapuu-china', wpavatar_sanitize_fallback_avatar( null ) );
+   self::assertSame( 12, wpavatar_sanitize_timeout( null ) );
+  } finally {
+   $_POST = $orig_post;
+  }
+ }
+ public function testServeCachedAvatarPerformsZeroSyncHttpOnMiss(): void {
+  $email  = 'miss-no-sync-http@example.com';
+  $hash   = hash( 'sha256', $email );
+  $path1x = \WPAvatar\Cache::get_cache_path( $hash, 64 );
+  if ( file_exists( $path1x ) ) {
+   unlink( $path1x );
+  }
+  $avatar = '<img src="https://cravatar.com/avatar/' . $hash . '?s=64&amp;d=mm" srcset="https://cravatar.com/avatar/' . $hash . '?s=128&amp;d=mm 2x" />';
+  $result = \WPAvatar\Cache::serve_cached_avatar( $avatar, $email, 64, '', '' );
+  self::assertSame( $avatar, $result );
+  self::assertFalse( file_exists( $path1x ) );
+ }
+ public function testFallbackOnerrorRemovesSrcsetAndGuardsEmptyCommentAuthor(): void {
+  $GLOBALS['wpavatar_test_options']['wpavatar_seo_alt']         = '%s的头像';
+  $GLOBALS['wpavatar_test_options']['wpavatar_fallback_mode']   = 1;
+  $GLOBALS['wpavatar_test_options']['wpavatar_fallback_avatar'] = 'default';
+  $comment = (object) array( 'comment_author_email' => 'anon@example.com', 'comment_author' => '   ' );
+  $avatar  = \WPAvatar\Cravatar::add_seo_alt( '<img src="https://cravatar.com/avatar/abc" srcset="https://cravatar.com/avatar/abc?s=192 2x" alt="old">', $comment, 96, '', '' );
+  self::assertStringContainsString( "this.onerror=null;this.removeAttribute('srcset');this.src=", $avatar );
+  self::assertStringContainsString( "alt='用户头像'", $avatar );
+  self::assertStringNotContainsString( "alt='的头像'", $avatar );
+ }
 }

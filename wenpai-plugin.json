@@ -6,7 +6,7 @@
   "tagline_zh": "以初认头像（Cravatar）替代 Gravatar，为 WordPress 站点提供高速头像分发、本地缓存、失效兜底与简码工具。",
   "tier": "A",
   "brand_style": "wenpai",
-  "channel": "wporg",
+  "channel": "wpbridge",
   "multisite_profile": "M1",
   "lifecycle": "active",
   "version": "1.9.7",

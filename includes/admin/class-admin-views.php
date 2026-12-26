@@ -132,6 +132,9 @@ final class AdminViews {
 			return SuiteIntegration::settings_url( array( 'tab' => $target_tab ) );
 		};
 
+		$needs_site_cache = ! $is_network && in_array( $tab, array( 'overview', 'delivery' ), true );
+		$needs_net_cache  = $is_network && in_array( $tab, array( 'network', 'overview', 'delivery' ), true );
+
 		return array(
 			'tab'             => $tab,
 			'is_network'      => $is_network,
@@ -143,8 +146,8 @@ final class AdminViews {
 			'is_locked'       => $is_locked,
 			'tab_url'         => $tab_url,
 			'form_action'     => $is_network ? 'edit.php?action=wpavatar_network_settings' : 'options.php',
-			'cache_stats'     => Cache::get_cache_stats(),
-			'all_cache_stats' => $is_network ? Cache::get_all_cache_stats() : array(),
+			'cache_stats'     => $needs_site_cache ? Cache::get_cache_stats() : array(),
+			'all_cache_stats' => $needs_net_cache ? Cache::get_all_cache_stats() : array(),
 		);
 	}
 
@@ -441,7 +444,7 @@ final class AdminViews {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after redirect.
 		$applied = isset( $_GET['applied'] ) && 'true' === sanitize_key( wp_unslash( (string) $_GET['applied'] ) );
 
-		$errors = function_exists( 'get_settings_errors' ) ? get_settings_errors() : array();
+		$errors  = function_exists( 'get_settings_errors' ) ? get_settings_errors() : array();
 		$has_err = false;
 		if ( is_array( $errors ) ) {
 			foreach ( $errors as $err ) {
@@ -453,12 +456,14 @@ final class AdminViews {
 					continue;
 				}
 				$has_err = true;
-				\Wenpai_Admin_UI::notice(
-					array(
-						'level' => 'bad',
-						'text'  => (string) $err['message'],
-					)
-				);
+				\Wenpai_Admin_UI::notice( array( 'level' => 'bad', 'text' => (string) $err['message'] ) );
+			}
+		}
+
+		if ( ! empty( $ctx['is_network'] ) && class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) ) {
+			foreach ( MultisiteUI::pop_network_errors() as $net_err ) {
+				$has_err = true;
+				\Wenpai_Admin_UI::notice( array( 'level' => 'bad', 'text' => $net_err ) );
 			}
 		}
 
@@ -466,27 +471,18 @@ final class AdminViews {
 			\Wenpai_Admin_UI::notice(
 				array(
 					'level' => 'ok',
-					'text'  => ! empty( $ctx['is_network'] )
-						? __( '网络默认设置已保存。', 'wpavatar' )
-						: __( '设置已保存。', 'wpavatar' ),
+					'text'  => ! empty( $ctx['is_network'] ) ? __( '网络默认设置已保存。', 'wpavatar' ) : __( '设置已保存。', 'wpavatar' ),
 				)
 			);
 		}
 		if ( $imported ) {
-			\Wenpai_Admin_UI::notice(
-				array(
-					'level' => 'ok',
-					'text'  => __( '已从所选站点导入设置并更新网络默认值。', 'wpavatar' ),
-				)
-			);
+			\Wenpai_Admin_UI::notice( array( 'level' => 'ok', 'text' => __( '已从所选站点导入设置并更新网络默认值。', 'wpavatar' ) ) );
 		}
 		if ( $applied ) {
-			\Wenpai_Admin_UI::notice(
-				array(
-					'level' => 'ok',
-					'text'  => __( '已将当前网络默认设置同步应用至全部站点。', 'wpavatar' ),
-				)
-			);
+			$applied_notice = class_exists( __NAMESPACE__ . '\\MultisiteUI', false )
+				? MultisiteUI::format_applied_notice()
+				: array( 'level' => 'ok', 'text' => __( '已将当前网络配置同步应用至目标子站。', 'wpavatar' ) );
+			\Wenpai_Admin_UI::notice( $applied_notice );
 		}
 	}
 }

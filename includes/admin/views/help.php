@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $display = $ctx['display'];
+$is_wl   = ! empty( $display['whitelabel'] );
 $snap    = \WPAvatar\SuiteIntegration::runtime_snapshot();
 
 \Wenpai_Admin_Shell::page_head( __( '帮助', 'wpavatar' ) );
@@ -43,10 +44,12 @@ if ( ! empty( $display['feedback_url'] ) ) {
 	$quick_links[] = array(
 		'icon'     => 'feedback',
 		'title'    => __( '社区支持', 'wpavatar' ),
-		'desc'     => __( '在文派开源社区交流经验或提交问题反馈', 'wpavatar' ),
+		'desc'     => $is_wl
+			? __( '在支持渠道交流经验或提交问题反馈', 'wpavatar' )
+			: __( '在文派开源社区交流经验或提交问题反馈', 'wpavatar' ),
 		'href'     => $display['feedback_url'],
 		'target'   => '_blank',
-		'official' => empty( $display['whitelabel'] ),
+		'official' => ! $is_wl,
 	);
 }
 
@@ -54,19 +57,19 @@ $cache_diag_text = ! $snap['cache_enabled']
 	? __( '已关闭（源站直连）', 'wpavatar' )
 	: ( $snap['cache_writable']
 		? sprintf(
-			/* translators: 1: file count, 2: formatted size */
-			__( '已开启 · %1$d 张（%2$s）· 目录可读写', 'wpavatar' ),
+			/* translators: 1: file count, 2: formatted size, 3: timeout seconds */
+			__( '已开启 · %1$d 张（%2$s）· 回源超时 %3$d 秒 · 目录可读写', 'wpavatar' ),
 			$snap['cache_files'],
-			$snap['cache_size']
+			$snap['cache_size'],
+			$snap['timeout_seconds']
 		)
 		: __( '已开启 · 目录不可写（已回退直连）', 'wpavatar' ) );
 
 $fallback_diag_text = $snap['fallback_enabled']
 	? sprintf(
-		/* translators: 1: fallback avatar label, 2: timeout seconds */
-		__( '已开启 · %1$s（%2$d 秒超时）', 'wpavatar' ),
-		$snap['fallback_label'],
-		$snap['timeout_seconds']
+		/* translators: %s: fallback avatar label */
+		__( '已开启 · %s', 'wpavatar' ),
+		$snap['fallback_label']
 	)
 	: __( '已关闭', 'wpavatar' );
 
@@ -82,10 +85,27 @@ $copy_lines = array(
 	'WP/PHP: ' . $snap['wp_version'] . ' / ' . $snap['php_version'],
 );
 
+$route_faq_steps = array(
+	array(
+		'title' => __( '为何推荐保持默认 cravatar.com 主线路？', 'wpavatar' ),
+		'body'  => __( '主线路已内置五级保障与境内外就近调度能力，单一域名即可兼顾各地访客加载速度；仅在机房网络需要固定出口区域时，再手动切换至大陆、香港或国际节点。', 'wpavatar' ),
+	),
+	array(
+		'title' => __( 'SHA-256 邮箱摘要是否兼容现有主题与社区插件？', 'wpavatar' ),
+		'body'  => __( '完全兼容。服务端同时识别 64 位 SHA-256 与 32 位摘要，自动适配原生评论、BuddyPress 与 Ultimate Member。', 'wpavatar' ),
+	),
+);
+if ( ! $is_wl ) {
+	$route_faq_steps[] = array(
+		'title' => __( '同站启用文派叶子需要手动关闭吗？', 'wpavatar' ),
+		'body'  => __( '无需手动关闭。文派头像启用后会自动接管文派叶子的基础头像加速能力，统一提供本地磁盘缓存、超时控制与内置兜底头像。', 'wpavatar' ),
+	);
+}
+
 \Wenpai_Admin_UI::help_page(
 	array(
 		'slug'             => 'wpavatar',
-		'whitelabel'       => ! empty( $display['whitelabel'] ),
+		'whitelabel'       => $is_wl,
 		'quick_links'      => $quick_links,
 		'telemetry_opt_in' => class_exists( '\WPAvatar\Telemetry', false )
 			? \WPAvatar\Telemetry::help_page_config( $display, ! empty( $ctx['is_network'] ) )
@@ -94,22 +114,9 @@ $copy_lines = array(
 			array(
 				'icon'  => 'cloud',
 				'title' => __( '头像源线路与哈希摘要', 'wpavatar' ),
-				'desc'  => __( '五级保障线路、协议兼容与生态协同', 'wpavatar' ),
+				'desc'  => $is_wl ? __( '线路调度与协议兼容说明', 'wpavatar' ) : __( '五级保障线路、协议兼容与生态协同', 'wpavatar' ),
 				'open'  => true,
-				'steps' => array(
-					array(
-						'title' => __( '为何推荐保持默认 cravatar.com 主线路？', 'wpavatar' ),
-						'body'  => __( '主线路已内置五级保障与境内外就近调度能力，单一域名即可兼顾各地访客加载速度；仅在机房网络需要固定出口区域时，再手动切换至大陆、香港或国际节点。', 'wpavatar' ),
-					),
-					array(
-						'title' => __( 'SHA-256 邮箱摘要是否兼容现有主题与社区插件？', 'wpavatar' ),
-						'body'  => __( '完全兼容。服务端同时识别 64 位 SHA-256 与 32 位摘要，自动适配原生评论、BuddyPress 与 Ultimate Member。', 'wpavatar' ),
-					),
-					array(
-						'title' => __( '同站启用文派叶子需要手动关闭吗？', 'wpavatar' ),
-						'body'  => __( '无需手动关闭。文派头像启用后会自动接管文派叶子的基础头像加速能力，统一提供本地磁盘缓存、超时控制与内置兜底头像。', 'wpavatar' ),
-					),
-				),
+				'steps' => $route_faq_steps,
 			),
 			array(
 				'icon'  => 'server',
@@ -144,7 +151,9 @@ $copy_lines = array(
 		),
 		'diagnostics' => array(
 			'title'     => __( '环境与运行摘要', 'wpavatar' ),
-			'desc'      => __( '单装时可在此复制脱敏配置摘要；同站启用文派叶子时自动由文派叶子帮助页统一汇总', 'wpavatar' ),
+			'desc'      => $is_wl
+				? __( '可在此复制脱敏配置摘要用于问题排查', 'wpavatar' )
+				: __( '单装时可在此复制脱敏配置摘要；同站启用文派叶子时自动由文派叶子帮助页统一汇总', 'wpavatar' ),
 			'meta'      => \WPAvatar\SuiteIntegration::footer_plugin_name( $display ) . ' ' . WPAVATAR_VERSION . ' · ' . $snap['active_host'],
 			'icon'      => 'info',
 			'items'     => array(

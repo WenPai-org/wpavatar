@@ -44,7 +44,7 @@
 - 产品主页：https://wpcy.com/avatar
 - 使用文档：https://wpcy.com/document
 - 更新日志：https://wpcy.com/changelog/wpavatar
-- 社区支持：https://meta.cyberforums.com/c/wenpai/2
+- 社区支持：https://meta.cyberforums.com/c/wenpai-org/2
 
 ## 本地验证
 

@@ -12,10 +12,14 @@ namespace WPAvatar;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/trait-multisite-sync.php';
+
 /**
  * Handles Multisite network governance, cache isolation, and bulk sync actions.
  */
 class Network {
+
+	use MultisiteSyncTrait;
 
 	/**
 	 * Default network controlled options (excludes retired third-party mirror).
@@ -67,8 +71,6 @@ class Network {
 			add_action( 'network_admin_edit_wpavatar_network_settings', array( __CLASS__, 'save_network_settings' ) );
 			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'network_admin_scripts' ) );
 		}
-
-		add_filter( 'network_admin_plugin_action_links_wpavatar/wpavatar.php', array( __CLASS__, 'add_network_action_links' ) );
 
 		if ( is_multisite() ) {
 			if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
@@ -164,24 +166,15 @@ class Network {
 	}
 
 	/**
-	 * Add Network Settings action link on Network Plugins list.
-	 *
-	 * @param array<int, string> $links Action links.
-	 * @return array<int, string>
-	 */
-	public static function add_network_action_links( $links ) {
-		$url           = SuiteIntegration::network_settings_url();
-		$settings_link = '<a href="' . esc_url( $url ) . '">' . esc_html__( '网络设置', 'wpavatar' ) . '</a>';
-		array_unshift( $links, $settings_link );
-		return $links;
-	}
-
-	/**
-	 * Remove subsite settings menu when network enforcement is turned on.
+	 * Remove subsite settings menu when network enforcement or hide policy is turned on
+	 * (Super Admins always retain access).
 	 *
 	 * @return void
 	 */
 	public static function maybe_remove_site_menu() {
+		if ( current_user_can( 'manage_network_options' ) ) {
+			return;
+		}
 		$enforced = get_site_option( 'wpavatar_network_enabled', 1 ) && get_site_option( 'wpavatar_network_enforce', 0 );
 		$hidden   = class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) && MultisiteStore::should_hide_subsite_menu();
 		if ( $enforced || $hidden ) {
@@ -221,95 +214,140 @@ class Network {
 		check_admin_referer( 'wpavatar_network_settings' );
 
 		$current_tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( (string) $_POST['tab'] ) ) : 'network';
+		$save_errors = array();
 
 		if ( 'network' === $current_tab ) {
-			update_site_option( 'wpavatar_network_enabled', ! empty( $_POST['wpavatar_network_enabled'] ) ? 1 : 0 );
-			update_site_option( 'wpavatar_network_enforce', ! empty( $_POST['wpavatar_network_enforce'] ) ? 1 : 0 );
+			$net_enabled = ! empty( $_POST['wpavatar_network_enabled'] ) ? 1 : 0;
+			update_site_option( 'wpavatar_network_enabled', $net_enabled );
 
-			$controlled_options = isset( $_POST['wpavatar_network_controlled_options'] )
-				? array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpavatar_network_controlled_options'] ) )
-				: array();
-			$controlled_options = array_values( array_intersect( self::$all_network_options, $controlled_options ) );
-			if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
-				MultisiteStore::set_locked_keys( $controlled_options );
-				if ( isset( $_POST['_wenpai_hide_subsite_menu'] ) ) {
-					$hide_raw  = sanitize_text_field( wp_unslash( (string) $_POST['_wenpai_hide_subsite_menu'] ) );
-					$hide_menu = '' !== $hide_raw && '0' !== $hide_raw;
-					MultisiteStore::set_subsite_menu_hidden( $hide_menu );
-				}
+			if ( array_key_exists( 'wpavatar_network_enforce', $_POST ) ) {
+				$net_enforce = ! empty( $_POST['wpavatar_network_enforce'] ) ? 1 : 0;
+				update_site_option( 'wpavatar_network_enforce', $net_enforce );
 			} else {
-				update_site_option( 'wpavatar_network_controlled_options', $controlled_options );
+				$net_enforce = (int) (bool) get_site_option( 'wpavatar_network_enforce', 0 );
+			}
+
+			// Preserve existing locked keys when the lock picker was disabled by network_enabled=0 or network_enforce=1.
+			if ( $net_enabled && ! $net_enforce ) {
+				$controlled_options = isset( $_POST['wpavatar_network_controlled_options'] )
+					? array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpavatar_network_controlled_options'] ) )
+					: array();
+				$controlled_options = array_values( array_intersect( self::$all_network_options, $controlled_options ) );
+				if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
+					MultisiteStore::set_locked_keys( $controlled_options );
+				} else {
+					update_site_option( 'wpavatar_network_controlled_options', $controlled_options );
+				}
+			}
+
+			if ( isset( $_POST['_wenpai_hide_subsite_menu'] ) && class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
+				$hide_raw  = sanitize_text_field( wp_unslash( (string) $_POST['_wenpai_hide_subsite_menu'] ) );
+				$hide_menu = '' !== $hide_raw && '0' !== $hide_raw;
+				MultisiteStore::set_subsite_menu_hidden( $hide_menu );
 			}
 		}
 
 		$net_values = array();
 		if ( in_array( $current_tab, array( 'delivery', 'basic' ), true ) ) {
 			$net_values['wpavatar_enable_cravatar'] = ! empty( $_POST['wpavatar_enable_cravatar'] ) ? 1 : 0;
-			$net_values['wpavatar_cdn_type']        = wpavatar_sanitize_cdn_type( sanitize_key( wp_unslash( $_POST['wpavatar_cdn_type'] ?? 'cravatar_route' ) ) );
-			$net_values['wpavatar_cravatar_route']  = wpavatar_sanitize_cravatar_route( sanitize_text_field( wp_unslash( $_POST['wpavatar_cravatar_route'] ?? 'cravatar.com' ) ) );
-			$net_values['wpavatar_custom_cdn']      = wpavatar_sanitize_custom_cdn( sanitize_text_field( wp_unslash( $_POST['wpavatar_custom_cdn'] ?? '' ) ) );
-			$net_values['wpavatar_timeout']         = wpavatar_sanitize_timeout( absint( wp_unslash( $_POST['wpavatar_timeout'] ?? 5 ) ) );
+			if ( array_key_exists( 'wpavatar_cdn_type', $_POST ) ) {
+				$net_values['wpavatar_cdn_type'] = wpavatar_sanitize_cdn_type( sanitize_key( wp_unslash( (string) $_POST['wpavatar_cdn_type'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_cravatar_route', $_POST ) ) {
+				$net_values['wpavatar_cravatar_route'] = wpavatar_sanitize_cravatar_route( sanitize_text_field( wp_unslash( (string) $_POST['wpavatar_cravatar_route'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_custom_cdn', $_POST ) ) {
+				$net_values['wpavatar_custom_cdn'] = wpavatar_sanitize_custom_cdn( sanitize_text_field( wp_unslash( (string) $_POST['wpavatar_custom_cdn'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_timeout', $_POST ) ) {
+				$net_values['wpavatar_timeout'] = wpavatar_sanitize_timeout( absint( wp_unslash( $_POST['wpavatar_timeout'] ) ) );
+			}
 		}
 
 		if ( in_array( $current_tab, array( 'delivery', 'cache' ), true ) ) {
 			$net_values['wpavatar_enable_cache'] = ! empty( $_POST['wpavatar_enable_cache'] ) ? 1 : 0;
 
-			$cache_path = wpavatar_sanitize_cache_path( sanitize_text_field( wp_unslash( $_POST['wpavatar_cache_path'] ?? WPAVATAR_CACHE_DIR ) ) );
-			$cache_path = rtrim( $cache_path, '/\\' ) . '/';
+			if ( array_key_exists( 'wpavatar_cache_path', $_POST ) ) {
+				$cache_path = wpavatar_sanitize_cache_path( sanitize_text_field( wp_unslash( (string) $_POST['wpavatar_cache_path'] ) ) );
+				$cache_path = rtrim( $cache_path, '/\\' ) . '/';
 
-			if ( ! preg_match( '~^(?:/|\\\\|[a-zA-Z]:)~', $cache_path ) ) {
-				$cache_path = WP_CONTENT_DIR . '/' . ltrim( $cache_path, '/\\' );
-			}
+				if ( ! preg_match( '~^(?:/|\\\\|[a-zA-Z]:)~', $cache_path ) ) {
+					$cache_path = WP_CONTENT_DIR . '/' . ltrim( $cache_path, '/\\' );
+				}
 
-			if ( ! file_exists( $cache_path ) ) {
-				if ( ! wp_mkdir_p( $cache_path ) ) {
-					\add_settings_error(
-						'wpavatar_cache',
-						'cache_path_invalid',
-						__( '无法创建缓存目录，请检查权限', 'wpavatar' ),
-						'error'
-					);
+				$probe_path = untrailingslashit( $cache_path );
+				if ( file_exists( $probe_path ) && ! is_dir( $probe_path ) ) {
+					$msg           = __( '指定的路径不是有效目录', 'wpavatar' );
+					$save_errors[] = $msg;
+					\add_settings_error( 'wpavatar_cache', 'cache_path_invalid', $msg, 'error' );
+				} elseif ( ! file_exists( $probe_path ) ) {
+					if ( ! wp_mkdir_p( $cache_path ) ) {
+						$msg           = __( '无法创建缓存目录，请检查权限', 'wpavatar' );
+						$save_errors[] = $msg;
+						\add_settings_error( 'wpavatar_cache', 'cache_path_invalid', $msg, 'error' );
+					} else {
+						$net_values['wpavatar_cache_path'] = $cache_path;
+					}
+				} elseif ( ! wpavatar_is_writable_directory( $cache_path ) ) {
+					$msg           = __( '缓存目录不可写，请检查权限', 'wpavatar' );
+					$save_errors[] = $msg;
+					\add_settings_error( 'wpavatar_cache', 'cache_path_invalid', $msg, 'error' );
 				} else {
 					$net_values['wpavatar_cache_path'] = $cache_path;
 				}
-			} elseif ( ! is_dir( $cache_path ) ) {
-				\add_settings_error(
-					'wpavatar_cache',
-					'cache_path_invalid',
-					__( '指定的路径不是有效目录', 'wpavatar' ),
-					'error'
-				);
-			} elseif ( ! wpavatar_is_writable_directory( $cache_path ) ) {
-				\add_settings_error(
-					'wpavatar_cache',
-					'cache_path_invalid',
-					__( '缓存目录不可写，请检查权限', 'wpavatar' ),
-					'error'
-				);
-			} else {
-				$net_values['wpavatar_cache_path'] = $cache_path;
 			}
 
-			$net_values['wpavatar_cache_expire'] = wpavatar_sanitize_cache_expire( absint( wp_unslash( $_POST['wpavatar_cache_expire'] ?? 7 ) ) );
+			if ( array_key_exists( 'wpavatar_cache_expire', $_POST ) ) {
+				$net_values['wpavatar_cache_expire'] = wpavatar_sanitize_cache_expire( absint( wp_unslash( $_POST['wpavatar_cache_expire'] ) ) );
+			}
 		}
 
 		if ( in_array( $current_tab, array( 'delivery', 'advanced' ), true ) ) {
-			$net_values['wpavatar_seo_alt']         = sanitize_text_field( wp_unslash( $_POST['wpavatar_seo_alt'] ?? '%s的头像' ) );
-			$net_values['wpavatar_fallback_mode']   = ! empty( $_POST['wpavatar_fallback_mode'] ) ? 1 : 0;
-			$net_values['wpavatar_fallback_avatar'] = wpavatar_sanitize_fallback_avatar( sanitize_key( wp_unslash( $_POST['wpavatar_fallback_avatar'] ?? 'default' ) ) );
+			if ( array_key_exists( 'wpavatar_seo_alt', $_POST ) ) {
+				$net_values['wpavatar_seo_alt'] = sanitize_text_field( wp_unslash( (string) $_POST['wpavatar_seo_alt'] ) );
+			}
+			$net_values['wpavatar_fallback_mode'] = ! empty( $_POST['wpavatar_fallback_mode'] ) ? 1 : 0;
+			if ( array_key_exists( 'wpavatar_fallback_avatar', $_POST ) ) {
+				$net_values['wpavatar_fallback_avatar'] = wpavatar_sanitize_fallback_avatar( sanitize_key( wp_unslash( (string) $_POST['wpavatar_fallback_avatar'] ) ) );
+			}
 		}
 
 		if ( in_array( $current_tab, array( 'embeds', 'shortcodes' ), true ) ) {
-			$net_values['wpavatar_shortcode_size']  = wpavatar_sanitize_avatar_size( absint( wp_unslash( $_POST['wpavatar_shortcode_size'] ?? 96 ) ) );
-			$net_values['wpavatar_shortcode_class'] = wpavatar_sanitize_shortcode_class( sanitize_text_field( wp_unslash( $_POST['wpavatar_shortcode_class'] ?? 'wpavatar' ) ) );
-			$net_values['wpavatar_shortcode_shape'] = wpavatar_sanitize_shortcode_shape( sanitize_key( wp_unslash( $_POST['wpavatar_shortcode_shape'] ?? 'square' ) ) );
+			if ( array_key_exists( 'wpavatar_shortcode_size', $_POST ) ) {
+				$net_values['wpavatar_shortcode_size'] = wpavatar_sanitize_avatar_size( absint( wp_unslash( $_POST['wpavatar_shortcode_size'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_shortcode_class', $_POST ) ) {
+				$net_values['wpavatar_shortcode_class'] = wpavatar_sanitize_shortcode_class( sanitize_text_field( wp_unslash( (string) $_POST['wpavatar_shortcode_class'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_shortcode_shape', $_POST ) ) {
+				$net_values['wpavatar_shortcode_shape'] = wpavatar_sanitize_shortcode_shape( sanitize_key( wp_unslash( (string) $_POST['wpavatar_shortcode_shape'] ) ) );
+			}
 		}
 
 		if ( in_array( $current_tab, array( 'embeds', 'marketing' ), true ) ) {
-			$net_values['wpavatar_commenters_count'] = wpavatar_sanitize_marketing_count( absint( wp_unslash( $_POST['wpavatar_commenters_count'] ?? 15 ) ) );
-			$net_values['wpavatar_commenters_size']  = wpavatar_sanitize_marketing_size( absint( wp_unslash( $_POST['wpavatar_commenters_size'] ?? 45 ) ) );
-			$net_values['wpavatar_users_count']      = wpavatar_sanitize_marketing_count( absint( wp_unslash( $_POST['wpavatar_users_count'] ?? 15 ) ) );
-			$net_values['wpavatar_users_size']       = wpavatar_sanitize_marketing_size( absint( wp_unslash( $_POST['wpavatar_users_size'] ?? 40 ) ) );
+			if ( array_key_exists( 'wpavatar_commenters_count', $_POST ) ) {
+				$net_values['wpavatar_commenters_count'] = wpavatar_sanitize_marketing_count( absint( wp_unslash( $_POST['wpavatar_commenters_count'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_commenters_size', $_POST ) ) {
+				$net_values['wpavatar_commenters_size'] = wpavatar_sanitize_marketing_size( absint( wp_unslash( $_POST['wpavatar_commenters_size'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_users_count', $_POST ) ) {
+				$net_values['wpavatar_users_count'] = wpavatar_sanitize_marketing_count( absint( wp_unslash( $_POST['wpavatar_users_count'] ) ) );
+			}
+			if ( array_key_exists( 'wpavatar_users_size', $_POST ) ) {
+				$net_values['wpavatar_users_size'] = wpavatar_sanitize_marketing_size( absint( wp_unslash( $_POST['wpavatar_users_size'] ) ) );
+			}
+		}
+
+		if ( function_exists( 'get_settings_errors' ) ) {
+			foreach ( (array) get_settings_errors() as $err ) {
+				if ( is_array( $err ) && ! empty( $err['message'] ) ) {
+					$type = isset( $err['type'] ) ? (string) $err['type'] : 'error';
+					if ( 'updated' !== $type && 'success' !== $type ) {
+						$save_errors[] = (string) $err['message'];
+					}
+				}
+			}
 		}
 
 		if ( ! empty( $net_values ) ) {
@@ -319,6 +357,9 @@ class Network {
 				foreach ( $net_values as $k => $v ) {
 					update_site_option( $k, $v );
 				}
+			}
+			if ( array_key_exists( 'wpavatar_cache_path', $net_values ) && class_exists( __NAMESPACE__ . '\\Cache', false ) ) {
+				Cache::invalidate_stats_cache( true );
 			}
 		}
 
@@ -338,124 +379,17 @@ class Network {
 		}
 
 		$redirect_tab = AdminViews::resolve_tab( $current_tab, true );
-		$redirect_url = SuiteIntegration::network_settings_url(
-			array(
-				'tab'     => $redirect_tab,
-				'updated' => 'true',
-			)
-		);
-
-		wp_safe_redirect( $redirect_url );
-		exit;
-	}
-
-	/**
-	 * Import settings from a chosen subsite into network defaults.
-	 *
-	 * @return void
-	 */
-	public static function import_site_settings() {
-		if ( ! isset( $_POST['import_blog_id'] ) || ! current_user_can( 'manage_network_options' ) ) {
-			wp_die( esc_html__( '无效的请求或权限不足。', 'wpavatar' ) );
-			return;
-		}
-
-		check_admin_referer( 'wpavatar_import_site_settings' );
-
-		$blog_id = absint( wp_unslash( $_POST['import_blog_id'] ) );
-		if ( $blog_id <= 0 || ! get_site( $blog_id ) ) {
-			wp_die( esc_html__( '无效的站点编号。', 'wpavatar' ) );
-			return;
-		}
-
-		switch_to_blog( $blog_id );
-		$imported_values = array();
-		foreach ( self::$all_network_options as $option ) {
-			$value = get_option( $option );
-			if ( false !== $value ) {
-				$value = wpavatar_sanitize_option_value( $option, $value );
-				if ( null !== $value ) {
-					$imported_values[ $option ] = $value;
-				}
+		$redirect_q   = array( 'tab' => $redirect_tab );
+		if ( ! empty( $save_errors ) ) {
+			if ( class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) ) {
+				MultisiteUI::push_network_errors( $save_errors );
 			}
-		}
-		restore_current_blog();
-
-		if ( ! empty( $imported_values ) ) {
-			if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
-				MultisiteStore::save_network_values( $imported_values );
-			} else {
-				foreach ( $imported_values as $k => $v ) {
-					update_site_option( $k, $v );
-				}
-			}
+			$redirect_q['net_error'] = '1';
+		} else {
+			$redirect_q['updated'] = 'true';
 		}
 
-		wp_safe_redirect(
-			SuiteIntegration::network_settings_url(
-				array(
-					'tab'      => 'network',
-					'imported' => 'true',
-				)
-			)
-		);
-		exit;
-	}
-
-	/**
-	 * Apply controlled network defaults to all sites in the network.
-	 *
-	 * @return void
-	 */
-	public static function apply_to_all_sites() {
-		if ( ! current_user_can( 'manage_network_options' ) ) {
-			wp_die( esc_html__( '权限不足。', 'wpavatar' ) );
-			return;
-		}
-
-		check_admin_referer( 'wpavatar_apply_to_all_sites' );
-
-		$sites              = get_sites( array( 'number' => 500 ) );
-		$controlled_options = get_site_option( 'wpavatar_network_controlled_options', self::$default_controlled_options );
-		if ( ! is_array( $controlled_options ) ) {
-			$controlled_options = array_filter( array_map( 'trim', explode( ',', (string) $controlled_options ) ) );
-		}
-
-		foreach ( $sites as $site ) {
-			switch_to_blog( (int) $site->blog_id );
-
-			foreach ( $controlled_options as $option ) {
-				$network_value = get_site_option( $option );
-				if ( false !== $network_value ) {
-					$network_value = wpavatar_sanitize_option_value( $option, $network_value );
-					if ( null !== $network_value ) {
-						update_option( $option, $network_value );
-					}
-				}
-			}
-
-			$cache_base     = wpavatar_sanitize_cache_path( get_site_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR ) );
-			$site_cache_dir = trailingslashit( $cache_base ) . 'site-' . (int) $site->blog_id;
-
-			if ( ! file_exists( $site_cache_dir ) ) {
-				wp_mkdir_p( $site_cache_dir );
-				$index_file = $site_cache_dir . '/index.php';
-				if ( ! file_exists( $index_file ) ) {
-					@file_put_contents( $index_file, '<?php // Silence is golden.' );
-				}
-			}
-
-			restore_current_blog();
-		}
-
-		wp_safe_redirect(
-			SuiteIntegration::network_settings_url(
-				array(
-					'tab'     => 'network',
-					'applied' => 'true',
-				)
-			)
-		);
+		wp_safe_redirect( SuiteIntegration::network_settings_url( $redirect_q ) );
 		exit;
 	}
 }

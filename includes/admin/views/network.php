@@ -30,6 +30,8 @@ if ( ! is_array( $controlled_raw ) ) {
 
 $lock_choices = \WPAvatar\AdminViews::lock_catalog();
 $all_cache    = ! empty( $ctx['all_cache_stats'] ) ? $ctx['all_cache_stats'] : \WPAvatar\Cache::get_all_cache_stats();
+$display      = isset( $ctx['display'] ) && is_array( $ctx['display'] ) ? $ctx['display'] : \WPAvatar\SuiteIntegration::display();
+$brand_name   = ! empty( $display['whitelabel'] ) ? (string) $display['name'] : __( '文派头像', 'wpavatar' );
 
 \Wenpai_Admin_Shell::page_head(
 	__( '网络', 'wpavatar' ),
@@ -85,13 +87,22 @@ echo '<input type="hidden" name="tab" value="network">';
 		'id'           => 'wpavatar_network_enforce',
 		'type'         => 'toggle',
 		'label'        => __( '强制统一全部配置', 'wpavatar' ),
-		'tip'          => __( '开启后隐藏各子站后台的文派头像设置菜单，全部配置项统一跟随网络默认值。', 'wpavatar' ),
+		'tip'          => sprintf(
+			/* translators: %s: plugin display name */
+			__( '开启后对子站管理员隐藏各子站后台的%s设置菜单（超级管理员仍可访问），全部配置项统一跟随网络默认值。', 'wpavatar' ),
+			$brand_name
+		),
 		'control_html' => \WPAvatar\AdminViews::switch_html(
 			array(
 				'id'      => 'wpavatar_network_enforce',
 				'name'    => 'wpavatar_network_enforce',
 				'checked' => $network_enforce,
 			)
+		),
+		'attrs'        => array(
+			'data-wenpai-depends-on'    => 'wpavatar_network_enabled',
+			'data-wenpai-depends-value' => '1',
+			'data-wenpai-depends-mode'  => 'disable',
 		),
 	)
 );
@@ -230,9 +241,10 @@ $net_meta = sprintf(
 				),
 			),
 			array(
-				'label'   => __( '清空缓存', 'wpavatar' ),
-				'variant' => 'secondary',
-				'attrs'   => array(
+				'label'    => __( '清空缓存', 'wpavatar' ),
+				'variant'  => 'secondary',
+				'disabled' => (int) ( $all_cache['total_files'] ?? 0 ) <= 0,
+				'attrs'    => array(
 					'id'                            => 'wpavatar-net-purge-trigger',
 					'data-wpavatar-confirm-trigger' => 'wpavatar-net-purge-confirm',
 				),
@@ -258,13 +270,8 @@ $site_options_html = '';
 $all_sites         = function_exists( 'get_sites' ) ? get_sites( array( 'number' => 100 ) ) : array();
 foreach ( $all_sites as $site ) {
 	$bid   = (int) $site->blog_id;
-	$bname = '';
-	if ( function_exists( 'switch_to_blog' ) ) {
-		switch_to_blog( $bid );
-		$bname = (string) get_bloginfo( 'name' );
-		restore_current_blog();
-	}
-	/* translators: placeholder values formatted by sprintf. */
+	$bname = isset( $site->blogname ) ? trim( (string) $site->blogname ) : '';
+	/* translators: %d: multisite blog ID */
 	$label              = ( '' !== $bname ? $bname : sprintf( __( '站点 #%d', 'wpavatar' ), $bid ) ) . ' (' . $site->domain . $site->path . ')';
 	$site_options_html .= '<option value="' . esc_attr( (string) $bid ) . '">' . esc_html( $label ) . '</option>';
 }
@@ -315,10 +322,29 @@ $import_body = (string) ob_get_clean();
 ob_start();
 echo '<form method="post" action="edit.php?action=wpavatar_apply_to_all_sites" id="wpavatar-net-apply-form" class="wenpai-stack">';
 wp_nonce_field( 'wpavatar_apply_to_all_sites' );
+$scope_radio = \Wenpai_Admin_UI::seg_radio_html(
+	array(
+		'name'  => 'wpavatar_sync_scope',
+		'value' => 'all',
+		'label' => __( '同步范围', 'wpavatar' ),
+		'items' => array(
+			'all'    => __( '全部网络默认值（重置子站覆盖）', 'wpavatar' ),
+			'locked' => __( '仅当前已锁定项', 'wpavatar' ),
+		),
+	)
+);
+\WPAvatar\AdminViews::field_row(
+	array(
+		'type'         => 'radio',
+		'label'        => __( '同步范围', 'wpavatar' ),
+		'tip'          => __( '选择全部网络默认值时，将把全部 18 项网络默认值写入各子站并清除对应子站自定义覆盖；仅同步已锁定项时，只下发已锁定的参数。单次后台最多同步 500 个子站。', 'wpavatar' ),
+		'control_html' => $scope_radio,
+	)
+);
 $wenpai_view_html = \Wenpai_Admin_UI::gate_html(
 	array(
 		'name'    => 'wpavatar_confirm_apply_all',
-		'label'   => __( '我已确认将当前网络默认配置覆盖写入全部子站，且无法自动撤销。', 'wpavatar' ),
+		'label'   => __( '我已确认按上方范围将网络配置覆盖写入子站并清理对应子站覆盖，且无法自动撤销。', 'wpavatar' ),
 		'text_id' => 'wpavatar-apply-all-gate',
 	)
 );

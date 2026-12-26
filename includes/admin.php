@@ -32,7 +32,12 @@ class Settings {
 	 * @return void
 	 */
 	public static function add_admin_menu() {
-		if ( is_multisite() && class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) && MultisiteStore::should_hide_subsite_menu() ) {
+		$network_enforced = is_multisite()
+			&& ! is_network_admin()
+			&& get_site_option( 'wpavatar_network_enabled', 1 )
+			&& get_site_option( 'wpavatar_network_enforce', 0 )
+			&& ! current_user_can( 'manage_network_options' );
+		if ( $network_enforced || ( is_multisite() && class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) && MultisiteStore::should_hide_subsite_menu() ) ) {
 			return;
 		}
 
@@ -164,6 +169,17 @@ class Settings {
 	 * @return mixed
 	 */
 	public static function preserve_locked_option( $value, $old_value, $option ) {
+		$dependent_fields = array(
+			'wpavatar_timeout',
+			'wpavatar_cache_expire',
+			'wpavatar_cache_path',
+			'wpavatar_fallback_avatar',
+			'wpavatar_cravatar_route',
+			'wpavatar_custom_cdn',
+		);
+		if ( in_array( (string) $option, $dependent_fields, true ) && function_exists( 'wpavatar_is_omitted_delivery_post_field' ) && wpavatar_is_omitted_delivery_post_field( (string) $option ) ) {
+			return $old_value;
+		}
 		if ( class_exists( __NAMESPACE__ . '\\MultisiteStore', false ) ) {
 			return MultisiteStore::enforce_subsite_save( $value, $old_value, (string) $option );
 		}
@@ -189,9 +205,21 @@ class Settings {
 	 * @return string
 	 */
 	public static function sanitize_cache_path( $value ) {
+		if ( null === $value || ( function_exists( 'wpavatar_is_omitted_delivery_post_field' ) && wpavatar_is_omitted_delivery_post_field( 'wpavatar_cache_path' ) ) ) {
+			return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+		}
 		$value = wpavatar_sanitize_cache_path( $value );
 
-		if ( ! file_exists( $value ) ) {
+		$probe = untrailingslashit( $value );
+		if ( file_exists( $probe ) && ! is_dir( $probe ) ) {
+			\add_settings_error(
+				'wpavatar_cache',
+				'cache_path_invalid',
+				__( '指定的路径不是有效目录', 'wpavatar' ),
+				'error'
+			);
+			return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+		} elseif ( ! file_exists( $probe ) ) {
 			if ( ! wp_mkdir_p( $value ) ) {
 				\add_settings_error(
 					'wpavatar_cache',
@@ -201,14 +229,6 @@ class Settings {
 				);
 				return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 			}
-		} elseif ( ! is_dir( $value ) ) {
-			\add_settings_error(
-				'wpavatar_cache',
-				'cache_path_invalid',
-				__( '指定的路径不是有效目录', 'wpavatar' ),
-				'error'
-			);
-			return wpavatar_get_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
 		} elseif ( ! wpavatar_is_writable_directory( $value ) ) {
 			\add_settings_error(
 				'wpavatar_cache',
@@ -244,6 +264,10 @@ class Settings {
 			if ( ! file_exists( $index_file ) ) {
 				@file_put_contents( $index_file, '<?php // Silence is golden.' );
 			}
+		}
+
+		if ( class_exists( __NAMESPACE__ . '\\Cache', false ) ) {
+			Cache::invalidate_stats_cache( is_multisite() );
 		}
 
 		return $value;
@@ -328,27 +352,39 @@ class Settings {
 				'nonce'          => wp_create_nonce( 'wpavatar_admin_nonce' ),
 				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
 				'assetsUrl'      => WPAVATAR_PLUGIN_URL . 'assets/images/',
-				'cdnDomain'      => $snap['active_host'],
-				'cacheEnabled'   => $snap['cache_enabled'],
-				'cacheWritable'  => $snap['cache_writable'],
-				'cacheCount'     => $snap['cache_files'],
-				'timeout'        => $snap['timeout_seconds'],
-				'fallbackLabel'  => $snap['fallback_label'],
-				'isNetworkAdmin' => $is_network,
-				'l10n'           => array(
-					'checking'          => __( '检测中…', 'wpavatar' ),
-					'purging'           => __( '清空中…', 'wpavatar' ),
-					'requestFailed'     => __( '请求失败，请检查网络连接后重试', 'wpavatar' ),
-					'copiedUrl'         => __( '已复制当前解析地址', 'wpavatar' ),
-					'restoreResolve'    => __( '恢复解析', 'wpavatar' ),
-					'simTimeout'        => __( '模拟超时', 'wpavatar' ),
-					'unitCount'         => __( '张', 'wpavatar' ),
-					'fallbackDirect'    => __( '已回退直连', 'wpavatar' ),
-					'writableText'      => __( '目录可读写', 'wpavatar' ),
-					'unwritableText'    => __( '目录不可写', 'wpavatar' ),
-					'statusOk'          => __( '可读写', 'wpavatar' ),
-					'statusPending'     => __( '待预热', 'wpavatar' ),
-					'statusBad'         => __( '不可写', 'wpavatar' ),
+				'cdnDomain'       => $snap['active_host'],
+				'cravatarEnabled' => $snap['cravatar_enabled'],
+				'cacheEnabled'    => $snap['cache_enabled'],
+				'cacheWritable'   => $snap['cache_writable'],
+				'cacheCount'      => $snap['cache_files'],
+				'timeout'         => $snap['timeout_seconds'],
+				'fallbackEnabled' => $snap['fallback_enabled'],
+				'fallbackLabel'   => $snap['fallback_label'],
+				'isNetworkAdmin'  => $is_network,
+				'l10n'            => array(
+					'checking'               => __( '检测中…', 'wpavatar' ),
+					'purging'                => __( '清空中…', 'wpavatar' ),
+					'requestFailed'          => __( '请求失败，请检查网络连接后重试', 'wpavatar' ),
+					'copiedUrl'              => __( '已复制当前解析地址', 'wpavatar' ),
+					'copyFailed'             => __( '复制失败，请手动选中解析地址复制', 'wpavatar' ),
+					'copyUnavailable'        => __( '当前未生成可复制的解析地址', 'wpavatar' ),
+					'restoreResolve'         => __( '恢复解析', 'wpavatar' ),
+					'simTimeout'             => __( '模拟超时', 'wpavatar' ),
+					'unitCount'              => __( '张', 'wpavatar' ),
+					'fallbackDirect'         => __( '已回退直连', 'wpavatar' ),
+					'writableText'           => __( '目录可读写', 'wpavatar' ),
+					'unwritableText'         => __( '目录不可写', 'wpavatar' ),
+					'statusOk'               => __( '可读写', 'wpavatar' ),
+					'statusPending'          => __( '待预热', 'wpavatar' ),
+					'statusBad'              => __( '不可写', 'wpavatar' ),
+					'cravatarDisabledUrl'    => __( '未启用头像源替换（沿用 WordPress 默认头像服务）', 'wpavatar' ),
+					'cravatarDisabledPolicy' => __( '头像源替换已停用 · 前台沿用站点默认头像服务', 'wpavatar' ),
+					'fallbackDisabledPolicy' => __( '未开启本地兜底 · 源站超时时将保持原生加载状态', 'wpavatar' ),
+					'simFallbackPrefix'      => __( '源站加载异常时 · 浏览器自动切换本地兜底：', 'wpavatar' ),
+					'cacheDisabledPolicy'    => __( '本地缓存已关闭 · 源站直连解析', 'wpavatar' ),
+					'cacheUnwritablePolicy'  => __( '缓存目录不可写 · 已自动回退源站直连', 'wpavatar' ),
+					'cacheEmptyPolicy'       => __( '源站直连解析 · 未命中时后台异步队列预热缓存', 'wpavatar' ),
+					'cacheHitPolicy'         => __( '优先读取本地磁盘缓存（未命中时后台异步预热）', 'wpavatar' ),
 				),
 			)
 		);

@@ -13,6 +13,40 @@
     }
   }
 
+  function copyWithExecCommand(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.className = "screen-reader-text";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = typeof document.execCommand === "function" && document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyTextToClipboard(text) {
+    if (!text) {
+      return Promise.resolve(false);
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext !== false) {
+      return navigator.clipboard.writeText(text).then(
+        function () {
+          return true;
+        },
+        function () {
+          return copyWithExecCommand(text);
+        }
+      );
+    }
+    return Promise.resolve(copyWithExecCommand(text));
+  }
+
   function sha256Hex(ascii) {
     function rightRotate(v, amount) {
       return (v >>> amount) | (v << (32 - amount));
@@ -115,32 +149,38 @@
     });
   }
 
-  function updateSingleCacheDom(stats) {
-    if (!stats) {
-      return;
-    }
-    var count = typeof stats.file_count === "number" ? stats.file_count : 0;
+  function syncCacheTilesDom(count, sizeValue, sizeUnit, writable) {
     var tileCount = document.getElementById("wpavatar-tile-count");
     var tileSize = document.getElementById("wpavatar-tile-size");
+    var tileState = document.getElementById("wpavatar-tile-state");
     var statCache = document.getElementById("wpavatar-stat-cache");
-    var deliveryMeta = document.getElementById("wpavatar-delivery-cache-meta");
-    var purgeTrigger = document.getElementById("wpavatar-cache-purge-trigger");
+    var purgeOverview = document.getElementById("wpavatar-cache-purge-trigger");
+    var purgeDelivery = document.getElementById("wpavatar-delivery-purge-trigger");
+    var purgeNet = document.getElementById("wpavatar-net-purge-trigger");
+    var cacheEnabled = cfg.cacheEnabled !== false;
 
     if (tileCount) {
       tileCount.textContent = String(count);
       var unitCount = document.createElement("small");
-      unitCount.textContent = "张";
+      unitCount.textContent = l10n.unitCount || "张";
       tileCount.appendChild(unitCount);
     }
     if (tileSize) {
-      tileSize.textContent = String(stats.size_value || "0");
+      tileSize.textContent = String(sizeValue || "0");
       var unitSize = document.createElement("small");
-      unitSize.textContent = String(stats.size_unit || "B");
+      unitSize.textContent = String(sizeUnit || "B");
       tileSize.appendChild(unitSize);
     }
-    if (statCache) {
+    if (tileState && cacheEnabled && !tileState.classList.contains("is-empty")) {
+      tileState.textContent = writable ? (l10n.statusOk || "可读写") : (l10n.statusBad || "不可写");
+      var tileWrap = tileState.closest ? tileState.closest(".wenpai-metric-tile") : null;
+      if (tileWrap) {
+        tileWrap.classList.toggle("is-bad", !writable);
+      }
+    }
+    if (statCache && cacheEnabled && !statCache.classList.contains("is-empty")) {
       statCache.textContent = "";
-      if (stats.writable) {
+      if (writable) {
         statCache.classList.remove("wenpai-stat__val--text", "is-empty");
         statCache.appendChild(document.createTextNode(String(count) + " "));
         var statUnit = document.createElement("small");
@@ -152,13 +192,36 @@
         statCache.textContent = l10n.fallbackDirect || "已回退直连";
       }
     }
+    if (purgeOverview) {
+      purgeOverview.disabled = count <= 0;
+    }
+    if (purgeDelivery) {
+      purgeDelivery.disabled = count <= 0;
+    }
+    if (purgeNet) {
+      purgeNet.disabled = count <= 0;
+    }
+    var stageRoot = document.querySelector("[data-wpavatar-stage-mode]");
+    if (stageRoot && stageRoot.getAttribute("data-wpavatar-cravatar-enabled") !== "0" && stageRoot.getAttribute("data-wpavatar-cache-enabled") !== "0") {
+      stageRoot.setAttribute("data-wpavatar-stage-mode", !writable ? "error" : (count > 0 ? "ok" : "empty"));
+      if (typeof window.wpavatarSyncStage === "function") {
+        window.wpavatarSyncStage();
+      }
+    }
+  }
+
+  function updateSingleCacheDom(stats) {
+    if (!stats) {
+      return;
+    }
+    var count = typeof stats.file_count === "number" ? stats.file_count : 0;
+    syncCacheTilesDom(count, stats.size_value || "0", stats.size_unit || "B", !!stats.writable);
+
+    var deliveryMeta = document.getElementById("wpavatar-delivery-cache-meta");
     if (deliveryMeta) {
       var writableLabel = stats.writable ? (l10n.writableText || "目录可读写") : (l10n.unwritableText || "目录不可写");
       deliveryMeta.textContent =
-        "当前已缓存 " + count + " 张（" + (stats.size_formatted || "0 B") + "）· " + writableLabel;
-    }
-    if (purgeTrigger && !cfg.isNetworkAdmin) {
-      purgeTrigger.disabled = count <= 0;
+        "当前已缓存 " + count + " " + (l10n.unitCount || "张") + "（" + (stats.size_formatted || "0 B") + "）· " + writableLabel;
     }
   }
 
@@ -166,16 +229,39 @@
     if (!stats) {
       return;
     }
+    var totalFiles = typeof stats.total_files === "number" ? stats.total_files : 0;
+    var sizeParts = String(stats.total_size_formatted || "0 B").split(" ");
+    var sizeVal = stats.total_size_value || sizeParts[0] || "0";
+    var sizeUnit = stats.total_size_unit || sizeParts[1] || "B";
+    syncCacheTilesDom(totalFiles, sizeVal, sizeUnit, !!stats.writable);
+
     var netMeta = document.getElementById("wpavatar-net-cache-meta");
     if (netMeta) {
       netMeta.textContent =
         "共 " +
         (stats.site_count || 0) +
         " 个子站目录 · 合计 " +
-        (stats.total_files || 0) +
-        " 张（" +
+        totalFiles +
+        " " +
+        (l10n.unitCount || "张") +
+        "（" +
         (stats.total_size_formatted || "0 B") +
         "）";
+    }
+    var deliveryMeta = document.getElementById("wpavatar-delivery-cache-meta");
+    if (deliveryMeta) {
+      var writableLabel = stats.writable ? (l10n.writableText || "目录可读写") : (l10n.unwritableText || "目录不可写");
+      deliveryMeta.textContent =
+        "全网 " +
+        (stats.site_count || 0) +
+        " 个子站目录 · 合计 " +
+        totalFiles +
+        " " +
+        (l10n.unitCount || "张") +
+        "（" +
+        (stats.total_size_formatted || "0 B") +
+        "）· " +
+        writableLabel;
     }
     var tableWrap = document.getElementById("wpavatar-net-cache-table");
     if (!tableWrap || !Array.isArray(stats.sites)) {
@@ -206,7 +292,7 @@
 
       var tdFiles = document.createElement("td");
       tdFiles.className = "num";
-      tdFiles.textContent = String(s.files || 0) + " 张";
+      tdFiles.textContent = String(s.files || 0) + " " + (l10n.unitCount || "张");
 
       var tdSize = document.createElement("td");
       tdSize.className = "num";
@@ -323,15 +409,19 @@
     }
   });
 
-  /* 1. Overview: live SHA-256 resolver stage */
+  /* 1. Overview: live SHA-256 resolver stage (local offline URL & crop verification) */
   var emailInput = document.getElementById("wpavatar-test-email");
   if (emailInput) {
     var stageRoot = document.querySelector("[data-wpavatar-stage-mode]");
-    var stageMode = stageRoot ? stageRoot.getAttribute("data-wpavatar-stage-mode") : "ok";
+    var cravatarEnabled = stageRoot
+      ? stageRoot.getAttribute("data-wpavatar-cravatar-enabled") !== "0"
+      : cfg.cravatarEnabled !== false;
+    var fallbackEnabled = stageRoot
+      ? stageRoot.getAttribute("data-wpavatar-fallback-enabled") !== "0"
+      : cfg.fallbackEnabled !== false;
     var activeHost = (stageRoot && stageRoot.getAttribute("data-wpavatar-host")) || cfg.cdnDomain || "cravatar.com";
     var fallbackUrl = (stageRoot && stageRoot.getAttribute("data-wpavatar-fallback-url")) || (cfg.assetsUrl || "") + "default-avatar.png";
     var fallbackLabel = (stageRoot && stageRoot.getAttribute("data-wpavatar-fallback-label")) || cfg.fallbackLabel || "默认头像";
-    var timeoutSec = (stageRoot && stageRoot.getAttribute("data-wpavatar-timeout")) || String(cfg.timeout || 5);
     var seoTpl = (stageRoot && stageRoot.getAttribute("data-wpavatar-seo-alt")) || "%s的头像";
 
     var demoBtn = document.getElementById("wpavatar-demo-email");
@@ -353,6 +443,7 @@
     var currentUrl = "";
 
     function syncStage() {
+      var stageMode = stageRoot ? stageRoot.getAttribute("data-wpavatar-stage-mode") : "ok";
       var raw = (emailInput.value || "").trim().toLowerCase();
       var clean = raw || "support@wpcy.com";
       var hash = sha256Hex(clean);
@@ -367,13 +458,16 @@
       var liveSrc = matched ? matched.asset : imgBase + "cravatar-default.png";
 
       var displayUrl = "";
-      if (simTimeout) {
+      if (!cravatarEnabled) {
+        currentUrl = "";
+        displayUrl = l10n.cravatarDisabledUrl || "未启用头像源替换（沿用 WordPress 默认头像服务）";
+      } else if (simTimeout && fallbackEnabled) {
         currentUrl = fallbackUrl;
         displayUrl = fallbackUrl.replace(/^https?:\/\/[^/]+/, "");
         liveSrc = fallbackUrl;
       } else {
-        currentUrl = "https://" + activeHost + "/avatar/" + hash + "?s=64&d=mm&r=g";
-        displayUrl = activeHost + "/avatar/" + hash.slice(0, 12) + "…" + hash.slice(-6) + "?s=64";
+        currentUrl = "https://" + activeHost + "/avatar/" + hash + "?s=96&d=mm&r=g";
+        displayUrl = activeHost + "/avatar/" + hash.slice(0, 12) + "…" + hash.slice(-6) + "?s=96";
       }
 
       if (urlOut) {
@@ -381,14 +475,22 @@
         urlOut.setAttribute("title", currentUrl);
       }
       if (policyOut) {
-        if (simTimeout) {
-          policyOut.textContent = "超过 " + timeoutSec + " 秒未响应 · 已切换本地" + fallbackLabel;
+        if (!cravatarEnabled) {
+          policyOut.textContent = l10n.cravatarDisabledPolicy || "头像源替换已停用 · 前台沿用站点默认头像服务";
+        } else if (simTimeout) {
+          if (fallbackEnabled) {
+            policyOut.textContent = (l10n.simFallbackPrefix || "源站加载异常时 · 浏览器自动切换本地兜底：") + fallbackLabel;
+          } else {
+            policyOut.textContent = l10n.fallbackDisabledPolicy || "未开启本地兜底 · 源站超时时将保持原生加载状态";
+          }
+        } else if (stageMode === "nocache") {
+          policyOut.textContent = l10n.cacheDisabledPolicy || "本地缓存已关闭 · 源站直连解析";
         } else if (stageMode === "error") {
-          policyOut.textContent = "缓存目录不可写 · 已自动回退源站直连";
+          policyOut.textContent = l10n.cacheUnwritablePolicy || "缓存目录不可写 · 已自动回退源站直连";
         } else if (stageMode === "empty") {
-          policyOut.textContent = "源站直连解析 · 首次访问后写入本地缓存";
+          policyOut.textContent = l10n.cacheEmptyPolicy || "源站直连解析 · 未命中时后台异步队列预热缓存";
         } else {
-          policyOut.textContent = "优先读取本地磁盘缓存";
+          policyOut.textContent = l10n.cacheHitPolicy || "优先读取本地磁盘缓存（未命中时后台异步预热）";
         }
       }
       if (altOut) {
@@ -402,6 +504,7 @@
       }
     }
 
+    window.wpavatarSyncStage = syncStage;
     emailInput.addEventListener("input", syncStage);
     if (demoBtn) {
       demoBtn.addEventListener("click", function () {
@@ -411,7 +514,13 @@
       });
     }
     if (timeoutBtn) {
+      if (!cravatarEnabled || !fallbackEnabled) {
+        timeoutBtn.disabled = true;
+      }
       timeoutBtn.addEventListener("click", function () {
+        if (timeoutBtn.disabled || !cravatarEnabled || !fallbackEnabled) {
+          return;
+        }
         simTimeout = !simTimeout;
         timeoutBtn.setAttribute("aria-pressed", simTimeout ? "true" : "false");
         timeoutBtn.classList.toggle("is-active", simTimeout);
@@ -420,11 +529,21 @@
       });
     }
     if (copyUrlBtn) {
+      if (!cravatarEnabled) {
+        copyUrlBtn.disabled = true;
+      }
       copyUrlBtn.addEventListener("click", function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(currentUrl).catch(function () {});
+        if (!currentUrl) {
+          toast(l10n.copyUnavailable || "当前未生成可复制的解析地址", "bad");
+          return;
         }
-        toast(l10n.copiedUrl || "已复制当前解析地址", "ok");
+        copyTextToClipboard(currentUrl).then(function (ok) {
+          if (ok) {
+            toast(l10n.copiedUrl || "已复制当前解析地址", "ok");
+          } else {
+            toast(l10n.copyFailed || "复制失败，请手动选中解析地址复制", "bad");
+          }
+        });
       });
     }
     syncStage();

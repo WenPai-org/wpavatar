@@ -1,6 +1,6 @@
 # 文派头像（WPAvatar）代理执行契约
 
-- 仓元唯一真源：`wenpai-plugin.json`（`slug=wpavatar` / `channel=wporg` / `multisite_profile=M1`）。
+- 仓元唯一真源：`wenpai-plugin.json`（`slug=wpavatar` / `channel=wpbridge` / `multisite_profile=M1`）。
 - 品牌与文档链接：插件内所有文档与帮助入口统一指向 `https://wpcy.com/document`（文档写作源位于 `docs.cocobook.com`，经 `wpdocs` 渲染至 `wpcy.com`）。
 - 统一验证入口（修改代码、配置或打包规则后必须执行并通过）：
   - `bash scripts/gate.sh lint`

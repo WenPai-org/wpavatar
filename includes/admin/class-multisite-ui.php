@@ -32,7 +32,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) ) {
 				'wpavatar_cdn_type'         => array( 'label' => __( '自定义加速开关', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
 				'wpavatar_cravatar_route'   => array( 'label' => __( '官方节点', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
 				'wpavatar_custom_cdn'       => array( 'label' => __( '自定义源站域名', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
-				'wpavatar_timeout'          => array( 'label' => __( '回源超时阈值', 'wpavatar' ), 'meta' => __( '头像源', 'wpavatar' ) ),
+				'wpavatar_timeout'          => array( 'label' => __( '缓存回源超时', 'wpavatar' ), 'meta' => __( '本地缓存', 'wpavatar' ) ),
 				'wpavatar_enable_cache'     => array( 'label' => __( '本地磁盘缓存', 'wpavatar' ), 'meta' => __( '本地缓存', 'wpavatar' ) ),
 				'wpavatar_cache_expire'     => array( 'label' => __( '缓存更新周期', 'wpavatar' ), 'meta' => __( '本地缓存', 'wpavatar' ) ),
 				'wpavatar_cache_path'       => array( 'label' => __( '缓存存储目录', 'wpavatar' ), 'meta' => __( '本地缓存', 'wpavatar' ) ),
@@ -191,6 +191,72 @@ if ( ! class_exists( __NAMESPACE__ . '\\MultisiteUI', false ) ) {
 				$locked,
 				'_wenpai_locked_keys[]',
 				array( 'disabled' => $disabled )
+			);
+		}
+
+		/**
+		 * Persist network admin save/action errors across redirect in a per-user site transient.
+		 *
+		 * @param array<int, string> $messages Error messages.
+		 * @return void
+		 */
+		public static function push_network_errors( array $messages ): void {
+			$clean = array_values( array_unique( array_filter( array_map( 'strval', $messages ) ) ) );
+			if ( array() === $clean || ! function_exists( 'set_site_transient' ) ) {
+				return;
+			}
+			$uid = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+			set_site_transient( 'wpavatar_net_errors_' . $uid, $clean, 60 );
+		}
+
+		/**
+		 * Consume and return persisted network admin errors for the current user.
+		 *
+		 * @return string[]
+		 */
+		public static function pop_network_errors(): array {
+			if ( ! function_exists( 'get_site_transient' ) ) {
+				return array();
+			}
+			$uid = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+			$key = 'wpavatar_net_errors_' . $uid;
+			$raw = get_site_transient( $key );
+			if ( ! is_array( $raw ) || array() === $raw ) {
+				return array();
+			}
+			if ( function_exists( 'delete_site_transient' ) ) {
+				delete_site_transient( $key );
+			}
+			return array_values( array_filter( array_map( 'strval', $raw ) ) );
+		}
+
+		/**
+		 * Format feedback notice args for multisite apply_to_all_sites redirect flags.
+		 *
+		 * @return array{level: string, text: string}
+		 */
+		public static function format_applied_notice(): array {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect summary flags.
+			$synced_sites = isset( $_GET['synced_sites'] ) ? absint( wp_unslash( $_GET['synced_sites'] ) ) : 0;
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect summary flags.
+			$synced_keys = isset( $_GET['synced_keys'] ) ? absint( wp_unslash( $_GET['synced_keys'] ) ) : 0;
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect summary flags.
+			$truncated = ! empty( $_GET['truncated'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect summary flags.
+			$total_sites = isset( $_GET['total_sites'] ) ? absint( wp_unslash( $_GET['total_sites'] ) ) : 0;
+
+			$msg = ( $synced_sites > 0 && $synced_keys > 0 )
+				/* translators: 1: synced site count, 2: synced option key count */
+				? sprintf( __( '已向 %1$d 个子站同步 %2$d 项网络配置并清理对应子站覆盖。', 'wpavatar' ), $synced_sites, $synced_keys )
+				: __( '已将当前网络配置同步应用至目标子站。', 'wpavatar' );
+			if ( $truncated && $total_sites > $synced_sites ) {
+				/* translators: %d: total site count in network */
+				$msg .= ' ' . sprintf( __( '当前网络共 %d 个子站，单次后台同步上限 500 站，其余子站请通过 WP-CLI 分批处理。', 'wpavatar' ), $total_sites );
+			}
+
+			return array(
+				'level' => $truncated ? 'warn' : 'ok',
+				'text'  => $msg,
 			);
 		}
 	}

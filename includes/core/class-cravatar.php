@@ -59,14 +59,14 @@ class Cravatar {
 		if ( file_exists( WPAVATAR_PLUGIN_DIR . 'assets/images/cravatar-default.png' ) ) {
 			$avatars['cravatar'] = array(
 				'url'  => WPAVATAR_PLUGIN_URL . 'assets/images/cravatar-default.png',
-				'name' => __( 'Cravatar默认', 'wpavatar' ),
+				'name' => __( '初认默认', 'wpavatar' ),
 			);
 		}
 
 		if ( file_exists( WPAVATAR_PLUGIN_DIR . 'assets/images/cravatar-logo.png' ) ) {
 			$avatars['cravatar-logo'] = array(
 				'url'  => WPAVATAR_PLUGIN_URL . 'assets/images/cravatar-logo.png',
-				'name' => __( 'Cravatar标志', 'wpavatar' ),
+				'name' => __( '初认标志', 'wpavatar' ),
 			);
 		}
 
@@ -216,15 +216,16 @@ class Cravatar {
 					$user = get_user_by( 'id', $id_or_email->user_id );
 				} elseif ( isset( $id_or_email->comment_author_email ) ) {
 					$user = (object) array(
-						'display_name' => $id_or_email->comment_author,
+						'display_name' => $id_or_email->comment_author ?? '',
 					);
 				}
 			} elseif ( is_string( $id_or_email ) && is_email( $id_or_email ) ) {
 				$user = get_user_by( 'email', $id_or_email );
 			}
 
-			$alt_text = $user ? str_replace( '%s', $user->display_name, $seo_alt ) : __( '用户头像', 'wpavatar' );
-			$avatar   = preg_replace( '/alt=([\'"])[^\'"]*\\1/', "alt='" . esc_attr( $alt_text ) . "'", $avatar );
+			$display_name = ( is_object( $user ) && isset( $user->display_name ) ) ? trim( (string) $user->display_name ) : '';
+			$alt_text     = '' !== $display_name ? str_replace( '%s', $display_name, $seo_alt ) : __( '用户头像', 'wpavatar' );
+			$avatar       = preg_replace( '/alt=([\'"])[^\'"]*\\1/', "alt='" . esc_attr( $alt_text ) . "'", $avatar );
 		}
 
 		// 添加头像加载失败的备用显示
@@ -236,7 +237,7 @@ class Cravatar {
 				$fallback_url = $local_avatars[ $fallback_type ]['url'];
 
 				if ( strpos( $avatar, 'onerror' ) === false ) {
-					$avatar = str_replace( '<img ', '<img onerror="this.onerror=null;this.src=\'' . esc_url( $fallback_url ) . '\';" ', $avatar );
+					$avatar = str_replace( '<img ', '<img onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\'' . esc_url( $fallback_url ) . '\';" ', $avatar );
 				}
 			}
 		}

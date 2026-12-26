@@ -5,6 +5,13 @@ defined( 'ABSPATH' ) || exit;
 
 class Cache {
 	use CacheStatsTrait;
+	use CachePrewarmTrait;
+
+	const PREWARM_QUEUE_TRANSIENT = 'wpavatar_prewarm_queue';
+	const PREWARM_CRON_HOOK       = 'wpavatar_prewarm_cache_batch';
+	const PREWARM_QUEUE_MAX       = 50;
+	const PREWARM_BATCH_SIZE      = 10;
+	const PREWARM_PER_REQUEST_CAP = 20;
 
 	/** @var bool */
 	private static $dir_ensured = false;
@@ -18,6 +25,7 @@ class Cache {
 		}
 
 		add_action( 'wpavatar_purge_cache', array( __CLASS__, 'purge_expired' ) );
+		add_action( self::PREWARM_CRON_HOOK, array( __CLASS__, 'handle_prewarm_cron' ) );
 
 		add_action( 'comment_post', array( __CLASS__, 'cache_comment_avatar' ), 10, 2 );
 		add_action( 'profile_update', array( __CLASS__, 'cache_user_avatar' ), 10, 1 );
@@ -158,11 +166,9 @@ class Cache {
 			return self::rewrite_cached_srcset( $avatar, $hash, $size, $cache_expire );
 		}
 
-		if ( self::cache_remote_avatar( $url, $cache_file ) ) {
-			$cached_url = content_url( str_replace( WP_CONTENT_DIR, '', $cache_file ) );
-			$avatar     = str_replace( $html_url, esc_url( $cached_url ), $avatar );
-			return self::rewrite_cached_srcset( $avatar, $hash, $size, $cache_expire );
-		}
+		// Never perform blocking remote HTTP fetches in the HTML render path; schedule async prewarm instead.
+		self::enqueue_prewarm( $hash, wpavatar_sanitize_avatar_size( $size ), $url );
+		self::enqueue_srcset_prewarm( $avatar, $hash, $size );
 
 		return $avatar;
 	}
@@ -212,8 +218,8 @@ class Cache {
 					if ( '' !== $target_file ) {
 						if ( file_exists( $target_file ) && filemtime( $target_file ) > ( time() - $cache_expire ) ) {
 							$local_url = content_url( str_replace( WP_CONTENT_DIR, '', $target_file ) );
-						} elseif ( $is_allowed_remote && self::cache_remote_avatar( $decoded_url, $target_file ) ) {
-							$local_url = content_url( str_replace( WP_CONTENT_DIR, '', $target_file ) );
+						} elseif ( $is_allowed_remote ) {
+							self::enqueue_prewarm( $hash, $target_size, $decoded_url );
 						}
 					}
 
@@ -374,6 +380,7 @@ class Cache {
 				return false;
 			}
 			$tmp = '';
+			self::invalidate_stats_cache( is_multisite() );
 			return true;
 		} finally {
 			if ( $tmp && file_exists( $tmp ) ) {
@@ -478,6 +485,8 @@ class Cache {
 				}
 			}
 		}
+
+		self::invalidate_stats_cache( is_multisite() );
 	}
 
 	public static function schedule_purge() {

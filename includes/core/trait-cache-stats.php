@@ -5,8 +5,24 @@ defined( 'ABSPATH' ) || exit;
 
 trait CacheStatsTrait {
 	/**
-	 * Collect structured cache statistics for the current site.
+	 * Invalidate cached disk statistics transients.
 	 *
+	 * @param bool $all_sites Also clear multisite network-wide cache stats transient.
+	 * @return void
+	 */
+	public static function invalidate_stats_cache( bool $all_sites = false ): void {
+		if ( function_exists( 'delete_transient' ) ) {
+			delete_transient( 'wpavatar_cache_stats' );
+		}
+		if ( ( $all_sites || ( function_exists( 'is_multisite' ) && is_multisite() ) ) && function_exists( 'delete_site_transient' ) ) {
+			delete_site_transient( 'wpavatar_all_cache_stats' );
+		}
+	}
+
+	/**
+	 * Collect structured cache statistics for the current site (60s transient cached).
+	 *
+	 * @param bool $force_refresh Skip transient cache and rescan disk immediately.
 	 * @return array{
 	 *     path: string,
 	 *     relative_dir: string,
@@ -19,41 +35,55 @@ trait CacheStatsTrait {
 	 *     size_formatted: string
 	 * }
 	 */
-	public static function get_cache_stats() {
+	public static function get_cache_stats( bool $force_refresh = false ) {
 		$base_dir   = wpavatar_get_cache_base_dir();
 		$target_dir = is_multisite()
 			? trailingslashit( $base_dir ) . 'site-' . get_current_blog_id()
 			: untrailingslashit( $base_dir );
 
-		$exists     = wpavatar_is_path_within_content( $target_dir ) && file_exists( $target_dir ) && is_dir( $target_dir );
-		$writable   = $exists && wpavatar_is_writable_directory( $target_dir );
-		$file_count = 0;
-		$size_bytes = 0;
-
-		if ( $exists ) {
-			$files      = glob( trailingslashit( $target_dir ) . '*.jpg' );
-			$files      = is_array( $files ) ? $files : array();
-			$file_count = count( $files );
-			foreach ( $files as $file ) {
-				$fsize = @filesize( $file );
-				if ( false !== $fsize ) {
-					$size_bytes += (int) $fsize;
-				}
+		$result = null;
+		if ( ! $force_refresh && function_exists( 'get_transient' ) ) {
+			$cached = get_transient( 'wpavatar_cache_stats' );
+			if ( is_array( $cached ) && isset( $cached['path'] ) && $cached['path'] === $target_dir ) {
+				$result = $cached;
 			}
 		}
 
-		$parts  = wpavatar_format_size_parts( $size_bytes );
-		$result = array(
-			'path'           => $target_dir,
-			'relative_dir'   => wpavatar_get_relative_cache_dir( $target_dir ),
-			'exists'         => $exists,
-			'writable'       => $writable,
-			'file_count'     => $file_count,
-			'size_bytes'     => $size_bytes,
-			'size_value'     => $parts['value'],
-			'size_unit'      => $parts['unit'],
-			'size_formatted' => $parts['formatted'],
-		);
+		if ( null === $result ) {
+			$exists     = wpavatar_is_path_within_content( $target_dir ) && file_exists( $target_dir ) && is_dir( $target_dir );
+			$writable   = $exists && wpavatar_is_writable_directory( $target_dir );
+			$file_count = 0;
+			$size_bytes = 0;
+
+			if ( $exists ) {
+				$files      = glob( trailingslashit( $target_dir ) . '*.jpg' );
+				$files      = is_array( $files ) ? $files : array();
+				$file_count = count( $files );
+				foreach ( $files as $file ) {
+					$fsize = @filesize( $file );
+					if ( false !== $fsize ) {
+						$size_bytes += (int) $fsize;
+					}
+				}
+			}
+
+			$parts  = wpavatar_format_size_parts( $size_bytes );
+			$result = array(
+				'path'           => $target_dir,
+				'relative_dir'   => wpavatar_get_relative_cache_dir( $target_dir ),
+				'exists'         => $exists,
+				'writable'       => $writable,
+				'file_count'     => $file_count,
+				'size_bytes'     => $size_bytes,
+				'size_value'     => $parts['value'],
+				'size_unit'      => $parts['unit'],
+				'size_formatted' => $parts['formatted'],
+			);
+
+			if ( function_exists( 'set_transient' ) ) {
+				set_transient( 'wpavatar_cache_stats', $result, 60 );
+			}
+		}
 
 		return class_exists( '\WPAvatar\Demo\DemoFixtures', false )
 			? \WPAvatar\Demo\DemoFixtures::overlay_cache_stats( $result )
@@ -61,8 +91,9 @@ trait CacheStatsTrait {
 	}
 
 	/**
-	 * Collect structured cache statistics across all multisite blogs.
+	 * Collect structured cache statistics across all multisite blogs (60s site transient cached).
 	 *
+	 * @param bool $force_refresh Skip transient cache and rescan disk immediately.
 	 * @return array{
 	 *     path: string,
 	 *     relative_dir: string,
@@ -71,112 +102,139 @@ trait CacheStatsTrait {
 	 *     site_count: int,
 	 *     total_files: int,
 	 *     total_size_bytes: int,
+	 *     total_size_value: string,
+	 *     total_size_unit: string,
 	 *     total_size_formatted: string,
 	 *     sites: array<int, array{id: int, name: string, relative_dir: string, files: int, size_bytes: int, size: string, writable: bool}>
 	 * }
 	 */
-	public static function get_all_cache_stats() {
+	public static function get_all_cache_stats( bool $force_refresh = false ) {
 		$base_dir = untrailingslashit( wpavatar_get_cache_base_dir() );
-		$exists   = wpavatar_is_path_within_content( $base_dir ) && file_exists( $base_dir ) && is_dir( $base_dir );
-		$writable = $exists && wpavatar_is_writable_directory( $base_dir );
+		$global   = null;
 
-		$global = array(
-			'path'                 => $base_dir,
-			'relative_dir'         => wpavatar_get_relative_cache_dir( $base_dir ),
-			'exists'               => $exists,
-			'writable'             => $writable,
-			'site_count'           => 0,
-			'total_files'          => 0,
-			'total_size_bytes'     => 0,
-			'total_size_formatted' => '0 B',
-			'sites'                => array(),
-		);
-
-		$site_stats = array();
-		if ( $exists ) {
-			$site_dirs            = glob( trailingslashit( $base_dir ) . 'site-*', GLOB_ONLYDIR );
-			$site_dirs            = is_array( $site_dirs ) ? $site_dirs : array();
-			$global['site_count'] = count( $site_dirs );
-
-			foreach ( $site_dirs as $site_dir ) {
-				$blog_id = intval( str_replace( trailingslashit( $base_dir ) . 'site-', '', $site_dir ) );
-				if ( $blog_id <= 0 ) {
-					continue;
-				}
-				$files                  = glob( $site_dir . '/*.jpg' );
-				$files                  = is_array( $files ) ? $files : array();
-				$file_count             = count( $files );
-				$global['total_files'] += $file_count;
-
-				$size = 0;
-				foreach ( $files as $file ) {
-					$fsize = @filesize( $file );
-					if ( false !== $fsize ) {
-						$size                       += (int) $fsize;
-						$global['total_size_bytes'] += (int) $fsize;
-					}
-				}
-
-				$blog_name = '';
-				if ( function_exists( 'get_blog_details' ) ) {
-					$blog_details = get_blog_details( $blog_id );
-					if ( $blog_details && ! empty( $blog_details->blogname ) ) {
-						$blog_name = (string) $blog_details->blogname;
-					}
-				}
-
-				$size_parts   = wpavatar_format_size_parts( $size );
-				$site_stats[] = array(
-					'id'           => $blog_id,
-					'name'         => $blog_name ? $blog_name : sprintf( /* translators: %d is a site ID. */ __( '站点 #%d', 'wpavatar' ), $blog_id ),
-					'relative_dir' => wpavatar_get_relative_cache_dir( $site_dir ),
-					'files'        => $file_count,
-					'size_bytes'   => $size,
-					'size'         => $size_parts['formatted'],
-					'writable'     => wpavatar_is_writable_directory( $site_dir ),
-				);
-			}
-
-			$legacy_files = glob( trailingslashit( $base_dir ) . '*.jpg' );
-			$legacy_files = is_array( $legacy_files ) ? $legacy_files : array();
-			$legacy_count = count( $legacy_files );
-			if ( $legacy_count > 0 ) {
-				$global['total_files'] += $legacy_count;
-				$legacy_size            = 0;
-				foreach ( $legacy_files as $file ) {
-					$fsize = @filesize( $file );
-					if ( false !== $fsize ) {
-						$legacy_size                += (int) $fsize;
-						$global['total_size_bytes'] += (int) $fsize;
-					}
-				}
-				$legacy_parts = wpavatar_format_size_parts( $legacy_size );
-				$site_stats[] = array(
-					'id'           => 0,
-					'name'         => __( '旧版缓存文件（非站点特定）', 'wpavatar' ),
-					'relative_dir' => wpavatar_get_relative_cache_dir( $base_dir ),
-					'files'        => $legacy_count,
-					'size_bytes'   => $legacy_size,
-					'size'         => $legacy_parts['formatted'],
-					'writable'     => $writable,
-				);
+		if ( ! $force_refresh && function_exists( 'get_site_transient' ) ) {
+			$cached = get_site_transient( 'wpavatar_all_cache_stats' );
+			if ( is_array( $cached ) && isset( $cached['path'] ) && $cached['path'] === $base_dir ) {
+				$global = $cached;
 			}
 		}
 
-		usort(
-			$site_stats,
-			static function ( $a, $b ) {
-				return $b['files'] - $a['files'];
+		if ( null === $global ) {
+			$exists   = wpavatar_is_path_within_content( $base_dir ) && file_exists( $base_dir ) && is_dir( $base_dir );
+			$writable = $exists && wpavatar_is_writable_directory( $base_dir );
+
+			$global = array(
+				'path'                 => $base_dir,
+				'relative_dir'         => wpavatar_get_relative_cache_dir( $base_dir ),
+				'exists'               => $exists,
+				'writable'             => $writable,
+				'site_count'           => 0,
+				'total_files'          => 0,
+				'total_size_bytes'     => 0,
+				'total_size_value'     => '0',
+				'total_size_unit'      => 'B',
+				'total_size_formatted' => '0 B',
+				'sites'                => array(),
+			);
+
+			$site_stats = array();
+			if ( $exists ) {
+				$site_dirs            = glob( trailingslashit( $base_dir ) . 'site-*', GLOB_ONLYDIR );
+				$site_dirs            = is_array( $site_dirs ) ? $site_dirs : array();
+				$global['site_count'] = count( $site_dirs );
+
+				foreach ( $site_dirs as $site_dir ) {
+					$blog_id = intval( str_replace( trailingslashit( $base_dir ) . 'site-', '', $site_dir ) );
+					if ( $blog_id <= 0 ) {
+						continue;
+					}
+					$files                  = glob( $site_dir . '/*.jpg' );
+					$files                  = is_array( $files ) ? $files : array();
+					$file_count             = count( $files );
+					$global['total_files'] += $file_count;
+
+					$size = 0;
+					foreach ( $files as $file ) {
+						$fsize = @filesize( $file );
+						if ( false !== $fsize ) {
+							$size                       += (int) $fsize;
+							$global['total_size_bytes'] += (int) $fsize;
+						}
+					}
+
+					$blog_name = '';
+					if ( function_exists( 'get_blog_details' ) ) {
+						$blog_details = get_blog_details( $blog_id );
+						if ( $blog_details && ! empty( $blog_details->blogname ) ) {
+							$blog_name = (string) $blog_details->blogname;
+						}
+					}
+
+					$size_parts   = wpavatar_format_size_parts( $size );
+					$site_stats[] = array(
+						'id'           => $blog_id,
+						'name'         => $blog_name ? $blog_name : sprintf( /* translators: %d is a site ID. */ __( '站点 #%d', 'wpavatar' ), $blog_id ),
+						'relative_dir' => wpavatar_get_relative_cache_dir( $site_dir ),
+						'files'        => $file_count,
+						'size_bytes'   => $size,
+						'size'         => $size_parts['formatted'],
+						'writable'     => wpavatar_is_writable_directory( $site_dir ),
+					);
+				}
+
+				$legacy_files = glob( trailingslashit( $base_dir ) . '*.jpg' );
+				$legacy_files = is_array( $legacy_files ) ? $legacy_files : array();
+				$legacy_count = count( $legacy_files );
+				if ( $legacy_count > 0 ) {
+					$global['total_files'] += $legacy_count;
+					$legacy_size            = 0;
+					foreach ( $legacy_files as $file ) {
+						$fsize = @filesize( $file );
+						if ( false !== $fsize ) {
+							$legacy_size                += (int) $fsize;
+							$global['total_size_bytes'] += (int) $fsize;
+						}
+					}
+					$legacy_parts = wpavatar_format_size_parts( $legacy_size );
+					$site_stats[] = array(
+						'id'           => 0,
+						'name'         => __( '旧版缓存文件（非站点特定）', 'wpavatar' ),
+						'relative_dir' => wpavatar_get_relative_cache_dir( $base_dir ),
+						'files'        => $legacy_count,
+						'size_bytes'   => $legacy_size,
+						'size'         => $legacy_parts['formatted'],
+						'writable'     => $writable,
+					);
+				}
 			}
-		);
 
-		$total_parts                    = wpavatar_format_size_parts( $global['total_size_bytes'] );
-		$global['total_size_formatted'] = $total_parts['formatted'];
-		$global['sites']                = $site_stats;
+			usort(
+				$site_stats,
+				static function ( $a, $b ) {
+					return $b['files'] - $a['files'];
+				}
+			);
 
-		return class_exists( '\WPAvatar\Demo\DemoFixtures', false )
+			$total_parts                    = wpavatar_format_size_parts( $global['total_size_bytes'] );
+			$global['total_size_value']     = $total_parts['value'];
+			$global['total_size_unit']      = $total_parts['unit'];
+			$global['total_size_formatted'] = $total_parts['formatted'];
+			$global['sites']                = $site_stats;
+
+			if ( function_exists( 'set_site_transient' ) ) {
+				set_site_transient( 'wpavatar_all_cache_stats', $global, 60 );
+			}
+		}
+
+		$result = class_exists( '\WPAvatar\Demo\DemoFixtures', false )
 			? \WPAvatar\Demo\DemoFixtures::overlay_all_cache_stats( $global )
 			: $global;
+		if ( ! isset( $result['total_size_value'], $result['total_size_unit'] ) ) {
+			$parts                      = wpavatar_format_size_parts( (int) ( $result['total_size_bytes'] ?? 0 ) );
+			$result['total_size_value'] = $parts['value'];
+			$result['total_size_unit']  = $parts['unit'];
+		}
+		return $result;
 	}
 
 	public static function check_cache_status() {

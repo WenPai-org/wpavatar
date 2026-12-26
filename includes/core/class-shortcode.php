@@ -56,9 +56,9 @@ class Shortcode {
 
 		ob_start();
 		if ( ! empty( $atts['email'] ) ) {
-			echo get_avatar( $atts['email'], intval( $atts['size'] ), 'default', '', $avatar_args );
+			echo get_avatar( $atts['email'], intval( $atts['size'] ), '', '', $avatar_args );
 		} else {
-			echo get_avatar( $atts['user_id'], intval( $atts['size'] ), 'default', '', $avatar_args );
+			echo get_avatar( $atts['user_id'], intval( $atts['size'] ), '', '', $avatar_args );
 		}
 		return ob_get_clean();
 	}

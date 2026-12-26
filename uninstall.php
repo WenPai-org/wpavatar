@@ -183,6 +183,7 @@ foreach ( $wpavatar_site_options as $wpavatar_opt ) {
 wpavatar_delete_blog_transients();
 
 wp_clear_scheduled_hook( 'wpavatar_purge_cache' );
+wp_clear_scheduled_hook( 'wpavatar_prewarm_cache_batch' );
 wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
 
 if ( is_multisite() ) {
@@ -206,6 +207,7 @@ if ( is_multisite() ) {
 			}
 			wpavatar_delete_blog_transients();
 			wp_clear_scheduled_hook( 'wpavatar_purge_cache' );
+wp_clear_scheduled_hook( 'wpavatar_prewarm_cache_batch' );
 wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
 			restore_current_blog();
 		}

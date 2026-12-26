@@ -10,6 +10,7 @@ parameters:
         - includes/core
         - includes/admin.php
         - includes/multisite.php
+        - includes/trait-multisite-sync.php
         - includes/marketing.php
         - includes/class-wpavatar-abilities.php
         - includes/class-wpavatar-updater.php

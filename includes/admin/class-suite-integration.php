@@ -137,11 +137,13 @@ final class SuiteIntegration {
 		\Wenpai_Admin_Shell::register_plugin_links(
 			WPAVATAR_PLUGIN_FILE,
 			array(
-				'slug'         => 'wpavatar',
-				'menu_slug'    => self::SETTINGS_SLUG,
-				'homepage_url' => $display['homepage_url'],
-				'docs_url'     => $display['docs_url'],
-				'support_url'  => $display['feedback_url'],
+				'slug'                 => 'wpavatar',
+				'menu_slug'            => self::SETTINGS_SLUG,
+				'network'              => true,
+				'network_settings_url' => self::network_settings_url(),
+				'homepage_url'         => $display['homepage_url'],
+				'docs_url'             => $display['docs_url'],
+				'support_url'          => $display['feedback_url'],
 			)
 		);
 

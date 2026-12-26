@@ -133,11 +133,49 @@ function wpavatar_sanitize_custom_cdn( $value ) {
 	return $value;
 }
 
+/**
+ * Detect whether a dependent field was omitted during single-site options.php delivery save
+ * (for example, when its parent switch disabled the control via data-wenpai-depends-mode="disable").
+ *
+ * @param string $option_name Registered option key.
+ * @return bool
+ */
+function wpavatar_is_omitted_delivery_post_field( $option_name ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only key presence check during Settings API sanitization after options.php nonce verification.
+	if ( empty( $_POST['option_page'] ) || 'wpavatar_delivery' !== sanitize_key( wp_unslash( (string) $_POST['option_page'] ) ) ) {
+		return false;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Key existence check only.
+	return ! array_key_exists( $option_name, $_POST );
+}
+
+/**
+ * Read the previously persisted value of an option (safe in standalone test environments).
+ *
+ * @param string $option_name Option key.
+ * @param mixed  $default     Default fallback.
+ * @return mixed
+ */
+function wpavatar_read_existing_option( $option_name, $default ) {
+	if ( function_exists( 'get_option' ) ) {
+		return get_option( $option_name, $default );
+	}
+	return $default;
+}
+
 function wpavatar_sanitize_timeout( $value ) {
+	if ( null === $value || wpavatar_is_omitted_delivery_post_field( 'wpavatar_timeout' ) ) {
+		$existing = wpavatar_read_existing_option( 'wpavatar_timeout', 5 );
+		$value    = is_numeric( $existing ) ? $existing : 5;
+	}
 	return max( 1, min( 30, absint( $value ) ) );
 }
 
 function wpavatar_sanitize_cache_expire( $value ) {
+	if ( null === $value || wpavatar_is_omitted_delivery_post_field( 'wpavatar_cache_expire' ) ) {
+		$existing = wpavatar_read_existing_option( 'wpavatar_cache_expire', 7 );
+		$value    = is_numeric( $existing ) ? $existing : 7;
+	}
 	return max( 1, min( 30, absint( $value ) ) );
 }
 
@@ -165,12 +203,20 @@ function wpavatar_sanitize_shortcode_class( $value ) {
 }
 
 function wpavatar_sanitize_fallback_avatar( $value ) {
-	$value = sanitize_key( $value );
+	if ( null === $value || wpavatar_is_omitted_delivery_post_field( 'wpavatar_fallback_avatar' ) ) {
+		$existing = wpavatar_read_existing_option( 'wpavatar_fallback_avatar', 'default' );
+		$value    = is_scalar( $existing ) ? (string) $existing : 'default';
+	}
+	$value = sanitize_key( (string) $value );
 	return array_key_exists( $value, \WPAvatar\Cravatar::get_local_avatars() ) ? $value : 'default';
 }
 
 function wpavatar_sanitize_cache_path( $value ) {
-	$value = sanitize_text_field( $value );
+	if ( null === $value || wpavatar_is_omitted_delivery_post_field( 'wpavatar_cache_path' ) ) {
+		$existing = wpavatar_read_existing_option( 'wpavatar_cache_path', WPAVATAR_CACHE_DIR );
+		$value    = is_scalar( $existing ) && '' !== trim( (string) $existing ) ? (string) $existing : WPAVATAR_CACHE_DIR;
+	}
+	$value = sanitize_text_field( (string) $value );
 	if ( '' === trim( $value ) ) {
 		return trailingslashit( WPAVATAR_CACHE_DIR );
 	}

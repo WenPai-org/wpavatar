@@ -10,11 +10,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$get_opt     = $ctx['get_opt'];
-$tab_url     = $ctx['tab_url'];
-$display     = $ctx['display'];
-$cache_stats = $ctx['cache_stats'];
-$is_network  = ! empty( $ctx['is_network'] );
+$get_opt         = $ctx['get_opt'];
+$tab_url         = $ctx['tab_url'];
+$display         = $ctx['display'];
+$cache_stats     = isset( $ctx['cache_stats'] ) && is_array( $ctx['cache_stats'] ) ? $ctx['cache_stats'] : array();
+$all_cache_stats = isset( $ctx['all_cache_stats'] ) && is_array( $ctx['all_cache_stats'] ) ? $ctx['all_cache_stats'] : array();
+$is_network      = ! empty( $ctx['is_network'] );
+if ( $is_network && empty( $all_cache_stats ) && class_exists( '\WPAvatar\Cache', false ) ) {
+	$all_cache_stats = \WPAvatar\Cache::get_all_cache_stats();
+} elseif ( ! $is_network && empty( $cache_stats ) && class_exists( '\WPAvatar\Cache', false ) ) {
+	$cache_stats = \WPAvatar\Cache::get_cache_stats();
+}
 
 $enable_cravatar = (bool) $get_opt( 'wpavatar_enable_cravatar', 1 );
 $cdn_type        = wpavatar_sanitize_cdn_type( $get_opt( 'wpavatar_cdn_type', 'cravatar_route' ) );
@@ -56,19 +62,32 @@ if ( ! $enable_cravatar ) {
 	);
 }
 
-$cache_writable = ! empty( $cache_stats['writable'] );
-$cache_count    = (int) ( $cache_stats['file_count'] ?? 0 );
-$cache_size_val = (string) ( $cache_stats['size_value'] ?? '0' );
-$cache_size_u   = (string) ( $cache_stats['size_unit'] ?? 'B' );
-$cache_rel_dir  = (string) ( $cache_stats['relative_dir'] ?? 'wp-content/uploads/cravatar' );
-$cache_error    = $enable_cache && ! $cache_writable;
-$cache_empty    = $enable_cache && $cache_writable && 0 === $cache_count;
+if ( $is_network ) {
+	$net_size_parts = wpavatar_format_size_parts( (int) ( $all_cache_stats['total_size_bytes'] ?? 0 ) );
+	$cache_writable = ! empty( $all_cache_stats['writable'] );
+	$cache_count    = (int) ( $all_cache_stats['total_files'] ?? 0 );
+	$cache_size_val = (string) ( $all_cache_stats['total_size_value'] ?? $net_size_parts['value'] );
+	$cache_size_u   = (string) ( $all_cache_stats['total_size_unit'] ?? $net_size_parts['unit'] );
+	$cache_rel_dir  = (string) ( $all_cache_stats['relative_dir'] ?? 'wp-content/uploads/cravatar' );
+} else {
+	$cache_writable = ! empty( $cache_stats['writable'] );
+	$cache_count    = (int) ( $cache_stats['file_count'] ?? 0 );
+	$cache_size_val = (string) ( $cache_stats['size_value'] ?? '0' );
+	$cache_size_u   = (string) ( $cache_stats['size_unit'] ?? 'B' );
+	$cache_rel_dir  = (string) ( $cache_stats['relative_dir'] ?? 'wp-content/uploads/cravatar' );
+}
+$cache_error = $enable_cache && ! $cache_writable;
+$cache_empty = $enable_cache && $cache_writable && 0 === $cache_count;
 
 $stage_mode = 'ok';
-if ( ! $enable_cache || $cache_empty ) {
-	$stage_mode = 'empty';
+if ( ! $enable_cravatar ) {
+	$stage_mode = 'disabled';
+} elseif ( ! $enable_cache ) {
+	$stage_mode = 'nocache';
 } elseif ( $cache_error ) {
 	$stage_mode = 'error';
+} elseif ( $cache_empty ) {
+	$stage_mode = 'empty';
 }
 
 $wpcy_active = class_exists( '\WPAvatar\Compatibility', false ) && \WPAvatar\Compatibility::is_wp_china_yes_active();
@@ -111,27 +130,42 @@ if ( $cache_error ) {
 echo '<div class="wenpai-stack">';
 
 // 1. 4-slot statbar.
+$stat_cache_label = $is_network ? __( '全网本地缓存', 'wpavatar' ) : __( '本地缓存', 'wpavatar' );
 if ( ! $enable_cache ) {
 	$stat_cache = array(
-		'label'       => __( '本地缓存', 'wpavatar' ),
+		'label'       => $stat_cache_label,
 		'empty'       => true,
 		'empty_text'  => __( '已关闭', 'wpavatar' ),
 		'value_attrs' => array( 'id' => 'wpavatar-stat-cache' ),
 	);
 } elseif ( $cache_error ) {
 	$stat_cache = array(
-		'label'       => __( '本地缓存', 'wpavatar' ),
+		'label'       => $stat_cache_label,
 		'value'       => __( '已回退直连', 'wpavatar' ),
 		'value_attrs' => array( 'id' => 'wpavatar-stat-cache' ),
 	);
 } else {
 	$stat_cache = array(
-		'label'       => __( '本地缓存', 'wpavatar' ),
+		'label'       => $stat_cache_label,
 		'value'       => (string) $cache_count,
 		'unit'        => __( '张', 'wpavatar' ),
 		'value_attrs' => array( 'id' => 'wpavatar-stat-cache' ),
 	);
 }
+
+$stat_timeout = $enable_cache
+	? array(
+		'label' => __( '缓存回源超时', 'wpavatar' ),
+		'value' => (string) $timeout,
+		'unit'  => __( '秒', 'wpavatar' ),
+		'tip'   => __( '本地缓存回源拉取头像时的服务端等待上限，仅在开启本地磁盘缓存时生效。', 'wpavatar' ),
+	)
+	: array(
+		'label'      => __( '缓存回源超时', 'wpavatar' ),
+		'empty'      => true,
+		'empty_text' => __( '未启用缓存', 'wpavatar' ),
+		'tip'        => __( '本地缓存回源拉取头像时的服务端等待上限，仅在开启本地磁盘缓存时生效。', 'wpavatar' ),
+	);
 
 \Wenpai_Admin_UI::card_open( array( 'tight' => true ) );
 \Wenpai_Admin_UI::statbar(
@@ -143,11 +177,7 @@ if ( ! $enable_cache ) {
 				'tip'   => $source_tip,
 			),
 			$stat_cache,
-			array(
-				'label' => __( '回源限时', 'wpavatar' ),
-				'value' => (string) $timeout,
-				'unit'  => __( '秒', 'wpavatar' ),
-			),
+			$stat_timeout,
 			array(
 				'label' => __( '失效兜底', 'wpavatar' ),
 				'value' => $fallback_label,
@@ -165,18 +195,20 @@ echo '<div class="wenpai-split wenpai-split--equal">';
 		'title'   => __( '头像解析校验台', 'wpavatar' ),
 		'icon'    => 'eye',
 		'stretch' => true,
-		'tip'     => __( '输入任意邮箱即可实时预览 SHA-256 摘要解析结果、4 种前台裁切形态以及超时后的本地兜底表现。', 'wpavatar' ),
+		'tip'     => __( '输入任意邮箱即可本地离线校验 SHA-256 摘要解析地址、4 种前台裁切形态以及失效兜底策略（仅使用内置示例图，不向外部源站发起请求）。', 'wpavatar' ),
 	)
 );
 
 $sample_email = 'support@wpcy.com';
 $sample_hash  = hash( 'sha256', $sample_email );
-$sample_url   = 'https://' . $active_host . '/avatar/' . $sample_hash . '?s=64&d=mm&r=g';
-$sample_short = $active_host . '/avatar/' . substr( $sample_hash, 0, 12 ) . '…' . substr( $sample_hash, -6 ) . '?s=64';
+$sample_url   = $enable_cravatar ? 'https://' . $active_host . '/avatar/' . $sample_hash . '?s=96&d=mm&r=g' : '';
+$sample_short = $enable_cravatar
+	? $active_host . '/avatar/' . substr( $sample_hash, 0, 12 ) . '…' . substr( $sample_hash, -6 ) . '?s=96'
+	: __( '未启用头像源替换（沿用 WordPress 默认头像服务）', 'wpavatar' );
 $sample_alt   = '' !== trim( $seo_alt ) ? str_replace( '%s', __( '文派支持', 'wpavatar' ), $seo_alt ) : __( '文派支持', 'wpavatar' );
 $stage_img    = WPAVATAR_PLUGIN_URL . 'assets/images/cravatar-logo.png';
 
-echo '<div class="wpavatar-stage" data-wpavatar-stage-mode="' . esc_attr( $stage_mode ) . '" data-wpavatar-host="' . esc_attr( $active_host ) . '" data-wpavatar-fallback-url="' . esc_url( $fallback_url ) . '" data-wpavatar-fallback-label="' . esc_attr( $fallback_label ) . '" data-wpavatar-timeout="' . esc_attr( (string) $timeout ) . '" data-wpavatar-seo-alt="' . esc_attr( $seo_alt ) . '">';
+echo '<div class="wpavatar-stage" data-wpavatar-stage-mode="' . esc_attr( $stage_mode ) . '" data-wpavatar-cravatar-enabled="' . ( $enable_cravatar ? '1' : '0' ) . '" data-wpavatar-cache-enabled="' . ( $enable_cache ? '1' : '0' ) . '" data-wpavatar-fallback-enabled="' . ( $fallback_on ? '1' : '0' ) . '" data-wpavatar-host="' . esc_attr( $active_host ) . '" data-wpavatar-fallback-url="' . esc_url( $fallback_url ) . '" data-wpavatar-fallback-label="' . esc_attr( $fallback_label ) . '" data-wpavatar-timeout="' . esc_attr( (string) $timeout ) . '" data-wpavatar-seo-alt="' . esc_attr( $seo_alt ) . '">';
 echo '<div class="wpavatar-stage__controls">';
 echo '<input type="email" id="wpavatar-test-email" class="wpavatar-stage__input" value="' . esc_attr( $sample_email ) . '" placeholder="' . esc_attr__( '输入邮箱核验头像解析', 'wpavatar' ) . '" aria-label="' . esc_attr__( '测试邮箱地址', 'wpavatar' ) . '" autocomplete="off">';
 $wenpai_view_html = \Wenpai_Admin_UI::button_html(
@@ -187,23 +219,32 @@ $wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	)
 );
 echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
+$sim_disabled     = ! $enable_cravatar || ! $fallback_on;
+$sim_attrs        = array(
+	'id'           => 'wpavatar-sim-timeout',
+	'aria-pressed' => 'false',
+);
+if ( ! $fallback_on ) {
+	$sim_attrs['title'] = __( '未开启本地兜底 · 源站超时时将保持原生加载状态', 'wpavatar' );
+} elseif ( ! $enable_cravatar ) {
+	$sim_attrs['title'] = __( '头像源替换已停用', 'wpavatar' );
+}
 $wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
-		'label'   => __( '模拟超时', 'wpavatar' ),
-		'variant' => 'secondary',
-		'class'   => 'wpavatar-stage__toggle',
-		'attrs'   => array(
-			'id'           => 'wpavatar-sim-timeout',
-			'aria-pressed' => 'false',
-		),
+		'label'    => __( '模拟超时', 'wpavatar' ),
+		'variant'  => 'secondary',
+		'class'    => 'wpavatar-stage__toggle',
+		'disabled' => $sim_disabled,
+		'attrs'    => $sim_attrs,
 	)
 );
 echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
 $wenpai_view_html = \Wenpai_Admin_UI::button_html(
 	array(
-		'label'   => __( '复制地址', 'wpavatar' ),
-		'variant' => 'ghost',
-		'attrs'   => array( 'id' => 'wpavatar-copy-url' ),
+		'label'    => __( '复制地址', 'wpavatar' ),
+		'variant'  => 'ghost',
+		'disabled' => ! $enable_cravatar,
+		'attrs'    => array( 'id' => 'wpavatar-copy-url' ),
 	)
 );
 echo $wenpai_view_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside helper.
@@ -224,14 +265,16 @@ foreach ( $shapes as $shape ) {
 }
 echo '</div>';
 
-if ( ! $enable_cache ) {
+if ( ! $enable_cravatar ) {
+	$initial_policy = __( '头像源替换已停用 · 前台沿用站点默认头像服务', 'wpavatar' );
+} elseif ( ! $enable_cache ) {
 	$initial_policy = __( '本地缓存已关闭 · 源站直连解析', 'wpavatar' );
 } elseif ( $cache_error ) {
 	$initial_policy = __( '缓存目录不可写 · 已自动回退源站直连', 'wpavatar' );
 } elseif ( $cache_empty ) {
-	$initial_policy = __( '源站直连解析 · 首次访问后自动写入本地缓存', 'wpavatar' );
+	$initial_policy = __( '源站直连解析 · 未命中时后台异步队列预热缓存', 'wpavatar' );
 } else {
-	$initial_policy = __( '优先读取本地磁盘缓存', 'wpavatar' );
+	$initial_policy = __( '优先读取本地磁盘缓存（未命中时后台异步预热）', 'wpavatar' );
 }
 
 echo '<dl class="wpavatar-stage__facts">';
@@ -245,10 +288,12 @@ echo '</div>';
 // Right column: Local Disk Cache 2x2 tiles + inline-confirmed actions.
 \Wenpai_Admin_UI::card_open(
 	array(
-		'title'   => __( '本地磁盘缓存', 'wpavatar' ),
+		'title'   => $is_network ? __( '全网本地磁盘缓存', 'wpavatar' ) : __( '本地磁盘缓存', 'wpavatar' ),
 		'icon'    => 'server',
 		'stretch' => true,
-		'tip'     => __( '访客发表评论或用户更新资料时自动预热普通屏与高清屏双倍尺寸图片，降低前台重复回源延迟。', 'wpavatar' ),
+		'tip'     => $is_network
+			? __( '汇总全网所有子站的本地头像缓存数量与占用空间，支持巡检目录或批量清空全部子站缓存。', 'wpavatar' )
+			: __( '访客发表评论或用户更新资料时自动预热普通屏与高清屏双倍尺寸图片，未命中时由后台异步队列回填，不阻塞前台渲染。', 'wpavatar' ),
 	)
 );
 
@@ -315,11 +360,11 @@ $purge_act = $is_network ? 'wpavatar_purge_all_cache' : 'wpavatar_purge_cache';
 				),
 			),
 			array(
-				'label'    => __( '清空缓存', 'wpavatar' ),
+				'label'    => $is_network ? __( '清空全网缓存', 'wpavatar' ) : __( '清空缓存', 'wpavatar' ),
 				'variant'  => 'secondary',
-				'disabled' => $cache_count <= 0 && ! $is_network,
+				'disabled' => $cache_count <= 0,
 				'attrs'    => array(
-					'id'                           => 'wpavatar-cache-purge-trigger',
+					'id'                            => 'wpavatar-cache-purge-trigger',
 					'data-wpavatar-confirm-trigger' => 'wpavatar-overview-purge-confirm',
 				),
 			),
@@ -330,7 +375,9 @@ $purge_act = $is_network ? 'wpavatar_purge_all_cache' : 'wpavatar_purge_cache';
 $wenpai_view_html = \WPAvatar\AdminViews::confirm_bar_html(
 	array(
 		'id'            => 'wpavatar-overview-purge-confirm',
-		'message'       => __( '确定清空本地已缓存的全部头像图片吗？清空后访客下次访问时会自动重新拉取。', 'wpavatar' ),
+		'message'       => $is_network
+			? __( '确定清空全部子站的本地头像缓存吗？清空后各子站访客访问时将由后台异步队列重新预热。', 'wpavatar' )
+			: __( '确定清空本地已缓存的全部头像图片吗？清空后访客下次访问时将由后台异步队列重新预热。', 'wpavatar' ),
 		'confirm_label' => __( '确认清空', 'wpavatar' ),
 		'action'        => $purge_act,
 	)
