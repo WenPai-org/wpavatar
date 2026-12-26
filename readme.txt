@@ -45,7 +45,7 @@ Please submit issues here: [https://feicode.com/WenPai-org/wpavatar/issues](http
 
 Starting with WPAvatar consists of just two steps: installing and setting up the plugin. WPAvatar is designed to work with your site’s specific needs, so don’t forget to go through the WPAvatar configuration wizard as explained in the ‘after activation’ step!
 
-###Install WPAvatar form within WordPress###
+###Install WPAvatar from within WordPress###
 
 1. Visit the plugins page within your dashboard and select ‘Add New’;
 2. Search for ‘WPAvatar’;
@@ -61,9 +61,9 @@ Starting with WPAvatar consists of just two steps: installing and setting up the
 
 == Screenshots ==
 
-1. Setting Page
-2. Advanced Setting
-3. WPAvatar Shortcodes
+1. Overview dashboard with live Cravatar resolution tester and local disk cache status.
+2. Delivery and cache settings for choosing Cravatar routes, timeout fallback, and local cache retention.
+3. Shortcodes and menu components for embedding user and author avatars across posts and navigation menus.
 
 == Changelog ==
 
