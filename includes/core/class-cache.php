@@ -152,15 +152,143 @@ class Cache {
 		$cache_expire = wpavatar_get_option( 'wpavatar_cache_expire', 7 ) * DAY_IN_SECONDS;
 		if ( file_exists( $cache_file ) && filemtime( $cache_file ) > ( time() - $cache_expire ) ) {
 			$cached_url = content_url( str_replace( WP_CONTENT_DIR, '', $cache_file ) );
-			return str_replace( $html_url, esc_url( $cached_url ), $avatar );
+			$avatar     = str_replace( $html_url, esc_url( $cached_url ), $avatar );
+			return self::rewrite_cached_srcset( $avatar, $hash, $size, $cache_expire );
 		}
 
 		if ( self::cache_remote_avatar( $url, $cache_file ) ) {
 			$cached_url = content_url( str_replace( WP_CONTENT_DIR, '', $cache_file ) );
-			return str_replace( $html_url, esc_url( $cached_url ), $avatar );
+			$avatar     = str_replace( $html_url, esc_url( $cached_url ), $avatar );
+			return self::rewrite_cached_srcset( $avatar, $hash, $size, $cache_expire );
 		}
 
 		return $avatar;
+	}
+
+	/**
+	 * Rewrite or strip remote avatar URLs in an img srcset attribute once src is locally cached.
+	 *
+	 * Prevents retina displays from bypassing the local disk cache by fetching remote 2x avatars.
+	 *
+	 * @param string     $avatar       Rendered avatar HTML markup.
+	 * @param string     $hash         Avatar email hash.
+	 * @param int|string $size         Base 1x avatar size in pixels.
+	 * @param int        $cache_expire Cache TTL in seconds.
+	 * @return string
+	 */
+	private static function rewrite_cached_srcset( $avatar, $hash, $size, $cache_expire ) {
+		if ( false === stripos( $avatar, 'srcset=' ) ) {
+			return $avatar;
+		}
+
+		$base_size = wpavatar_sanitize_avatar_size( $size );
+		$rewritten = preg_replace_callback(
+			'/\ssrcset=([\'"])([^\'"]*)\1/i',
+			static function ( array $matches ) use ( $hash, $base_size, $cache_expire ): string {
+				$quote      = $matches[1];
+				$raw_srcset = trim( $matches[2] );
+				if ( '' === $raw_srcset ) {
+					return '';
+				}
+
+				$candidates = array();
+				foreach ( explode( ',', $raw_srcset ) as $entry ) {
+					$entry = trim( $entry );
+					if ( '' === $entry ) {
+						continue;
+					}
+
+					$parts = preg_split( '/\s+/', $entry, 2 );
+					if ( ! is_array( $parts ) || empty( $parts[0] ) ) {
+						continue;
+					}
+
+					$raw_url     = $parts[0];
+					$descriptor  = isset( $parts[1] ) ? trim( $parts[1] ) : '';
+					$decoded_url = html_entity_decode( $raw_url, ENT_QUOTES, 'UTF-8' );
+
+					$is_allowed_remote = wpavatar_is_allowed_avatar_url( $decoded_url );
+					if ( ! $is_allowed_remote && ! self::is_remote_avatar_host( $decoded_url ) ) {
+						$candidates[] = $entry;
+						continue;
+					}
+
+					$target_size = self::resolve_srcset_target_size( $decoded_url, $descriptor, $base_size );
+					$target_file = self::get_cache_path( $hash, $target_size );
+					$local_url   = '';
+
+					if ( '' !== $target_file ) {
+						if ( file_exists( $target_file ) && filemtime( $target_file ) > ( time() - $cache_expire ) ) {
+							$local_url = content_url( str_replace( WP_CONTENT_DIR, '', $target_file ) );
+						} elseif ( $is_allowed_remote && self::cache_remote_avatar( $decoded_url, $target_file ) ) {
+							$local_url = content_url( str_replace( WP_CONTENT_DIR, '', $target_file ) );
+						}
+					}
+
+					if ( '' !== $local_url ) {
+						$candidates[] = '' !== $descriptor
+							? esc_url( $local_url ) . ' ' . $descriptor
+							: esc_url( $local_url );
+					}
+				}
+
+				if ( empty( $candidates ) ) {
+					return '';
+				}
+
+				return ' srcset=' . $quote . implode( ', ', $candidates ) . $quote;
+			},
+			$avatar
+		);
+
+		return is_string( $rewritten ) ? $rewritten : $avatar;
+	}
+
+	/**
+	 * Determine whether a URL targets a known Cravatar/Gravatar remote host.
+	 *
+	 * @param string $url Decoded candidate URL.
+	 * @return bool
+	 */
+	private static function is_remote_avatar_host( $url ) {
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+			return false;
+		}
+
+		$host = strtolower( rtrim( (string) $parts['host'], '.' ) );
+		if ( in_array( $host, Cravatar::$gravatar_domains, true ) ) {
+			return true;
+		}
+
+		return 'cravatar.com' === $host || '.cravatar.com' === substr( $host, -13 );
+	}
+
+	/**
+	 * Resolve the pixel size for a srcset avatar candidate.
+	 *
+	 * @param string $url        Decoded candidate URL.
+	 * @param string $descriptor Optional srcset descriptor (e.g. "2x").
+	 * @param int    $base_size  Sanitized 1x avatar size.
+	 * @return int
+	 */
+	private static function resolve_srcset_target_size( $url, $descriptor, $base_size ) {
+		$parts = wp_parse_url( $url );
+		if ( is_array( $parts ) && ! empty( $parts['query'] ) ) {
+			$query = array();
+			parse_str( (string) $parts['query'], $query );
+			foreach ( array( 's', 'size' ) as $key ) {
+				if ( isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) && is_numeric( (string) $query[ $key ] ) ) {
+					return wpavatar_sanitize_avatar_size( (int) $query[ $key ] );
+				}
+			}
+		}
+
+		if ( '' !== $descriptor && preg_match( '/^(\d+(?:\.\d+)?)x$/i', $descriptor, $m ) ) {
+			return wpavatar_sanitize_avatar_size( (int) round( $base_size * (float) $m[1] ) );
+		}
+
+		return wpavatar_sanitize_avatar_size( $base_size * 2 );
 	}
 
 	public static function get_avatar_hash( $id_or_email ) {
@@ -194,7 +322,7 @@ class Cache {
 	}
 
 	public static function cache_remote_avatar( $url, $dest ) {
-		if ( empty( $dest ) || ! wpavatar_is_allowed_avatar_url( $url ) ) {
+		if ( empty( $dest ) || ! wpavatar_is_allowed_avatar_url( $url ) || ! \function_exists( 'wp_safe_remote_get' ) ) {
 			return false;
 		}
 
