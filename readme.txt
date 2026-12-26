@@ -62,7 +62,7 @@ Visit our community forum at [https://meta.cyberforums.com/c/wenpai-org/2](https
 
 = 1.9.7 =
 
-* Upgraded vendored `wenpai-admin-ui` to `v0.19.1` and `wenpai-plugin-core` to `v0.4.5`, adding multisite M1 lock picker, demo fixtures, native S2 unlock gates, and the `wpavatar/status` Ability
+* Upgraded vendored `wenpai-admin-ui` to `v0.19.2` and `wenpai-plugin-core` to `v0.4.5`, adding multisite M1 lock picker, demo fixtures, native S2 unlock gates, and the `wpavatar/status` Ability
 * Restored `Update URI: https://updates.wenpai.net` for the WenPai Cloud Bridge update channel
 * Eliminated synchronous frontend HTTP fetching in `get_avatar` by moving cache misses to a deduplicated, capped WP-Cron prewarm queue (`wpavatar_prewarm_cache_batch`)
 * Fixed 2x Retina fallback by stripping `srcset` inside `onerror` and guarded empty commenter names in SEO `alt` attributes

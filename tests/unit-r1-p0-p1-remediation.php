@@ -652,7 +652,7 @@ $readme_txt  = (string) file_get_contents( $root . '/readme.txt' );
 $readme_md   = (string) file_get_contents( $root . '/README.md' );
 $assert( is_array( $plugin_json ) && 'wpbridge' === ( $plugin_json['channel'] ?? '' ), 'P1-8: wenpai-plugin.json channel aligns to wpbridge' );
 $assert( false !== strpos( $readme_md, 'https://meta.cyberforums.com/c/wenpai-org/2' ) && false === strpos( $readme_md, 'c/wenpai/2' ), 'P1-8: README.md community link aligns to c/wenpai-org/2' );
-$assert( false === stripos( $readme_txt, 'QQ Mail' ) && false === stripos( $readme_txt, 'configuration wizard' ) && false === strpos( $readme_txt, 'FeiCode' ) && false !== strpos( $readme_txt, 'feiCode' ) && false !== strpos( $readme_txt, 'v0.19.1' ), 'P1-8: readme.txt is truthful for v1.9.7 with feiCode spelling and v0.19.1' );
+$assert( false === stripos( $readme_txt, 'QQ Mail' ) && false === stripos( $readme_txt, 'configuration wizard' ) && false === strpos( $readme_txt, 'FeiCode' ) && false !== strpos( $readme_txt, 'feiCode' ) && false !== strpos( $readme_txt, 'v0.19.2' ), 'P1-8: readme.txt is truthful for v1.9.7 with feiCode spelling and v0.19.2' );
 
 // Cleanup temp directory.
 foreach ( glob( $cache . '/*' ) ?: array() as $f ) { @unlink( $f ); }
