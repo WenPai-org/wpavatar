@@ -408,7 +408,7 @@ final class SuiteIntegration {
 				'summary'      => __( '头像加速替换已关闭，当前沿用站点默认头像服务', 'wpavatar' ),
 				'pill'         => __( '未启用', 'wpavatar' ),
 				'state'        => 'off',
-				'action_label' => __( '前往启用', 'wpavatar' ),
+				'action_label' => __( '去启用', 'wpavatar' ),
 				'action_url'   => self::settings_url( array( 'tab' => 'delivery' ) ),
 			);
 		} elseif ( $snap['cache_enabled'] && ! $snap['cache_writable'] ) {
@@ -430,7 +430,7 @@ final class SuiteIntegration {
 				'summary'      => sprintf( __( '当前源站 %1$s · %2$s', 'wpavatar' ), $snap['active_host'], $cache_desc ),
 				'pill'         => __( '已接管', 'wpavatar' ),
 				'state'        => 'ok',
-				'action_label' => __( '进入设置', 'wpavatar' ),
+				'action_label' => __( '打开设置', 'wpavatar' ),
 				'action_url'   => self::settings_url( array( 'tab' => 'overview' ) ),
 			);
 		}

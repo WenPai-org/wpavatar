@@ -348,14 +348,14 @@ echo '</div>';
 		'active'              => $wpcy_active,
 		'whitelabel'          => ! empty( $display['whitelabel'] ),
 		'feature_title'       => $wpcy_active
-			? __( '已接管文派叶子基础头像加速', 'wpavatar' )
-			: __( '套件头像源协同接管与全站统一诊断', 'wpavatar' ),
+			? __( '已接管文派叶子头像加速', 'wpavatar' )
+			: __( '关联文派叶子', 'wpavatar' ),
 		'feature_desc'        => $wpcy_active
-			? __( '同站启用文派叶子时，由文派头像统一负责头像源路由、本地磁盘缓存与超时兜底，并将健康状态同步至叶子服务面板。', 'wpavatar' )
-			: __( '启用文派叶子后统一接管全站 Cravatar 路由、消除重复钩子冲突，并将头像健康汇总至全站诊断与白标体系。', 'wpavatar' ),
+			? __( '本地缓存与默认头像已接管，状态自动同步。', 'wpavatar' )
+			: __( '启用文派叶子，解锁全套白标与状态汇总。', 'wpavatar' ),
 		'active_status_label' => __( '已联动', 'wpavatar' ),
 		'manage_url'          => \WPAvatar\SuiteIntegration::wpcy_settings_url(),
-		'manage_label'        => __( '管理文派叶子', 'wpavatar' ),
+		'manage_label'        => __( '打开设置', 'wpavatar' ),
 	)
 );
 
