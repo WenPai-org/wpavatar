@@ -1,0 +1,53 @@
+{
+  "$schema": "https://bisheng.wenpai.org/schemas/plugin-v1.schema.json",
+  "schemaVersion": 1,
+  "plugin": {
+    "slug": "wpavatar",
+    "name": "文派头像",
+    "version": "1.9.7",
+    "textDomain": "wpavatar"
+  },
+  "surfaces": {
+    "mode": "bound_only",
+    "shortcodePages": [
+      {
+        "shortcode": "wpavatar",
+        "label": "文派头像短码",
+        "editScope": "bound_only"
+      },
+      {
+        "shortcode": "wpavatar_author",
+        "label": "文章作者头像",
+        "editScope": "bound_only"
+      },
+      {
+        "shortcode": "wpavatar_latest_commenters",
+        "label": "最新评论者头像墙",
+        "editScope": "bound_only"
+      },
+      {
+        "shortcode": "wpavatar_latest_users",
+        "label": "最新注册用户头像墙",
+        "editScope": "bound_only"
+      },
+      {
+        "shortcode": "wpavatar_random_users",
+        "label": "随机用户头像墙",
+        "editScope": "bound_only"
+      },
+      {
+        "shortcode": "wpavatar_username",
+        "label": "当前登录用户名称",
+        "editScope": "bound_only"
+      }
+    ]
+  },
+  "slots": {
+    "avatar_default_title": {
+      "label": "头像短码默认提示文案",
+      "type": "text",
+      "maxChars": 80,
+      "scopeHint": "保存后全站生效"
+    }
+  }
+}

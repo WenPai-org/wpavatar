@@ -450,3 +450,13 @@ register_deactivation_hook(
 		wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
 	}
 );
+
+// Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
+if ( function_exists( 'add_filter' ) ) {
+	add_filter( 'bisheng_plugin_manifests', static function ( $manifests ) {
+		if ( is_array( $manifests ) ) {
+			$manifests['wpavatar'] = __DIR__ . '/bisheng.json';
+		}
+		return $manifests;
+	} );
+}
