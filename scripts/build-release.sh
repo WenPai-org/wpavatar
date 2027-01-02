@@ -21,7 +21,7 @@ if [[ "$plugin_requires_php" != "7.4" || "$readme_requires_php" != "$plugin_requ
   exit 1
 fi
 if ! grep -Eq '^ \* Update URI:[[:space:]]*https://updates\.wenpai\.net/?$' wpavatar.php; then
-  echo "wpavatar.php must declare Update URI: https://updates.wenpai.net (#19744)" >&2
+  echo "wpavatar.php must declare Update URI: https://updates.wenpai.net" >&2
   exit 1
 fi
 if grep -RIEq '(pre_set_site_transient_update_plugins|site_transient_update_plugins)' wpavatar.php includes; then
