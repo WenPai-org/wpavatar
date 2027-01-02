@@ -200,7 +200,7 @@ $assert(
 	'Delivery view renders honest ecosystem_card without dead wpavatar_wpcy_synergy_sync switch when WPCY is inactive'
 );
 
-// 2. Dead wpavatar_wpcy_synergy_sync toggle is removed from Settings registration (owner decision #20581).
+// 2. Dead wpavatar_wpcy_synergy_sync toggle is removed from Settings registration.
 $assert(
 	false === strpos( $ov_locked, 'wpavatar_wpcy_synergy_sync' )
 	&& false !== strpos( $ov_locked, 'wenpai-ecosystem-card' ),
@@ -282,7 +282,7 @@ $assert( $masked, '.tushuo/wpavatar.json source-and-cdn shot masks #wpavatar_cac
 
 // 8. Redline: wpavatar.php has NO Update URI header.
 $main_src = (string) file_get_contents( $root . '/wpavatar.php' );
-$assert( (bool) preg_match( '/^ \* Update URI:\s*https:\/\/updates\.wenpai\.net\/?$/m', $main_src ), 'Policy (#19744): wpavatar.php declares Update URI: https://updates.wenpai.net' );
+$assert( (bool) preg_match( '/^ \* Update URI:\s*https:\/\/updates\.wenpai\.net\/?$/m', $main_src ), 'Policy: wpavatar.php declares Update URI: https://updates.wenpai.net' );
 
 if ( $failures > 0 ) {
 	fwrite( STDERR, "WPAvatar Wave-7 S2 & KPI test failed: {$failures} assertions.\n" );

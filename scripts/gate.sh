@@ -8,7 +8,7 @@ cmd="${1:-verify-all}"
 run_lint() {
   find . \( -path ./vendor -o -path ./node_modules -o -path ./.git -o -path ./lib \) -prune -o -name '*.php' -print0 | xargs -0 -n1 -P 8 php -l >/dev/null
   if ! grep -Eq '^ \* Update URI:[[:space:]]*https://updates\.wenpai\.net/?$' wpavatar.php; then
-    echo "ERROR: wpavatar.php must declare Update URI: https://updates.wenpai.net (#19744)" >&2
+    echo "ERROR: wpavatar.php must declare Update URI: https://updates.wenpai.net" >&2
     exit 1
   fi
   if [ -f lib/wenpai-admin-ui/VENDOR_MANIFEST.sha256 ]; then

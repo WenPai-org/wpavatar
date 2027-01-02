@@ -1,7 +1,7 @@
 [CX] WPAvatar legacy compatibility matrix evidence
 Run ID: legacyfinal20260809
 Date: 2026-08-09 (Asia/Shanghai)
-Source checkout: /home/parallels/Projects/wpavatar-codex-audit
+Source checkout: <workspace>
 Source Git HEAD at run start: 3df9bf104ff4066aa2c9f26baf7235af39349b9b
 Tracked source diff SHA-256 at run start: d73a7d8eb9c341bea1345c47dffe3585aa4fee154aa9c728b5c22a5c341dfd05
 Execution command: bash /tmp/cx-wpavatar54-run.sh

@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
-"""Thin wrapper: prefer linuxjoy wenpai-public-docs-gate, else local minimal."""
+"""Public docs gate: use WENPAI_PUBLIC_DOCS_GATE if set, else local minimal check."""
 
 from __future__ import annotations
 
+import os
 import runpy
 import sys
 from pathlib import Path
 
 CWD = Path(__file__).resolve().parents[1]
-CANDIDATES = [
-    Path.home() / "Projects/linuxjoy/scripts/wenpai/wenpai-public-docs-gate.py",
-    Path("/Users/feibisi-studio/Projects/linuxjoy/scripts/wenpai/wenpai-public-docs-gate.py"),
-]
 
 
 def main() -> int:
-    for gate in CANDIDATES:
+    external_gate = os.environ.get("WENPAI_PUBLIC_DOCS_GATE", "").strip()
+    if external_gate:
+        gate = Path(external_gate)
         if gate.is_file():
             sys.argv = [str(gate), "--cwd", str(CWD), *sys.argv[1:]]
             runpy.run_path(str(gate), run_name="__main__")
