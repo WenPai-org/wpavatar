@@ -43,7 +43,7 @@ parameters:
         # wp_delete_file() mutates filesystem state, which the WordPress stub cannot express.
         -
             identifier: booleanNot.alwaysFalse
-            path: wpavatar.php
+            path: includes/core/trait-cache-purge.php
         # Core::init() is an intentional compatibility no-op retained by the existing bootstrap contract.
         -
             identifier: staticMethod.resultUnused
