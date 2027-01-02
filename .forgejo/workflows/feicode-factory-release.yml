@@ -10,7 +10,7 @@ jobs:
   release:
     uses: WenPai-org/ci-workflows/.forgejo/workflows/reusable-wp-plugin-release.yml@main
     with:
-      runs_on: ubuntu-latest
+      runs_on: linux-arm64
       plugin_slug: wpavatar
       build_command: 'python3 scripts/build-candidate.py --version "${VERSION}" --output-dir "${RELEASE_DIR}" --archive-name "${ZIP_NAME}"'
       include_paths: "assets includes languages lib/wenpai-admin-ui wpavatar.php bisheng.json uninstall.php readme.txt license.txt"
