@@ -16,7 +16,7 @@ from pathlib import Path
 PLUGIN_SLUG = "wpavatar"
 MAIN_FILE = "wpavatar.php"
 RUNTIME_ROOTS = ('assets/', 'includes/', 'languages/', 'lib/wenpai-admin-ui/')
-RUNTIME_FILES = {'wpavatar.php', 'readme.txt', 'uninstall.php', 'license.txt'}
+RUNTIME_FILES = {'wpavatar.php', 'bisheng.json', 'readme.txt', 'uninstall.php', 'license.txt'}
 SKIP_FILES = {
     "lib/wenpai-admin-ui/phpcs.xml.dist",
     "lib/wenpai-admin-ui/VENDOR_MANIFEST.sha256",
@@ -47,6 +47,7 @@ FORBIDDEN_PREFIXES = (
 )
 REQUIRED_RUNTIME_PATHS = (
     'wpavatar.php',
+    'bisheng.json',
     'assets/icons/cravatar-rounded.svg',
     'includes/class-wpavatar-updater.php',
     'readme.txt',

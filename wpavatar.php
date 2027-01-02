@@ -70,19 +70,7 @@ function wpavatar_purge_cache_ajax() {
 		return;
 	}
 
-	$files = glob( $dir . '*.jpg' );
-	$count = 0;
-
-	if ( $files ) {
-		foreach ( $files as $file ) {
-			if ( 0 === strpos( $file, $dir ) && file_exists( $file ) ) {
-				wp_delete_file( $file );
-				if ( ! file_exists( $file ) ) {
-					++$count;
-				}
-			}
-		}
-	}
+	$count = \WPAvatar\Cache::purge_directory( $dir );
 
 	\WPAvatar\Cache::invalidate_stats_cache( is_multisite() );
 	$stats = \WPAvatar\Cache::get_cache_stats( true );
@@ -126,31 +114,11 @@ function wpavatar_purge_all_cache_ajax() {
 
 	if ( $site_dirs ) {
 		foreach ( $site_dirs as $site_dir ) {
-			$files = glob( $site_dir . '/*.jpg' );
-			if ( $files ) {
-				foreach ( $files as $file ) {
-					if ( file_exists( $file ) ) {
-						wp_delete_file( $file );
-						if ( ! file_exists( $file ) ) {
-							++$count;
-						}
-					}
-				}
-			}
+			$count += \WPAvatar\Cache::purge_directory( $site_dir );
 		}
 	}
 
-	$legacy_files = glob( $base_dir . '*.jpg' );
-	if ( $legacy_files ) {
-		foreach ( $legacy_files as $file ) {
-			if ( file_exists( $file ) ) {
-				wp_delete_file( $file );
-				if ( ! file_exists( $file ) ) {
-					++$count;
-				}
-			}
-		}
-	}
+	$count += \WPAvatar\Cache::purge_directory( $base_dir );
 
 	\WPAvatar\Cache::invalidate_stats_cache( true );
 	$all_stats = \WPAvatar\Cache::get_all_cache_stats( true );

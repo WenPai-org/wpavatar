@@ -228,8 +228,28 @@ function wpavatar_sanitize_cache_path( $value ) {
 
 	$value       = wp_normalize_path( untrailingslashit( $value ) );
 	$content_dir = wp_normalize_path( untrailingslashit( WP_CONTENT_DIR ) );
-	if ( false !== strpos( $value, '/../' ) || $value === $content_dir . '/..' || 0 !== strpos( $value . '/', $content_dir . '/' ) ) {
+	if ( preg_match( '#(?:^|/)\.\.(?:/|$)#', $value ) || 0 !== strpos( $value . '/', $content_dir . '/' ) ) {
 		wpavatar_add_settings_error( 'wpavatar_cache', 'unsafe_cache_path', __( '缓存目录必须位于 wp-content 目录内。', 'wpavatar' ) );
+		return trailingslashit( WPAVATAR_CACHE_DIR );
+	}
+
+	$forbidden_roots = array(
+		$content_dir,
+		$content_dir . '/uploads',
+		$content_dir . '/themes',
+		$content_dir . '/plugins',
+		$content_dir . '/mu-plugins',
+		$content_dir . '/languages',
+		$content_dir . '/upgrade',
+	);
+	if ( function_exists( 'wp_upload_dir' ) ) {
+		$upload_dir = wp_upload_dir();
+		if ( is_array( $upload_dir ) && ! empty( $upload_dir['basedir'] ) ) {
+			$forbidden_roots[] = wp_normalize_path( untrailingslashit( (string) $upload_dir['basedir'] ) );
+		}
+	}
+	if ( in_array( $value, $forbidden_roots, true ) ) {
+		wpavatar_add_settings_error( 'wpavatar_cache', 'unsafe_cache_root', __( '缓存目录不能直接设为 wp-content、uploads、themes 或 plugins 根目录，请使用独立子目录。', 'wpavatar' ) );
 		return trailingslashit( WPAVATAR_CACHE_DIR );
 	}
 

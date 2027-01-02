@@ -182,6 +182,20 @@ foreach ( $wpavatar_site_options as $wpavatar_opt ) {
 
 wpavatar_delete_blog_transients();
 
+if ( function_exists( 'delete_site_transient' ) ) {
+	$wpavatar_plugin_key = 'wpavatar/wpavatar.php';
+	$wpavatar_lat_key    = 'wenpai_upd_int_lat_' . substr( md5( $wpavatar_plugin_key ), 0, 16 );
+	if ( function_exists( 'get_site_transient' ) ) {
+		$wpavatar_latest = get_site_transient( $wpavatar_lat_key );
+		if ( is_array( $wpavatar_latest ) && ! empty( $wpavatar_latest['package'] ) ) {
+			delete_site_transient( 'wenpai_upd_int_' . substr( hash( 'sha256', $wpavatar_plugin_key . '|' . (string) $wpavatar_latest['package'] ), 0, 20 ) );
+		}
+	}
+	delete_site_transient( $wpavatar_lat_key );
+	delete_site_transient( 'wenpai_upd_neg_' . md5( $wpavatar_plugin_key ) );
+	delete_site_transient( 'wenpai_upd_inf_' . md5( $wpavatar_plugin_key ) );
+}
+
 wp_clear_scheduled_hook( 'wpavatar_purge_cache' );
 wp_clear_scheduled_hook( 'wpavatar_prewarm_cache_batch' );
 wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpavatar' );
