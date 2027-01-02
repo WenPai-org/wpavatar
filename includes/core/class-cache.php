@@ -6,12 +6,14 @@ defined( 'ABSPATH' ) || exit;
 class Cache {
 	use CacheStatsTrait;
 	use CachePrewarmTrait;
+	use CachePurgeTrait;
 
 	const PREWARM_QUEUE_TRANSIENT = 'wpavatar_prewarm_queue';
 	const PREWARM_CRON_HOOK       = 'wpavatar_prewarm_cache_batch';
 	const PREWARM_QUEUE_MAX       = 50;
 	const PREWARM_BATCH_SIZE      = 10;
 	const PREWARM_PER_REQUEST_CAP = 20;
+	const LOCK_STALE_TTL          = 120;
 
 	/** @var bool */
 	private static $dir_ensured = false;
@@ -161,7 +163,7 @@ class Cache {
 
 		$cache_expire = wpavatar_get_option( 'wpavatar_cache_expire', 7 ) * DAY_IN_SECONDS;
 		if ( file_exists( $cache_file ) && filemtime( $cache_file ) > ( time() - $cache_expire ) ) {
-			$cached_url = content_url( str_replace( WP_CONTENT_DIR, '', $cache_file ) );
+			$cached_url = content_url( str_replace( wp_normalize_path( WP_CONTENT_DIR ), '', wp_normalize_path( $cache_file ) ) );
 			$avatar     = str_replace( $html_url, esc_url( $cached_url ), $avatar );
 			return self::rewrite_cached_srcset( $avatar, $hash, $size, $cache_expire );
 		}
@@ -217,7 +219,7 @@ class Cache {
 
 					if ( '' !== $target_file ) {
 						if ( file_exists( $target_file ) && filemtime( $target_file ) > ( time() - $cache_expire ) ) {
-							$local_url = content_url( str_replace( WP_CONTENT_DIR, '', $target_file ) );
+							$local_url = content_url( str_replace( wp_normalize_path( WP_CONTENT_DIR ), '', wp_normalize_path( $target_file ) ) );
 						} elseif ( $is_allowed_remote ) {
 							self::enqueue_prewarm( $hash, $target_size, $decoded_url );
 						}
@@ -332,10 +334,19 @@ class Cache {
 			return false;
 		}
 
+		$lock_file = $dest . '.lock';
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Exclusive create is required for the cache lock.
-		$lock = @fopen( $dest . '.lock', 'x' );
+		$lock = @fopen( $lock_file, 'x' );
 		if ( false === $lock ) {
-			return false;
+			$lock_mtime = @filemtime( $lock_file );
+			if ( false !== $lock_mtime && ( time() - $lock_mtime ) > self::LOCK_STALE_TTL ) {
+				wp_delete_file( $lock_file );
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Retry exclusive create after clearing stale lock.
+				$lock = @fopen( $lock_file, 'x' );
+			}
+			if ( false === $lock ) {
+				return false;
+			}
 		}
 
 		$tmp = '';
@@ -393,7 +404,7 @@ class Cache {
 	}
 
 	public static function cache_comment_avatar( $comment_id, $comment_approved ) {
-		if ( $comment_approved !== 1 || ! wpavatar_get_option( 'wpavatar_enable_cache', true ) ) {
+		if ( ( 1 !== $comment_approved && '1' !== $comment_approved ) || ! wpavatar_get_option( 'wpavatar_enable_cache', true ) ) {
 			return;
 		}
 
@@ -403,22 +414,18 @@ class Cache {
 		}
 
 		$email = $comment->comment_author_email;
-		$size  = wpavatar_get_option( 'wpavatar_shortcode_size', 96 );
-
-		$avatar_url = get_avatar_url( $email, array( 'size' => $size ) );
-
-		$hash = self::get_avatar_hash( $email );
+		$size  = wpavatar_sanitize_avatar_size( wpavatar_get_option( 'wpavatar_shortcode_size', 96 ) );
+		$hash  = self::get_avatar_hash( $email );
 		if ( empty( $hash ) ) {
 			return;
 		}
 
-		$cache_file = self::get_cache_path( $hash, $size );
+		$avatar_url  = get_avatar_url( $email, array( 'size' => $size ) );
+		$retina_size = wpavatar_sanitize_avatar_size( $size * 2 );
+		$retina_url  = get_avatar_url( $email, array( 'size' => $retina_size ) );
 
-		self::cache_remote_avatar( $avatar_url, $cache_file );
-
-		$retina_url        = get_avatar_url( $email, array( 'size' => $size * 2 ) );
-		$retina_cache_file = self::get_cache_path( $hash, $size * 2 );
-		self::cache_remote_avatar( $retina_url, $retina_cache_file );
+		self::enqueue_prewarm( $hash, $size, $avatar_url );
+		self::enqueue_prewarm( $hash, $retina_size, $retina_url );
 	}
 
 	public static function cache_user_avatar( $user_id ) {
@@ -427,71 +434,22 @@ class Cache {
 		}
 
 		$user = get_user_by( 'id', $user_id );
-		if ( ! $user ) {
+		if ( ! $user || empty( $user->user_email ) ) {
 			return;
 		}
 
 		$email = $user->user_email;
-		$size  = wpavatar_get_option( 'wpavatar_shortcode_size', 96 );
-
-		$avatar_url = get_avatar_url( $email, array( 'size' => $size ) );
-
-		$hash = self::get_avatar_hash( $email );
+		$size  = wpavatar_sanitize_avatar_size( wpavatar_get_option( 'wpavatar_shortcode_size', 96 ) );
+		$hash  = self::get_avatar_hash( $email );
 		if ( empty( $hash ) ) {
 			return;
 		}
 
-		$cache_file = self::get_cache_path( $hash, $size );
+		$avatar_url  = get_avatar_url( $email, array( 'size' => $size ) );
+		$retina_size = wpavatar_sanitize_avatar_size( $size * 2 );
+		$retina_url  = get_avatar_url( $email, array( 'size' => $retina_size ) );
 
-		self::cache_remote_avatar( $avatar_url, $cache_file );
-
-		$retina_url        = get_avatar_url( $email, array( 'size' => $size * 2 ) );
-		$retina_cache_file = self::get_cache_path( $hash, $size * 2 );
-		self::cache_remote_avatar( $retina_url, $retina_cache_file );
-	}
-
-	public static function purge_expired() {
-		$base_dir = wpavatar_get_cache_base_dir();
-		if ( ! wpavatar_is_path_within_content( $base_dir ) || ! file_exists( $base_dir ) || ! is_dir( $base_dir ) ) {
-			return;
-		}
-
-		$expire_days = wpavatar_get_option( 'wpavatar_cache_expire', 7 );
-		$expire_time = time() - ( $expire_days * DAY_IN_SECONDS );
-
-		// If multisite, purge site-specific directory
-		if ( is_multisite() ) {
-			$blog_id  = get_current_blog_id();
-			$site_dir = trailingslashit( $base_dir ) . 'site-' . $blog_id . '/';
-
-			if ( wpavatar_is_path_within_content( $site_dir ) && file_exists( $site_dir ) && is_dir( $site_dir ) ) {
-				$files = glob( $site_dir . '*.jpg' );
-				if ( $files ) {
-					foreach ( $files as $file ) {
-						if ( filemtime( $file ) < $expire_time ) {
-							wp_delete_file( $file );
-						}
-					}
-				}
-			}
-		} else {
-			// For non-multisite, purge all files in the base directory
-			$files = glob( trailingslashit( $base_dir ) . '*.jpg' );
-			if ( $files ) {
-				foreach ( $files as $file ) {
-					if ( filemtime( $file ) < $expire_time ) {
-						wp_delete_file( $file );
-					}
-				}
-			}
-		}
-
-		self::invalidate_stats_cache( is_multisite() );
-	}
-
-	public static function schedule_purge() {
-		if ( ! wp_next_scheduled( 'wpavatar_purge_cache' ) ) {
-			wp_schedule_event( time(), 'daily', 'wpavatar_purge_cache' );
-		}
+		self::enqueue_prewarm( $hash, $size, $avatar_url );
+		self::enqueue_prewarm( $hash, $retina_size, $retina_url );
 	}
 }

@@ -1,7 +1,7 @@
 <?php
 use PHPUnit\Framework\TestCase;
 final class SecurityTest extends TestCase {
- protected function setUp(): void { $GLOBALS['wpavatar_test_options']=array(); $GLOBALS['wpavatar_settings_errors']=array(); $GLOBALS['wpavatar_test_user']=false; unset($GLOBALS['wpavatar_get_comments']); }
+ protected function setUp(): void { $GLOBALS['wpavatar_test_options']=array(); $GLOBALS['wpavatar_settings_errors']=array(); $GLOBALS['wpavatar_test_user']=false; $GLOBALS['wpavatar_test_transients']=array(); $GLOBALS['wpavatar_test_scheduled']=array(); $GLOBALS['wpavatar_test_comments_by_id']=array(); $GLOBALS['wpavatar_test_http_calls']=array(); unset($GLOBALS['wpavatar_get_comments'], $GLOBALS['wpavatar_test_http_handler']); \WPAvatar\Cache::reset_prewarm_state(); }
  public function testCustomCdnValidation(): void {
   self::assertSame('cdn.example.com',wpavatar_sanitize_custom_cdn('CDN.Example.com.'));
   self::assertSame('',wpavatar_sanitize_custom_cdn('https://cdn.example.com/path'));
@@ -177,5 +177,132 @@ final class SecurityTest extends TestCase {
   self::assertStringContainsString( "this.onerror=null;this.removeAttribute('srcset');this.src=", $avatar );
   self::assertStringContainsString( "alt='用户头像'", $avatar );
   self::assertStringNotContainsString( "alt='的头像'", $avatar );
+ }
+ public function testAddSeoAltPreventsPregBackreferenceInjection(): void {
+  $GLOBALS['wpavatar_test_options']['wpavatar_seo_alt']       = '%s的头像';
+  $GLOBALS['wpavatar_test_options']['wpavatar_fallback_mode'] = false;
+
+  $comment = (object) array(
+   'comment_author_email' => 'attacker@example.com',
+   'comment_author'       => 'Alice $1 data-x=1 y=$1 $0 \\1 ${1}',
+  );
+  $img = "<img alt='' src='https://cravatar.com/avatar/abc' class='avatar' />";
+  $out = \WPAvatar\Cravatar::add_seo_alt( $img, $comment, 96, '', '' );
+
+  self::assertSame(
+   "<img alt='Alice \$1 data-x=1 y=\$1 \$0 \\1 \${1}的头像' src='https://cravatar.com/avatar/abc' class='avatar' />",
+   $out
+  );
+
+  $GLOBALS['wpavatar_test_user'] = (object) array(
+   'ID'           => 9,
+   'display_name' => 'Bob $1 onclick=alert(1) $0 \\1',
+  );
+  $out_user = \WPAvatar\Cravatar::add_seo_alt( '<img alt="" src="https://cravatar.com/avatar/abc" />', 9, 96, '', '' );
+  self::assertSame(
+   "<img alt='Bob \$1 onclick=alert(1) \$0 \\1的头像' src=\"https://cravatar.com/avatar/abc\" />",
+   $out_user
+  );
+ }
+ public function testGetAvatarUrlDoesNotHijackNonGravatarLocalAvatar(): void {
+  $hash      = str_repeat( 'c', 32 );
+  $local_url = 'https://site.example.com/wp-content/uploads/avatar/' . $hash . '.png?s=96';
+  self::assertSame( $local_url, \WPAvatar\Cravatar::get_avatar_url( $local_url, 'user@example.com' ) );
+ }
+ public function testCachePathRejectsTrailingDotDotAndForbiddenRoots(): void {
+  self::assertSame( trailingslashit( WPAVATAR_CACHE_DIR ), wpavatar_sanitize_cache_path( 'uploads/nonexistent/..' ) );
+  self::assertSame( trailingslashit( WPAVATAR_CACHE_DIR ), wpavatar_sanitize_cache_path( WP_CONTENT_DIR ) );
+  self::assertSame( trailingslashit( WPAVATAR_CACHE_DIR ), wpavatar_sanitize_cache_path( WP_CONTENT_DIR . '/uploads' ) );
+  self::assertSame( trailingslashit( WPAVATAR_CACHE_DIR ), wpavatar_sanitize_cache_path( WP_CONTENT_DIR . '/themes' ) );
+  self::assertSame( trailingslashit( WPAVATAR_CACHE_DIR ), wpavatar_sanitize_cache_path( WP_CONTENT_DIR . '/plugins' ) );
+ }
+ public function testPurgeDirectoryProtectsUserMediaAndCleansStaleLocks(): void {
+  $dir = WP_CONTENT_DIR . '/uploads/cravatar-purge-test';
+  wp_mkdir_p( $dir );
+  $hash          = str_repeat( 'd', 64 );
+  $expired_cache = $dir . '/' . $hash . '-96.jpg';
+  $fresh_cache   = $dir . '/' . $hash . '-192.jpg';
+  $user_photo    = $dir . '/holiday-photo.jpg';
+  $stale_lock    = $dir . '/' . $hash . '-96.jpg.lock';
+  $fresh_lock    = $dir . '/' . $hash . '-192.jpg.lock';
+
+  file_put_contents( $expired_cache, 'old-avatar' );
+  file_put_contents( $fresh_cache, 'new-avatar' );
+  file_put_contents( $user_photo, 'user-media' );
+  file_put_contents( $stale_lock, '' );
+  file_put_contents( $fresh_lock, '' );
+  touch( $expired_cache, time() - 10 * DAY_IN_SECONDS );
+  touch( $user_photo, time() - 10 * DAY_IN_SECONDS );
+  touch( $stale_lock, time() - 300 );
+
+  try {
+   $deleted = \WPAvatar\Cache::purge_directory( $dir, time() - 7 * DAY_IN_SECONDS );
+   self::assertSame( 1, $deleted );
+   self::assertFalse( file_exists( $expired_cache ) );
+   self::assertTrue( file_exists( $fresh_cache ) );
+   self::assertTrue( file_exists( $user_photo ) );
+   self::assertFalse( file_exists( $stale_lock ) );
+   self::assertTrue( file_exists( $fresh_lock ) );
+  } finally {
+   foreach ( array( $expired_cache, $fresh_cache, $user_photo, $stale_lock, $fresh_lock ) as $f ) {
+    if ( file_exists( $f ) ) {
+     unlink( $f );
+    }
+   }
+   @rmdir( $dir );
+  }
+ }
+ public function testCommentAndProfileHooksUseAsyncPrewarmQueue(): void {
+  $GLOBALS['wpavatar_test_options']['wpavatar_enable_cache']   = true;
+  $GLOBALS['wpavatar_test_options']['wpavatar_shortcode_size'] = 64;
+
+  $GLOBALS['wpavatar_test_comments_by_id'][42] = (object) array(
+   'comment_author_email' => 'commenter@example.com',
+  );
+  \WPAvatar\Cache::cache_comment_avatar( 42, 1 );
+
+  $queue = $GLOBALS['wpavatar_test_transients'][ \WPAvatar\Cache::PREWARM_QUEUE_TRANSIENT ] ?? array();
+  $hash1 = hash( 'sha256', 'commenter@example.com' );
+  self::assertArrayHasKey( $hash1 . '-64', $queue );
+  self::assertArrayHasKey( $hash1 . '-128', $queue );
+
+  $GLOBALS['wpavatar_test_user'] = (object) array(
+   'ID'         => 11,
+   'user_email' => 'member@example.com',
+  );
+  \WPAvatar\Cache::cache_user_avatar( 11 );
+
+  $queue = $GLOBALS['wpavatar_test_transients'][ \WPAvatar\Cache::PREWARM_QUEUE_TRANSIENT ] ?? array();
+  $hash2 = hash( 'sha256', 'member@example.com' );
+  self::assertArrayHasKey( $hash2 . '-64', $queue );
+  self::assertArrayHasKey( $hash2 . '-128', $queue );
+  self::assertCount( 0, $GLOBALS['wpavatar_test_http_calls'] );
+ }
+ public function testStaleLockRecoveryInCacheRemoteAvatar(): void {
+  $dir = WP_CONTENT_DIR . '/uploads/cravatar-lock-test';
+  wp_mkdir_p( $dir );
+  $hash = str_repeat( 'e', 64 );
+  $dest = $dir . '/' . $hash . '-96.jpg';
+  $lock = $dest . '.lock';
+  $url  = 'https://cravatar.com/avatar/' . $hash . '?s=96&d=mm';
+
+  file_put_contents( $lock, '' );
+  try {
+   self::assertFalse( \WPAvatar\Cache::cache_remote_avatar( $url, $dest ) );
+   self::assertCount( 0, $GLOBALS['wpavatar_test_http_calls'] );
+   self::assertTrue( file_exists( $lock ) );
+
+   touch( $lock, time() - 300 );
+   self::assertFalse( \WPAvatar\Cache::cache_remote_avatar( $url, $dest ) );
+   self::assertCount( 1, $GLOBALS['wpavatar_test_http_calls'] );
+   self::assertFalse( file_exists( $lock ) );
+  } finally {
+   foreach ( array( $dest, $lock ) as $f ) {
+    if ( file_exists( $f ) ) {
+     unlink( $f );
+    }
+   }
+   @rmdir( $dir );
+  }
  }
 }

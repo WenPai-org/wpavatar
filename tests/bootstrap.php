@@ -45,6 +45,83 @@ function get_users( $args = array() ) { return array(); }
 function get_avatar( $id_or_email, $size = 96, $default = '', $alt = '', $args = array() ) {
  return '[avatar:' . (string) $id_or_email . ']';
 }
+if ( ! function_exists( 'get_avatar_url' ) ) {
+ function get_avatar_url( $id_or_email, $args = array() ) {
+  $size = isset( $args['size'] ) ? (int) $args['size'] : 96;
+  $hash = hash( 'sha256', strtolower( trim( (string) $id_or_email ) ) );
+  return 'https://cravatar.com/avatar/' . $hash . '?s=' . $size . '&d=mm';
+ }
+}
+if ( ! function_exists( 'get_comment' ) ) {
+ function get_comment( $comment_id ) {
+  return $GLOBALS['wpavatar_test_comments_by_id'][ $comment_id ] ?? null;
+ }
+}
+if ( ! function_exists( 'wp_delete_file' ) ) {
+ function wp_delete_file( $file ) {
+  if ( is_string( $file ) && file_exists( $file ) ) {
+   @unlink( $file );
+  }
+ }
+}
+if ( ! function_exists( 'get_transient' ) ) {
+ function get_transient( $key ) {
+  return $GLOBALS['wpavatar_test_transients'][ $key ] ?? false;
+ }
+}
+if ( ! function_exists( 'set_transient' ) ) {
+ function set_transient( $key, $value, $expiration = 0 ) {
+  unset( $expiration );
+  $GLOBALS['wpavatar_test_transients'][ $key ] = $value;
+  return true;
+ }
+}
+if ( ! function_exists( 'delete_transient' ) ) {
+ function delete_transient( $key ) {
+  unset( $GLOBALS['wpavatar_test_transients'][ $key ] );
+  return true;
+ }
+}
+if ( ! function_exists( 'wp_schedule_single_event' ) ) {
+ function wp_schedule_single_event( $timestamp, $hook, $args = array() ) {
+  $GLOBALS['wpavatar_test_scheduled'][ $hook ] = array( 'timestamp' => $timestamp, 'args' => $args );
+  return true;
+ }
+}
+if ( ! function_exists( 'wp_next_scheduled' ) ) {
+ function wp_next_scheduled( $hook ) {
+  return isset( $GLOBALS['wpavatar_test_scheduled'][ $hook ] ) ? $GLOBALS['wpavatar_test_scheduled'][ $hook ]['timestamp'] : false;
+ }
+}
+if ( ! function_exists( 'home_url' ) ) {
+ function home_url( $path = '' ) {
+  return 'https://example.test' . $path;
+ }
+}
+if ( ! function_exists( 'wp_safe_remote_get' ) ) {
+ function wp_safe_remote_get( $url, $args = array() ) {
+  $GLOBALS['wpavatar_test_http_calls'][] = array( 'url' => $url, 'args' => $args );
+  if ( isset( $GLOBALS['wpavatar_test_http_handler'] ) && is_callable( $GLOBALS['wpavatar_test_http_handler'] ) ) {
+   return ( $GLOBALS['wpavatar_test_http_handler'] )( $url, $args );
+  }
+  return array( 'response' => array( 'code' => 500 ), 'body' => '' );
+ }
+}
+if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) {
+ function wp_remote_retrieve_response_code( $response ) {
+  return is_array( $response ) && isset( $response['response']['code'] ) ? (int) $response['response']['code'] : 0;
+ }
+}
+if ( ! function_exists( 'wp_remote_retrieve_body' ) ) {
+ function wp_remote_retrieve_body( $response ) {
+  return is_array( $response ) && isset( $response['body'] ) ? (string) $response['body'] : '';
+ }
+}
+if ( ! function_exists( 'is_wp_error' ) ) {
+ function is_wp_error( $thing ) {
+  return is_object( $thing ) && $thing instanceof WP_Error;
+ }
+}
 require_once dirname( __DIR__ ) . '/includes/functions.php';
 require_once dirname( __DIR__ ) . '/includes/core.php';
 require_once dirname( __DIR__ ) . '/includes/marketing.php';

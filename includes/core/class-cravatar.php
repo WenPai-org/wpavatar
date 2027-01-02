@@ -115,7 +115,16 @@ class Cravatar {
 		$cdn_domain = wpavatar_get_cdn_domain();
 		$parsed_url = wp_parse_url( $url );
 
-		if ( is_array( $parsed_url ) && isset( $parsed_url['host'] ) && strtolower( rtrim( $parsed_url['host'], '.' ) ) === strtolower( $cdn_domain ) ) {
+		if ( ! is_array( $parsed_url ) || empty( $parsed_url['host'] ) ) {
+			return $url;
+		}
+
+		$host = strtolower( rtrim( $parsed_url['host'], '.' ) );
+		if ( $host === strtolower( $cdn_domain ) ) {
+			return $url;
+		}
+
+		if ( ! in_array( $host, self::$gravatar_domains, true ) ) {
 			return $url;
 		}
 
@@ -131,7 +140,7 @@ class Cravatar {
 		}
 
 		$new_url = 'https://' . $cdn_domain . '/avatar/' . $hash;
-		if ( is_array( $parsed_url ) && isset( $parsed_url['query'] ) ) {
+		if ( isset( $parsed_url['query'] ) ) {
 			$new_url .= '?' . $parsed_url['query'];
 		}
 
@@ -225,7 +234,17 @@ class Cravatar {
 
 			$display_name = ( is_object( $user ) && isset( $user->display_name ) ) ? trim( (string) $user->display_name ) : '';
 			$alt_text     = '' !== $display_name ? str_replace( '%s', $display_name, $seo_alt ) : __( '用户头像', 'wpavatar' );
-			$avatar       = preg_replace( '/alt=([\'"])[^\'"]*\\1/', "alt='" . esc_attr( $alt_text ) . "'", $avatar );
+			$escaped_alt  = esc_attr( $alt_text );
+			$replaced     = preg_replace_callback(
+				'/alt=([\'"])[^\'"]*\\1/',
+				static function () use ( $escaped_alt ) {
+					return "alt='" . $escaped_alt . "'";
+				},
+				$avatar
+			);
+			if ( is_string( $replaced ) ) {
+				$avatar = $replaced;
+			}
 		}
 
 		// 添加头像加载失败的备用显示
